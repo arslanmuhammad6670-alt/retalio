@@ -1,8 +1,8 @@
 {
   "app": "Retalio",
-  "latestVersion": "1.1.7",
-  "versionCode": 9,
+  "latestVersion": "1.1.8",
+  "versionCode": 10,
   "apkUrl": "https://arslanmuhammad6670-alt.github.io/retalio/download/retalio.apk",
   "webAppUrl": "https://arslanmuhammad6670-alt.github.io/retalio/app/",
-  "notes": "Google login error fix — ab Login with Google se account select karke login hoga."
+  "notes": "Sell screen par Naqdi/Udhaar button ab hamesha dikhenge — sale button ghayab wala bug fix."
 }
