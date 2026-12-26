@@ -1,8 +1,8 @@
 {
   "app": "Retalio",
-  "latestVersion": "1.1.5",
-  "versionCode": 7,
-  "apkUrl": "https://arslanmuhammad6670-alt.github.io/retalio/retalio.apk",
+  "latestVersion": "1.1.6",
+  "versionCode": 8,
+  "apkUrl": "https://arslanmuhammad6670-alt.github.io/retalio/download/retalio.apk",
   "webAppUrl": "https://arslanmuhammad6670-alt.github.io/retalio/app/",
-  "notes": "Login cancel karne par ab foran saaf message ata hai — dobara koshish karein ya baghair login chalao. Website par Android aur Windows download ke do bare button sab se upar hain."
+  "notes": "Android 16 ke liye update — Play Protect ka 'older version' error khatam. Windows app ki pehchan bhi theek ki gayi."
 }
