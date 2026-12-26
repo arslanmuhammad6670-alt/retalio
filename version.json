@@ -1,8 +1,8 @@
 {
   "app": "Retalio",
-  "latestVersion": "1.2.4",
-  "versionCode": 15,
+  "latestVersion": "1.3.0",
+  "versionCode": 16,
   "apkUrl": "https://retalio.top/download/retalio.apk",
   "webAppUrl": "https://retalio.top/app/",
-  "notes": "Back button theek: kisi screen par back dabane se app band nahi hogi, pehle pichli screen/home ayega. Sirf homepage par back se app band hogi. Stock walay products upar, customer ki raqam Paid mein transfer."
+  "notes": "Cloud sync: Google login par shop, stock, sale aur udhaar cloud par save hoga — kisi bhi mobile mein login karo, sara data wapas aa jayega. Add Custom Shop: apni marzi ki shop type bhi bana sakte ho. App offline bhi chalti hai, net ate hi sync ho jata hai."
 }
