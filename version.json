@@ -1,8 +1,8 @@
 {
   "app": "Retalio",
-  "latestVersion": "1.1.6",
-  "versionCode": 8,
+  "latestVersion": "1.1.7",
+  "versionCode": 9,
   "apkUrl": "https://arslanmuhammad6670-alt.github.io/retalio/download/retalio.apk",
   "webAppUrl": "https://arslanmuhammad6670-alt.github.io/retalio/app/",
-  "notes": "Android 16 ke liye update — Play Protect ka 'older version' error khatam. Windows app ki pehchan bhi theek ki gayi."
+  "notes": "Google login error fix — ab Login with Google se account select karke login hoga."
 }
