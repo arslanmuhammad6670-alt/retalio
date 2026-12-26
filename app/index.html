@@ -202,6 +202,52 @@ label{display:block;font-size:12.5px;font-weight:700;margin:13px 0 6px;color:#2C
 .guest-hot{border-color:var(--lime2)!important;background:#F2FBE4!important;color:#2F5D1E!important;box-shadow:0 0 0 3px rgba(163,230,53,.35)}
 .login-wait{color:var(--amber);font-size:12.5px;font-weight:700;line-height:1.55;margin-top:12px;display:none}
 .login-wait.show{display:block}
+/* Sell layout wrappers (mobile: wahi purani tartib) */
+.sellwrap{display:flex;flex-direction:column}
+.sell-search{order:1}.sell-cart{order:2}.sell-list{order:3}.sell-actions{order:4}
+.desk-sell{display:none!important}
+.lbl-d{display:none}
+/* ===== Desktop / Windows (bari screen) — mobile design bilkul waisa hi ===== */
+@media(min-width:900px){
+  body{padding-left:236px;padding-bottom:28px}
+  main{max-width:1180px;padding:22px 30px 16px}
+  .wrap{max-width:1180px}
+  .greetrow{max-width:1180px}
+  .hhead{padding:16px 30px 12px}
+  .appbar{padding:16px 30px;border-radius:0}
+  /* Sidebar navigation */
+  nav{left:0;right:auto;top:0;bottom:0;width:236px;flex-direction:column;border-top:none;border-right:1px solid var(--em2);background:linear-gradient(180deg,var(--em3),var(--em) 45%,var(--em2));padding:26px 16px;box-shadow:4px 0 24px rgba(6,60,44,.18)}
+  nav:before{content:"Retalio.";color:#fff;font-size:30px;font-weight:800;letter-spacing:-1px;padding:2px 12px 4px}
+  nav:after{content:"Smart Shop Management";color:#BFE3D2;font-size:12px;font-weight:600;padding:0 12px 22px;order:1}
+  nav:before{order:0}
+  nav .navin{max-width:none;flex-direction:column;gap:6px;order:2}
+  nav button{flex:none;flex-direction:row;justify-content:flex-start;gap:13px;padding:13px 14px;min-height:52px;font-size:15.5px;font-weight:700;color:#E7F5EC;border-radius:14px;text-align:left}
+  nav button:hover{background:rgba(255,255,255,.12)}
+  nav button.active{background:var(--lime);color:#12351F;font-weight:800}
+  nav button.active:after{display:none}
+  .desk-sell{display:flex!important}
+  .lbl-m{display:none}.lbl-d{display:inline}
+  /* Dashboard phaila hua */
+  .hero{padding:24px 26px 20px;border-radius:24px}
+  .hero .val{font-size:46px}
+  .duo{gap:16px}.minicard{padding:18px 16px}.minicard .mv{font-size:19px}
+  .actrow{gap:16px}
+  .stat3{gap:16px}.stat3 .sc{padding:20px 14px}.stat3 .sv{font-size:19px}
+  /* Products grid zyada columns */
+  .pgrid{grid-template-columns:repeat(4,1fr);gap:16px}
+  .shopgrid{grid-template-columns:repeat(3,1fr);gap:16px}
+  /* Sell: cart side mein */
+  .sellwrap{display:grid;grid-template-columns:minmax(0,1fr) 370px;grid-template-areas:"search cart" "list cart" "list actions";column-gap:26px;align-items:start}
+  .sell-search{grid-area:search}.sell-list{grid-area:list}
+  .sell-cart{grid-area:cart;background:#fff;border:1px solid var(--border);border-radius:18px;padding:16px 16px 8px;box-shadow:var(--shadow)}
+  .sell-cart .card.empty{border:none;box-shadow:none;padding:8px 2px 16px}
+  .sell-actions{grid-area:actions;position:sticky;top:96px;margin-top:14px}
+  .sell-actions .salebar{position:static;background:#fff;border:1px solid var(--border);border-radius:18px;padding:14px 16px 12px;box-shadow:var(--shadow)}
+  .sell-actions .saletype{grid-template-columns:1fr}
+  .toast{bottom:34px}
+  .login{max-width:520px;margin:0 auto;width:100%}
+}
+@media(min-width:1280px){.pgrid{grid-template-columns:repeat(5,1fr)}}
 </style>
 </head>
 <body>
@@ -752,8 +798,8 @@ function removePhoto(){
 
 /* ---------- Header + nav ---------- */
 var app=document.getElementById("app"),hdr=document.getElementById("hdr");
-var TABS=[{id:"home",label:"Home",icon:"home"},{id:"products",label:"Stock",icon:"box"},{id:"udhaar",label:"Udhaar",icon:"users"},{id:"report",label:"Reports",icon:"chart"},{id:"account",label:"Account",icon:"user"}];
-document.getElementById("navin").innerHTML=TABS.map(function(t){return '<button data-tab="'+t.id+'" onclick="goTab(\''+t.id+'\')">'+icon(t.icon,23)+'<span>'+t.label+'</span></button>';}).join("");
+var TABS=[{id:"home",label:"Home",icon:"home"},{id:"products",label:"Stock",labelD:"Products",icon:"box"},{id:"sell",label:"Sell",icon:"cart",desk:true},{id:"udhaar",label:"Udhaar",icon:"users"},{id:"report",label:"Reports",icon:"chart"},{id:"account",label:"Account",icon:"user"}];
+document.getElementById("navin").innerHTML=TABS.map(function(t){return '<button data-tab="'+t.id+'"'+(t.desk?' class="desk-sell"':'')+' onclick="'+(t.id==="sell"?'openSell()':'goTab(\''+t.id+'\')')+'">'+icon(t.icon,23)+(t.labelD?'<span class="lbl-m">'+t.label+'</span><span class="lbl-d">'+t.labelD+'</span>':'<span>'+t.label+'</span>')+'</button>';}).join("");
 function datePill(){return new Date().toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short",year:"numeric"});}
 function renderHeader(){
   if(!state.shopType||!customShopName()){
@@ -784,7 +830,7 @@ function render(){
     hdr.innerHTML="";renderLogin();return;
   }
   document.getElementById("tabbar").style.display=(state.shopType&&customShopName())?"flex":"none";
-  document.querySelectorAll("#navin button").forEach(function(b){b.classList.toggle("active",b.getAttribute("data-tab")===tab&&!sellScreen);});
+  document.querySelectorAll("#navin button").forEach(function(b){var dt=b.getAttribute("data-tab");b.classList.toggle("active",sellScreen?dt==="sell":dt===tab);});
   renderHeader();
   if(!state.shopType)return renderPicker();
   if(!customShopName())return renderShopName();
@@ -1037,7 +1083,7 @@ function renderSell(){
   if(cart.step==="customer")return renderSellCustomer();
   var q=cart.q.toLowerCase();
   var list=shop().products.filter(function(p){return (p.name+" "+p.company).toLowerCase().indexOf(q)>=0;});
-  var h='<div class="search-wrap">'+icon("search",20)+'<input class="search" placeholder="Search product..." value="'+esc(cart.q)+'" oninput="cart.q=this.value;renderSellKeepFocus()"></div>';
+  var h='<div class="sellwrap"><div class="sell-search"><div class="search-wrap">'+icon("search",20)+'<input class="search" placeholder="Search product..." value="'+esc(cart.q)+'" oninput="cart.q=this.value;renderSellKeepFocus()"></div></div><div class="sell-cart">';
   var cartIds=Object.keys(cart.items);
   if(cartIds.length){
     h+='<div class="sect-head" style="padding-top:2px"><span class="clock-ic">'+icon("cart",20)+'</span><h3>Cart ('+cartCount()+' item)</h3></div>';
@@ -1047,9 +1093,9 @@ function renderSell(){
         +'<div class="stepper"><button onclick="cartQty(\''+id+'\',-1)">−</button><div class="n">'+cart.items[id]+'</div><button onclick="cartQty(\''+id+'\',1)">+</button></div></div>';
     }).join("");
   }else{
-    h+='<div class="card empty">Cart khaali hai — neeche se product add karo, quantity set karo, phir Naqdi Sale ya Udhaar Sale dabao.</div>';
+    h+='<div class="card empty">Cart khaali hai — product add karo, quantity set karo, phir Naqdi Sale ya Udhaar Sale dabao.</div>';
   }
-  h+='<div class="sect-head"><span class="clock-ic">'+icon("box",20)+'</span><h3>Product add karo</h3></div>';
+  h+='</div><div class="sell-list"><div class="sect-head"><span class="clock-ic">'+icon("box",20)+'</span><h3>Product add karo</h3></div>';
   h+=list.slice(0,60).map(function(p){
     var inCart=cart.items[p.id]||0;
     return '<div class="cartrow"><div class="thumb">'+prodArt(p,48)+'</div><div class="info" style="flex:1;min-width:0"><div class="nm">'+esc(p.name)+'</div><div class="sub">'+esc(p.company||"")+' · '+(p.price?rs(p.price):"Price nahi")+' · Stock '+p.qty+(inCart?' · Cart mein '+inCart:'')+'</div></div>'
@@ -1057,9 +1103,9 @@ function renderSell(){
   }).join("");
   if(!list.length)h+='<div class="card empty">Koi product nahi mila.</div>';
   if(list.length>60)h+='<div class="muted" style="text-align:center;margin:4px 0 10px">Aur '+(list.length-60)+' products hain — upar search karke dhondo.</div>';
-  h+='<div class="salebar"><div class="totalrow" style="margin-bottom:10px"><span>Total Amount</span><b>'+rs(cartTotal())+'</b></div>'
+  h+='</div><div class="sell-actions"><div class="salebar"><div class="totalrow" style="margin-bottom:10px"><span>Total Amount</span><b>'+rs(cartTotal())+'</b></div>'
     +'<div class="saletype"><button class="sel" onclick="naqdiSale()">'+icon("cash",26)+'Naqdi Sale<small>Dabate hi sale ho jayegi</small></button>'
-    +'<button onclick="udhaarStart()">'+icon("users",26)+'Udhaar Sale<small>Pehle customer chuno / add karo</small></button></div></div>';
+    +'<button onclick="udhaarStart()">'+icon("users",26)+'Udhaar Sale<small>Pehle customer chuno / add karo</small></button></div></div></div></div>';
   app.innerHTML=h;
 }
 function renderSellCustomer(){
