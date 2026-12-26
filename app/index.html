@@ -114,6 +114,7 @@ input:focus,select:focus{border-color:var(--em);box-shadow:0 0 0 3px rgba(6,95,7
 .badge.unset{background:#FFF3DC;color:var(--amber)}
 .pcard .pacts{display:flex;gap:8px;margin-top:10px}
 .saletype{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:4px 0 14px}.saletype button{min-height:76px;border-radius:16px;border:2px solid var(--border);background:#fff;padding:12px 8px;font-weight:800;font-size:16px;color:#173B2C;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px}.saletype button small{font-size:11.5px;font-weight:600;color:var(--mut)}.saletype button.sel{background:var(--em);border-color:var(--em);color:#fff;box-shadow:0 6px 18px rgba(6,95,70,.28)}.saletype button.sel small{color:#D9F99D}
+.custrow{display:flex;align-items:center;gap:11px;width:100%;text-align:left;background:#fff;border:2px solid var(--border);border-radius:15px;padding:13px 14px;margin-bottom:9px;font-size:15px;font-weight:750;color:#173B2C}.custrow.sel{border-color:var(--em);background:#E7F2EC}.custrow .radio{width:22px;height:22px;border-radius:50%;border:2px solid #B9CFC2;flex:none;display:flex;align-items:center;justify-content:center}.custrow.sel .radio{border-color:var(--em);background:var(--em);color:#fff}.done-ic{width:74px;height:74px;border-radius:50%;background:#E4F5D8;color:var(--em);display:flex;align-items:center;justify-content:center;margin:4px auto 10px}.salebar{position:sticky;bottom:74px;background:var(--bg,#F7F9F7);padding:10px 0 4px;z-index:5}.salebar .saletype{margin-bottom:2px}.done-line{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px dashed var(--border);font-size:14px}
 .becho{flex:1;background:var(--em);color:#fff;font-weight:750;font-size:13.5px;border-radius:11px;min-height:42px}
 .iconbtn{background:#F0F4F1;color:#3D5548;width:44px;min-height:44px;border-radius:11px;display:flex;align-items:center;justify-content:center;flex:none}
 label{display:block;font-size:12.5px;font-weight:700;margin:13px 0 6px;color:#2C4237}
@@ -912,7 +913,7 @@ function deleteProduct(id){
 }
 /* ---------- Sell / cart ---------- */
 function openSell(productId){
-  cart={items:{},type:"cash",customerId:"",newCustomer:"",q:""};
+  cart={items:{},type:"cash",step:"items",custMode:"",customerId:"",newCustomer:"",q:""};
   if(productId){
     var p=shop().products.filter(function(x){return x.id===productId;})[0];
     if(!p)return;
@@ -940,10 +941,65 @@ function cartQty(id,d){
   if(cur<=0)delete cart.items[id];else cart.items[id]=cur;
   renderSellKeepFocus();
 }
-function cartType(t){
+function validateCart(){
+  var ids=Object.keys(cart.items);
+  if(!ids.length){toast("Pehle cart mein product add karo");return null;}
+  var items=[],total=0;
+  for(var i=0;i<ids.length;i++){
+    var p=shop().products.filter(function(x){return x.id===ids[i];})[0];
+    if(!p){toast("Product nahi mila, cart dobara banao");return null;}
+    if(cart.items[ids[i]]>p.qty){toast("Stock kam hai: "+p.name+" — sirf "+p.qty+" bacha hai");return null;}
+    if(!p.price){toast("Price nahi likhi: "+p.name+" — pehle price likho");return null;}
+    var amt=p.price*cart.items[ids[i]];total+=amt;
+    items.push({productId:p.id,productName:p.name,company:p.company||"",qty:cart.items[ids[i]],price:p.price,amount:amt,purchasePrice:p.purchasePrice||0});
+  }
+  return {items:items,total:total};
+}
+function doSale(type,customer){
+  var v=validateCart();if(!v)return;
+  v.items.forEach(function(it){var p=shop().products.filter(function(x){return x.id===it.productId;})[0];p.qty-=it.qty;});
+  shop().saleSeq=(shop().saleSeq||0)+1;
+  var sale={id:uid(),saleNo:shop().saleSeq,date:new Date().toISOString(),items:v.items,
+    productId:v.items[0].productId,productName:v.items.map(function(x){return x.productName;}).join(", "),company:v.items[0].company,
+    qty:v.items.reduce(function(s,x){return s+x.qty;},0),price:v.items[0].price,amount:v.total,type:type,
+    customerId:customer?customer.id:null,customerName:customer?customer.name:null};
+  shop().sales.push(sale);
+  if(customer)customer.entries.push({id:uid(),date:sale.date,type:"udhaar",amount:v.total,items:v.items,note:v.items.map(function(x){return x.productName+" × "+x.qty;}).join(", "),saleId:sale.id,saleNo:sale.saleNo});
+  save();sellScreen=false;cart=null;tab="home";render();
+  var lines=v.items.map(function(x){return '<div class="done-line"><span>'+esc(x.productName)+(x.company?' <span class="muted">('+esc(x.company)+')</span>':'')+' × '+x.qty+'</span><b>'+rs(x.amount)+'</b></div>';}).join("");
+  openModal('<div class="done-ic">'+icon("check",38)+'</div>'
+    +'<h3 style="text-align:center;font-size:21px">Sale ho gayi! ✅</h3>'
+    +'<p class="muted" style="text-align:center;margin-top:3px">Sale #'+sale.saleNo+' · '+fmtDT(sale.date)+'</p>'
+    +'<div style="margin-top:14px">'+lines
+    +'<div class="done-line" style="border-bottom:none;font-size:16px"><span><b>Kul Raqam</b></span><b>'+rs(v.total)+'</b></div></div>'
+    +'<div class="card" style="margin-top:10px;text-align:center"><b>'+(type==="cash"?"Naqdi Sale — aaj ki sale mein count ho gayi":"Udhaar Sale — "+esc(customer.name)+" ke khate mein likh gayi, aaj ki sale mein bhi count")+'</b></div>'
+    +'<button class="btn block" style="margin-top:16px;min-height:54px;font-size:16px" onclick="closeModal()">Theek Hai</button>'
+    +'<button class="btn secondary block" style="margin-top:10px" onclick="closeModal();openSell()">Aur Sale Karo</button>');
+}
+function naqdiSale(){cart.type="cash";doSale("cash",null);}
+function udhaarStart(){
+  if(!validateCart())return;
+  cart.type="udhaar";cart.step="customer";renderSell();window.scrollTo(0,0);
+}
+function custModeSet(m){
   var nc=document.getElementById("cartNewCust");if(nc)cart.newCustomer=nc.value;
-  var sel=document.getElementById("cartCust");if(sel)cart.customerId=sel.value;
-  cart.type=t;renderSell();
+  cart.custMode=m;renderSell();
+}
+function pickCustomer(id){cart.customerId=id;renderSell();}
+function addNewCustomer(){
+  var nc=document.getElementById("cartNewCust");
+  var name=(nc?nc.value:cart.newCustomer||"").trim();
+  if(!name){toast("Naye customer ka naam likho");if(nc)nc.focus();return;}
+  var customer=state.customers.filter(function(c){return c.name.toLowerCase()===name.toLowerCase();})[0];
+  if(!customer){customer={id:uid(),name:name,dueDate:"",entries:[]};state.customers.push(customer);save();}
+  cart.customerId=customer.id;cart.newCustomer="";
+  toast(customer.name+" add ho gaya — ab Product Sale Karo dabao");
+  renderSell();
+}
+function udhaarConfirm(){
+  var customer=state.customers.filter(function(c){return c.id===cart.customerId;})[0];
+  if(!customer){toast("Pehle customer chuno ya naya customer add karo");return;}
+  doSale("udhaar",customer);
 }
 function renderSellKeepFocus(){
   var el=app.querySelector(".search"),had=el&&document.activeElement===el,pos=had?el.selectionStart:0;
@@ -952,12 +1008,10 @@ function renderSellKeepFocus(){
 }
 function renderSell(){
   renderHeader();
+  if(cart.step==="customer")return renderSellCustomer();
   var q=cart.q.toLowerCase();
   var list=shop().products.filter(function(p){return (p.name+" "+p.company).toLowerCase().indexOf(q)>=0;});
   var h='<div class="search-wrap">'+icon("search",20)+'<input class="search" placeholder="Search product..." value="'+esc(cart.q)+'" oninput="cart.q=this.value;renderSellKeepFocus()"></div>';
-  h+='<div class="sect-head" style="padding-top:2px"><span class="clock-ic">'+icon("cash",20)+'</span><h3>Sale ki qisam chuno</h3></div>'
-    +'<div class="saletype"><button class="'+(cart.type==="cash"?"sel":"")+'" onclick="cartType(\'cash\')">'+icon("cash",26)+'Naqdi Sale<small>Paisa abhi mila — aaj ki sale mein count</small></button>'
-    +'<button class="'+(cart.type==="udhaar"?"sel":"")+'" onclick="cartType(\'udhaar\')">'+icon("users",26)+'Udhaar Sale<small>Customer ka naam — sale + khata dono mein</small></button></div>';
   var cartIds=Object.keys(cart.items);
   if(cartIds.length){
     h+='<div class="sect-head" style="padding-top:2px"><span class="clock-ic">'+icon("cart",20)+'</span><h3>Cart ('+cartCount()+' item)</h3></div>';
@@ -966,6 +1020,8 @@ function renderSell(){
       return '<div class="cartrow"><div class="thumb">'+prodArt(p,48)+'</div><div class="info" style="flex:1;min-width:0"><div class="nm">'+esc(p.name)+'</div><div class="sub">'+esc(p.company||"")+' · '+rs(p.price)+' · Stock '+p.qty+'</div></div>'
         +'<div class="stepper"><button onclick="cartQty(\''+id+'\',-1)">−</button><div class="n">'+cart.items[id]+'</div><button onclick="cartQty(\''+id+'\',1)">+</button></div></div>';
     }).join("");
+  }else{
+    h+='<div class="card empty">Cart khaali hai — neeche se product add karo, quantity set karo, phir Naqdi Sale ya Udhaar Sale dabao.</div>';
   }
   h+='<div class="sect-head"><span class="clock-ic">'+icon("box",20)+'</span><h3>Product add karo</h3></div>';
   h+=list.slice(0,60).map(function(p){
@@ -975,47 +1031,41 @@ function renderSell(){
   }).join("");
   if(!list.length)h+='<div class="card empty">Koi product nahi mila.</div>';
   if(list.length>60)h+='<div class="muted" style="text-align:center;margin:4px 0 10px">Aur '+(list.length-60)+' products hain — upar search karke dhondo.</div>';
-  var opts=state.customers.map(function(c){return '<option value="'+c.id+'"'+(cart.customerId===c.id?' selected':'')+'>'+esc(c.name)+' (baqi '+rs(Math.max(0,custBalance(c)))+')</option>';}).join("");
-  h+='<div class="sect-head"><span class="clock-ic">'+icon("user",20)+'</span><h3>Customer Details</h3></div>'
-    +'<div class="card"><div style="display:flex;align-items:center;gap:10px">'+icon("user",20)+'<b>'+(cart.type==="udhaar"?"Kis customer ko udhaar diya? Naam lazmi hai":"Walk-in Customer — naqdi sale")+'</b></div>'
-    +(cart.type==="udhaar"?'<label>Customer chuno</label><select id="cartCust" onchange="cart.customerId=this.value"><option value="">— Naya customer (neeche naam likho) —</option>'+opts+'</select><label>Naye customer ka naam</label><input id="cartNewCust" placeholder="Masalan: Ahmed Bhai" value="'+esc(cart.newCustomer)+'" oninput="cart.newCustomer=this.value">':'')
-    +'</div>'
-    +'<div class="totalrow"><span>Total Amount</span><b>'+rs(cartTotal())+'</b></div>'
-    +'<button class="btn block" style="margin-top:14px;min-height:56px;font-size:16px" onclick="completeSale()">'+icon("check",20)+(cart.type==="cash"?"Naqdi Sale Complete Karo":"Udhaar Sale Complete Karo")+'</button>';
+  h+='<div class="salebar"><div class="totalrow" style="margin-bottom:10px"><span>Total Amount</span><b>'+rs(cartTotal())+'</b></div>'
+    +'<div class="saletype"><button class="sel" onclick="naqdiSale()">'+icon("cash",26)+'Naqdi Sale<small>Dabate hi sale ho jayegi</small></button>'
+    +'<button onclick="udhaarStart()">'+icon("users",26)+'Udhaar Sale<small>Pehle customer chuno / add karo</small></button></div></div>';
   app.innerHTML=h;
 }
-function completeSale(){
-  var ids=Object.keys(cart.items);
-  if(!ids.length){toast("Pehle cart mein product add karo");return;}
-  var items=[],total=0;
-  for(var i=0;i<ids.length;i++){
-    var p=shop().products.filter(function(x){return x.id===ids[i];})[0];
-    if(!p||cart.items[ids[i]]>p.qty){toast("Stock kam hai: "+(p?p.name:""));return;}
-    if(!p.price){toast("Price nahi likhi: "+p.name);return;}
-    var amt=p.price*cart.items[ids[i]];total+=amt;
-    items.push({productId:p.id,productName:p.name,company:p.company||"",qty:cart.items[ids[i]],price:p.price,amount:amt,purchasePrice:p.purchasePrice||0});
+function renderSellCustomer(){
+  var v=validateCart();
+  var items=v?v.items:[],total=v?v.total:cartTotal();
+  var h='<div class="sect-head" style="padding-top:2px"><span class="clock-ic">'+icon("cart",20)+'</span><h3>Udhaar Sale — '+rs(total)+'</h3></div>'
+    +'<div class="card">'+items.map(function(x){return '<div class="done-line"><span>'+esc(x.productName)+(x.company?' <span class="muted">('+esc(x.company)+')</span>':'')+' × '+x.qty+'</span><b>'+rs(x.amount)+'</b></div>';}).join("")
+    +'<div class="done-line" style="border-bottom:none"><span><b>Kul Raqam</b></span><b>'+rs(total)+'</b></div></div>'
+    +'<div class="sect-head"><span class="clock-ic">'+icon("user",20)+'</span><h3>Customer kaun hai?</h3></div>'
+    +'<div class="saletype"><button class="'+(cart.custMode==="existing"?"sel":"")+'" onclick="custModeSet(\'existing\')">'+icon("users",26)+'Existing Customer<small>List se chuno</small></button>'
+    +'<button class="'+(cart.custMode==="new"?"sel":"")+'" onclick="custModeSet(\'new\')">'+icon("plus",26)+'New Customer<small>Naam likh kar add karo</small></button></div>';
+  if(cart.custMode==="existing"){
+    if(!state.customers.length)h+='<div class="card empty">Abhi koi customer nahi hai — New Customer se pehla customer add karo.</div>';
+    h+=state.customers.slice().sort(function(a,b){return custBalance(b)-custBalance(a);}).map(function(c){
+      var bal=custBalance(c);
+      return '<button class="custrow'+(cart.customerId===c.id?' sel':'')+'" onclick="pickCustomer(\''+c.id+'\')"><span class="radio">'+(cart.customerId===c.id?icon("check",14):"")+'</span><span style="flex:1;min-width:0">'+esc(c.name)+'<br><small class="muted" style="font-weight:600">'+(bal>0?"Baqi udhaar "+rs(bal):"Koi baqi nahi")+'</small></span></button>';
+    }).join("");
   }
-  var customer=null;
-  if(cart.type==="udhaar"){
-    var sel=document.getElementById("cartCust"),nc=document.getElementById("cartNewCust");
-    if(sel)cart.customerId=sel.value;if(nc)cart.newCustomer=nc.value.trim();
-    if(cart.customerId){customer=state.customers.filter(function(c){return c.id===cart.customerId;})[0];if(!customer){toast("Customer nahi mila, dobara chuno");return;}}
-    else if(cart.newCustomer){
-      customer=state.customers.filter(function(c){return c.name.toLowerCase()===cart.newCustomer.toLowerCase();})[0];
-      if(!customer){customer={id:uid(),name:cart.newCustomer,dueDate:"",entries:[]};state.customers.push(customer);}
-    }
-    else{toast("Customer select karo ya naya naam likho");return;}
+  if(cart.custMode==="new"){
+    h+='<div class="card"><label style="margin-top:0">Naye customer ka naam</label>'
+      +'<input id="cartNewCust" placeholder="Masalan: Ahmed Bhai" value="'+esc(cart.newCustomer)+'" oninput="cart.newCustomer=this.value">'
+      +'<button class="btn block" style="margin-top:13px;min-height:52px" onclick="addNewCustomer()">'+icon("plus",19)+'Customer Add Karo</button></div>';
   }
-  items.forEach(function(it){var p=shop().products.filter(function(x){return x.id===it.productId;})[0];p.qty-=it.qty;});
-  shop().saleSeq=(shop().saleSeq||0)+1;
-  var sale={id:uid(),saleNo:shop().saleSeq,date:new Date().toISOString(),items:items,
-    productId:items[0].productId,productName:items.map(function(x){return x.productName;}).join(", "),company:items[0].company,
-    qty:items.reduce(function(s,x){return s+x.qty;},0),price:items[0].price,amount:total,type:cart.type,
-    customerId:customer?customer.id:null,customerName:customer?customer.name:null};
-  shop().sales.push(sale);
-  if(customer)customer.entries.push({id:uid(),date:sale.date,type:"udhaar",amount:total,items:items,note:items.map(function(x){return x.productName+" × "+x.qty;}).join(", "),saleId:sale.id,saleNo:sale.saleNo});
-  save();sellScreen=false;cart=null;tab="home";render();
-  toast(sale.type==="cash"?("Naqdi sale #"+sale.saleNo+" ho gayi — "+rs(total)+" aaj ki sale mein count"):("Udhaar sale #"+sale.saleNo+" — "+customer.name+" ke khate mein "+rs(total)+" likh gaya, aaj ki sale mein bhi count"));
+  var sel=state.customers.filter(function(c){return c.id===cart.customerId;})[0];
+  if(sel){
+    h+='<div class="card" style="background:#E7F2EC;text-align:center"><b>Customer: '+esc(sel.name)+'</b><div class="muted" style="font-size:12.5px;margin-top:2px">Sale khate mein product, quantity, raqam aur time ke sath likh jayegi</div></div>'
+      +'<button class="btn block" style="margin-top:14px;min-height:58px;font-size:16.5px" onclick="udhaarConfirm()">'+icon("check",21)+'Product Sale Karo — '+rs(total)+'</button>';
+  }else if(cart.custMode){
+    h+='<p class="muted" style="text-align:center;margin-top:6px">'+(cart.custMode==="existing"?"Upar se customer chuno, phir sale wala button ayega.":"Naam likh kar Customer Add Karo dabao, phir sale wala button ayega.")+'</p>';
+  }
+  h+='<button class="btn outline block" style="margin-top:14px" onclick="cart.step=\'items\';renderSell()">Wapas — Cart Badlo</button>';
+  app.innerHTML=h;
 }
 function undoSale(id){
   var s=shop().sales.filter(function(x){return x.id===id;})[0];
@@ -1186,7 +1236,7 @@ function renderReport(){
    Login ho jaye to naam/email/photo isi device par save rehte hain, dobara khulne par seedha app.
    Note: data hamesha isi device par rehta hai, Google login se cloud sync nahi hota. */
 var GOOGLE_CLIENT_ID = "556072862840-gqe3q1484agouue2dk6cdbmf791dit44.apps.googleusercontent.com";
-var APP_VERSION="1.1.2";var VERSION_URL="https://arslanmuhammad6670-alt.github.io/retalio/version.json";var APK_URL="https://arslanmuhammad6670-alt.github.io/retalio/retalio.apk";var WEB_APP_URL="https://arslanmuhammad6670-alt.github.io/retalio/app/"; // Retalio project (arsalgpt66@gmail.com), origins: http://localhost, http://127.0.0.1
+var APP_VERSION="1.1.3";var VERSION_URL="https://arslanmuhammad6670-alt.github.io/retalio/version.json";var APK_URL="https://arslanmuhammad6670-alt.github.io/retalio/retalio.apk";var WEB_APP_URL="https://arslanmuhammad6670-alt.github.io/retalio/app/"; // Retalio project (arsalgpt66@gmail.com), origins: http://localhost, http://127.0.0.1
 var googleProfile=null,guestEntered=false,googleLoading=false,googleReady=false;
 try{googleProfile=JSON.parse(localStorage.getItem("retalio-google-profile")||"null");}catch(e){}
 if(googleProfile&&!googleProfile.email)googleProfile=null;
@@ -1354,7 +1404,7 @@ function aboutModal(){
   openModal('<h3>About Retalio</h3><p class="muted" style="margin-top:6px">Retalio — Smart Shop Management for Smart Business.<br><br>Stock, sale aur udhaar book ek hi app mein, Roman Urdu mein. Apni dukaan ko banayein smart!<br><br>Data isi device mein save rehta hai, internet ki zaroorat nahi.<br><br>Version v"+APP_VERSION+"</p><button class="btn block" style="margin-top:18px" onclick="closeModal()">Theek Hai</button>');
 }
 function helpModal(){
-  openModal('<h3>Help &amp; Support</h3><p class="muted" style="margin-top:6px">1. Stock mein har product ki quantity aur price likho.<br>2. Sale karein se cart mein items add karke Naqdi Sale ya Udhaar Sale chuno — udhaar par customer ka naam lazmi hai, sale khate mein bhi likhi jati hai — stock khud kam hoga.<br>3. Udhaar Book mein customer ka khata aur wapas payment likho.<br>4. Account se waqt par backup download karte raho.</p><button class="btn block" style="margin-top:18px" onclick="closeModal()">Theek Hai</button>');
+  openModal('<h3>Help &amp; Support</h3><p class="muted" style="margin-top:6px">1. Stock mein har product ki quantity aur price likho.<br>2. Sale karein se cart mein items add karo. Naqdi Sale dabate hi sale ho jayegi. Udhaar Sale par pehle Existing ya New Customer chuno/add karo, phir Product Sale Karo dabao — sale khate mein bhi likh jayegi aur stock khud kam hoga.<br>3. Udhaar Book mein customer ka khata aur wapas payment likho.<br>4. Account se waqt par backup download karte raho.</p><button class="btn block" style="margin-top:18px" onclick="closeModal()">Theek Hai</button>');
 }
 function exportBackup(){
   var blob=new Blob([JSON.stringify(state,null,2)],{type:"application/json"});
