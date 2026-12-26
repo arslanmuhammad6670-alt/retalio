@@ -1,7 +1,8 @@
 {
-  "latestVersion": "1.2.1",
-  "versionCode": 12,
+  "app": "Retalio",
+  "latestVersion": "1.2.2",
+  "versionCode": 13,
   "apkUrl": "https://retalio.top/download/retalio.apk",
   "webAppUrl": "https://retalio.top/app/",
-  "notes": "Google login fix: popup block ho to Google page wala rasta."
+  "notes": "APK mein Google login ab browser ke zariye hoga aur login app mein wapas aa jayega. Data mehfooz rahega."
 }
