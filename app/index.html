@@ -1347,10 +1347,11 @@ function renderReport(){
    Login ho jaye to naam/email/photo isi device par save rehte hain, dobara khulne par seedha app.
    Note: data hamesha isi device par rehta hai, Google login se cloud sync nahi hota. */
 var GOOGLE_CLIENT_ID = "556072862840-gqe3q1484agouue2dk6cdbmf791dit44.apps.googleusercontent.com";
-var APP_VERSION="1.2.0";var VERSION_URL="https://retalio.top/version.json";var APK_URL="https://retalio.top/download/retalio.apk";var WEB_APP_URL="https://retalio.top/app/"; // Retalio project (arsalgpt66@gmail.com), origins: http://localhost, http://127.0.0.1
+var APP_VERSION="1.2.1";var VERSION_URL="https://retalio.top/version.json";var APK_URL="https://retalio.top/download/retalio.apk";var WEB_APP_URL="https://retalio.top/app/"; // Retalio project (arsalgpt66@gmail.com), origins: http://localhost, http://127.0.0.1
 var googleProfile=null,guestEntered=false,googleLoading=false,googleReady=false;
 try{googleProfile=JSON.parse(localStorage.getItem("retalio-google-profile")||"null");}catch(e){}
 if(googleProfile&&!googleProfile.email)googleProfile=null;
+window.addEventListener("load",function(){setTimeout(handleGoogleRedirectReturn,50);});
 function enterGuest(){guestEntered=true;render();}
 function googleAreaHtml(id){
   if(!GOOGLE_CLIENT_ID){
@@ -1412,17 +1413,42 @@ function ensureTokenClient(){
     scope:"https://www.googleapis.com/auth/userinfo.email https://www.googleapis.com/auth/userinfo.profile",
     callback:onGoogleToken,
     error_callback:function(err){
-      /* cancel / back / popup band — foran saaf error, spinner band, button dobara dabane ke qabil */
-      loginFailed();
+      /* err.type: popup_failed_to_open (browser ne window roki), popup_closed (user ne band ki) */
+      var t=err&&err.type;
+      if(t==="popup_failed_to_open"){loginPopupBlocked();}
+      else if(t==="popup_closed"){loginFailed("Google window band kar di — login nahi hua");}
+      else{loginFailed();}
     }
   });
   return googleTokenClient;
 }
 var loginWaitTimer=null;
-function loginFailed(){
+function loginFailed(msg){
   stopLoginWait();
   var g=document.getElementById("guestBtn");if(g)g.classList.add("guest-hot");
-  toast("Login nahi hua — dobara koshish karein ya baghair login chalao");
+  toast(msg||"Login nahi hua — dobara koshish karein ya baghair login chalao");
+}
+function loginPopupBlocked(){
+  /* Mobile Chrome popup rok de to redirect wala rasta do — popup ki zaroorat nahi */
+  stopLoginWait();
+  var g=document.getElementById("guestBtn");if(g)g.classList.add("guest-hot");
+  openModal('<h3>Google window nahi khuli</h3><p class="muted" style="margin-top:6px">Browser ne Google ki chhoti window rok di hai. Neeche wala button dabao — ye aap ko seedha Google ke page par le jayega, login ke baad khud app mein wapas aa jaoge.</p><button class="btn block" style="margin-top:16px" onclick="googleRedirectLogin()">Google Page Par Login Karo</button><button class="btn outline block" style="margin-top:10px" onclick="closeModal()">Baad Mein</button>');
+}
+function googleRedirectLogin(){
+  var redirect=location.origin+location.pathname;
+  var url="https://accounts.google.com/o/oauth2/v2/auth?client_id="+encodeURIComponent(GOOGLE_CLIENT_ID)
+    +"&redirect_uri="+encodeURIComponent(redirect)
+    +"&response_type=token"
+    +"&scope="+encodeURIComponent("https://www.googleapis.com/auth/userinfo.email https://www.googleapis.com/auth/userinfo.profile")
+    +"&prompt=select_account&state=retalio-login";
+  location.href=url;
+}
+function handleGoogleRedirectReturn(){
+  if(!location.hash||location.hash.indexOf("access_token=")<0)return;
+  var h={};location.hash.slice(1).split("&").forEach(function(kv){var i=kv.indexOf("=");if(i>0)h[kv.slice(0,i)]=decodeURIComponent(kv.slice(i+1));});
+  history.replaceState(null,"",location.pathname+location.search);
+  if(h.state!=="retalio-login"||!h.access_token)return;
+  onGoogleToken({access_token:h.access_token});
 }
 function startLoginWait(){
   var b=document.getElementById("gBtnLogin")||document.getElementById("gBtnAccount");
@@ -1442,9 +1468,11 @@ function stopLoginWait(){
 }
 function startGoogleLogin(){
   if(!GOOGLE_CLIENT_ID){toast("Google Client ID nahi laga");return;}
+  /* Client tayyar ho to usi click mein popup kholo — der hui to mobile Chrome popup rok deta hai */
+  if(ensureTokenClient()){startLoginWait();googleTokenClient.requestAccessToken({prompt:"select_account"});return;}
   startLoginWait();
   loadGoogleScript(function(ok){
-    if(!ok||!ensureTokenClient()){loginFailed();return;}
+    if(!ok||!ensureTokenClient()){loginPopupBlocked();return;}
     googleTokenClient.requestAccessToken({prompt:"select_account"});
   });
 }
