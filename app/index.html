@@ -1262,7 +1262,7 @@ function renderReport(){
    Login ho jaye to naam/email/photo isi device par save rehte hain, dobara khulne par seedha app.
    Note: data hamesha isi device par rehta hai, Google login se cloud sync nahi hota. */
 var GOOGLE_CLIENT_ID = "556072862840-gqe3q1484agouue2dk6cdbmf791dit44.apps.googleusercontent.com";
-var APP_VERSION="1.1.4";var VERSION_URL="https://arslanmuhammad6670-alt.github.io/retalio/version.json";var APK_URL="https://arslanmuhammad6670-alt.github.io/retalio/retalio.apk";var WEB_APP_URL="https://arslanmuhammad6670-alt.github.io/retalio/app/"; // Retalio project (arsalgpt66@gmail.com), origins: http://localhost, http://127.0.0.1
+var APP_VERSION="1.1.5";var VERSION_URL="https://arslanmuhammad6670-alt.github.io/retalio/version.json";var APK_URL="https://arslanmuhammad6670-alt.github.io/retalio/retalio.apk";var WEB_APP_URL="https://arslanmuhammad6670-alt.github.io/retalio/app/"; // Retalio project (arsalgpt66@gmail.com), origins: http://localhost, http://127.0.0.1
 var googleProfile=null,guestEntered=false,googleLoading=false,googleReady=false;
 try{googleProfile=JSON.parse(localStorage.getItem("retalio-google-profile")||"null");}catch(e){}
 if(googleProfile&&!googleProfile.email)googleProfile=null;
@@ -1328,18 +1328,21 @@ function ensureTokenClient(){
     prompt:"select_account",
     callback:onGoogleToken,
     error_callback:function(err){
-      stopLoginWait();
-      if(err&&err.type==="popup_closed")toast("Login band kar diya — dobara koshish ke liye button dabao");
-      else if(err&&err.type==="popup_failed_to_open")toast("Google ki window nahi khuli — browser mein popup allow karke dobara koshish karo");
-      else toast("Google login mein masla aya — dobara koshish karo");
+      /* cancel / back / popup band — foran saaf error, spinner band, button dobara dabane ke qabil */
+      loginFailed();
     }
   });
   return googleTokenClient;
 }
 var loginWaitTimer=null;
+function loginFailed(){
+  stopLoginWait();
+  var g=document.getElementById("guestBtn");if(g)g.classList.add("guest-hot");
+  toast("Login nahi hua — dobara koshish karein ya baghair login chalao");
+}
 function startLoginWait(){
   var b=document.getElementById("gBtnLogin")||document.getElementById("gBtnAccount");
-  if(b){b.classList.add("loading");b.disabled=true;b.innerHTML='<span class="spin"></span>Google khul raha hai…';}
+  if(b){if(!b.dataset.origHtml)b.dataset.origHtml=b.innerHTML;b.classList.add("loading");b.disabled=true;b.innerHTML='<span class="spin"></span>Google khul raha hai…';}
   clearTimeout(loginWaitTimer);
   loginWaitTimer=setTimeout(function(){
     var w=document.getElementById("loginWait");if(w)w.classList.add("show");
@@ -1351,19 +1354,19 @@ function startLoginWait(){
 function stopLoginWait(){
   clearTimeout(loginWaitTimer);
   var b=document.getElementById("gBtnLogin")||document.getElementById("gBtnAccount");
-  if(b){b.classList.remove("loading");b.disabled=false;}
+  if(b){b.classList.remove("loading");b.disabled=false;if(b.dataset.origHtml)b.innerHTML=b.dataset.origHtml;}
 }
 function startGoogleLogin(){
   if(!GOOGLE_CLIENT_ID){toast("Google Client ID nahi laga");return;}
   startLoginWait();
   loadGoogleScript(function(ok){
-    if(!ok||!ensureTokenClient()){stopLoginWait();toast("Google login load nahi hua — internet on karke dobara koshish karo");return;}
+    if(!ok||!ensureTokenClient()){loginFailed();return;}
     googleTokenClient.requestAccessToken({prompt:"select_account"});
   });
 }
 function onGoogleToken(resp){
   stopLoginWait();
-  if(!resp||resp.error||!resp.access_token){toast("Google login nahi hua — dobara koshish karo");render();return;}
+  if(!resp||resp.error||!resp.access_token){loginFailed();return;}
   googleAccessToken=resp.access_token;
   fetch("https://www.googleapis.com/oauth2/v3/userinfo",{headers:{Authorization:"Bearer "+resp.access_token}})
     .then(function(r){if(!r.ok)throw new Error(r.status);return r.json();})
