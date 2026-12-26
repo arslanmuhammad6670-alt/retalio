@@ -584,6 +584,7 @@ function toast(m){var t=document.getElementById("toast");t.textContent=m;t.style
 function custBalance(c){return c.entries.reduce(function(s,e){return s+(e.type==="udhaar"?e.amount:-e.amount);},0);}
 function custPaid(c){return c.entries.filter(function(e){return e.type==="payment";}).reduce(function(s,e){return s+e.amount;},0);}
 function totalUdhaar(){return shopCustomers().reduce(function(s,c){return s+Math.max(0,custBalance(c));},0);}
+function totalPaid(){return shopCustomers().reduce(function(s,c){return s+custPaid(c);},0);}
 function salesOn(ds){return shop().sales.filter(function(s){return todayStr(new Date(s.date))===ds;});}
 function lowList(){return shop().products.filter(function(p){return p.qty>0&&p.qty<=state.lowThreshold;});}
 function prodIcon(p){
@@ -936,6 +937,7 @@ function renderHome(){
     +'<div>'+icon("users",26)+'<div><div class="cl">Udhaar</div><div class="cv">'+rs(total-cash)+'</div></div></div></div></div>'
     +'<div class="duo"><button class="minicard" onclick="goTab(\'udhaar\')"><span class="mic">'+icon("wallet",24)+'</span><span><span class="ml">Udhaar baqi</span><br><span class="mv">'+rs(totalUdhaar())+'</span></span><span class="chev">'+icon("chevR",15)+'</span></button>'
     +'<button class="minicard" onclick="goTab(\'products\')"><span class="mic">'+icon("box",24)+'</span><span><span class="ml">Stock items</span><br><span class="mv">'+stockItems.toLocaleString("en-PK")+'</span></span><span class="chev">'+icon("chevR",15)+'</span></button></div>'
+    +'<button class="minicard" style="width:100%;margin-bottom:14px" onclick="goTab(\'udhaar\')"><span class="mic">'+icon("cash",24)+'</span><span><span class="ml">Paid (customer se wapas mila)</span><br><span class="mv" style="color:var(--em)">'+rs(totalPaid())+'</span></span><span class="chev">'+icon("chevR",15)+'</span></button>'
     +'<div class="actrow"><button class="btn" onclick="openSell()">'+icon("plus",20)+'Sale karein</button>'
     +'<button class="btn outline" onclick="goTab(\'products\')">'+icon("box",20)+'Stock dekhein</button></div>';
   if(unset>0)h+='<div class="alert">'+icon("alert",21)+'<div><b>Shuruaat:</b> '+unset+' products ki quantity aur price abhi likhni hai. Stock mein ja kar har item ka stock aur price likh do.</div></div>';
@@ -960,11 +962,12 @@ function productCard(p){
   return '<div class="pcard"><div class="pvis">'+prodArt(p,104)+'</div><div class="pname">'+esc(p.name)+'</div><div class="pcomp">'+esc(p.company||"—")+' · '+esc(p.category)+'</div><div class="pprice">'+(p.price?rs(p.price):"Price likho")+'</div>'+profit+stockBadge(p)
     +'<div class="pacts"><button class="becho" onclick="openSell(\''+p.id+'\')">Becho</button><button class="iconbtn" onclick="editProduct(\''+p.id+'\')" aria-label="Edit">'+icon("pencil",19)+'</button></div></div>';
 }
+function stockFirst(list){return list.map(function(p,i){return{p:p,i:i};}).sort(function(a,b){var sa=a.p.qty>0?0:1,sb=b.p.qty>0?0:1;return sa!==sb?sa-sb:a.i-b.i;}).map(function(x){return x.p;});}
 function renderProducts(){
   var cats=categories();if(catSel!=="All"&&cats.indexOf(catSel)<0)catSel="All";
-  var list=shop().products.filter(function(p){
+  var list=stockFirst(shop().products.filter(function(p){
     return (stockFilter!=="low"||(p.qty>0&&p.qty<=state.lowThreshold))&&(catSel==="All"||p.category===catSel)&&(p.name+" "+p.company+" "+p.category).toLowerCase().indexOf(searchQ.toLowerCase())>=0;
-  });
+  }));
   var h='<div class="search-wrap">'+icon("search",20)+'<input class="search" placeholder="Search products..." value="'+esc(searchQ)+'" oninput="searchQ=this.value;renderProductsKeepFocus(this)"></div>'
     +'<div class="chips">'+["All"].concat(cats).map(function(c){return '<button class="chip'+(catSel===c?' sel':'')+'" onclick="catSel='+jsStr(c)+';render()">'+esc(c)+'</button>';}).join("")+'</div>'
     +(stockFilter==="low"?'<div class="alert">'+icon("alert",20)+'<div><b>Low stock</b> items dikh rahe hain. <button style="font-weight:800;color:var(--em);text-decoration:underline" onclick="stockFilter=\'all\';render()">Saaray products dikhao</button></div></div>':'')
@@ -1121,7 +1124,7 @@ function renderSell(){
   renderHeader();
   if(cart.step==="customer")return renderSellCustomer();
   var q=cart.q.toLowerCase();
-  var list=shop().products.filter(function(p){return (p.name+" "+p.company).toLowerCase().indexOf(q)>=0;});
+  var list=stockFirst(shop().products.filter(function(p){return (p.name+" "+p.company).toLowerCase().indexOf(q)>=0;}));
   var h='<div class="sellwrap"><div class="sell-search"><div class="search-wrap">'+icon("search",20)+'<input class="search" placeholder="Search product..." value="'+esc(cart.q)+'" oninput="cart.q=this.value;renderSellKeepFocus()"></div></div><div class="sell-cart">';
   var cartIds=Object.keys(cart.items);
   if(cartIds.length){
@@ -1194,13 +1197,14 @@ function renderUdhaar(){
   var h='<div class="tabs">'+[["all","All"],["due","Due"],["paid","Paid"]].map(function(t){return '<button class="'+(udhaarTab===t[0]?'sel':'')+'" onclick="udhaarTab=\''+t[0]+'\';render()">'+t[1]+'</button>';}).join("")+'</div>'
     +'<div class="duo"><div class="minicard"><span class="mic">'+icon("wallet",24)+'</span><span><span class="ml">Kul udhaar baqi</span><br><span class="mv">'+rs(totalUdhaar())+'</span></span></div>'
     +'<div class="minicard"><span class="mic">'+icon("users",24)+'</span><span><span class="ml">Customers</span><br><span class="mv">'+shopCustomers().length+'</span></span></div></div>';
+  h+='<div class="minicard" style="margin-bottom:14px"><span class="mic">'+icon("cash",24)+'</span><span><span class="ml">Kul Paid (wapas mila)</span><br><span class="mv" style="color:var(--em)">'+rs(totalPaid())+'</span></span></div>';
   if(!list.length)h+='<div class="card empty">'+(shopCustomers().length?"Is tab mein koi customer nahi.":"Abhi koi customer nahi. Udhaar sale par customer khud ban jata hai.")+'</div>';
   h+=list.map(function(c){
     var bal=custBalance(c);
     return '<div class="crow"><div class="avatar" onclick="openCustomer(\''+c.id+'\')">'+esc((c.name||"?").charAt(0).toUpperCase())+'</div>'
       +'<div style="flex:1;min-width:0" onclick="openCustomer(\''+c.id+'\')"><div class="nm" style="font-weight:750;font-size:14.5px">'+esc(c.name)+'</div><div style="font-weight:700">'+balLabel(bal)+'</div>'
       +(c.dueDate&&bal>0?'<div class="due">Due: '+fmtD(c.dueDate+"T00:00:00")+'</div>':'<div class="sub muted" style="font-size:11.5px">'+c.entries.length+' entries</div>')+'</div>'
-      +(bal>0?'<button class="paybtn" onclick="payModal(\''+c.id+'\')">Pay</button>':'<span class="badge ok" style="margin:0">Paid</span>')+'</div>';
+      +(bal>0?'<button class="paybtn" onclick="payModal(\''+c.id+'\')">Paid Karo</button>':'<span class="badge ok" style="margin:0">Paid</span>')+'</div>';
   }).join("");
   var hist=[];
   shopCustomers().forEach(function(c){c.entries.forEach(function(e){hist.push({c:c,e:e});});});
@@ -1248,7 +1252,7 @@ function renderCustomer(){
     run+=(e.type==="udhaar"?e.amount:-e.amount);var r=run;
     return '<div class="lrow"><div class="thumb" style="width:44px;height:44px;border-radius:12px">'+icon(e.type==="udhaar"?"cart":"cash",21)+'</div><div class="info"><div class="nm" style="font-size:13.5px;white-space:normal">'+(e.type==="udhaar"?"Udhaar Diya":"Wapas Payment")+(e.saleNo?' · Sale #'+e.saleNo:'')+'</div>'
       +(entryDetail(e)?'<div class="sub" style="font-size:12.5px;color:#33473C">'+entryDetail(e)+'</div>':'')
-      +'<div class="sub">'+fmtEntryDT(e.date)+'</div></div><div style="text-align:right"><b style="color:'+(e.type==="udhaar"?'var(--red)':'var(--em)')+'">'+(e.type==="udhaar"?"+":"−")+rs(e.amount)+'</b><div class="sub">Baqi: '+balLabel(r)+'</div></div></div>';
+      +'<div class="sub">'+fmtEntryDT(e.date)+'</div></div><div style="text-align:right"><b style="color:'+(e.type==="udhaar"?'var(--red)':'var(--em)')+'">'+(e.type==="udhaar"?"+":"−")+rs(e.amount)+'</b><div class="sub">Baqi: '+balLabel(r)+'</div><button onclick="deleteEntry(\''+c.id+'\',\''+e.id+'\')" style="margin-top:4px;color:var(--red);font-weight:750;font-size:12px">'+icon("trash",14)+' Delete</button></div></div>';
   }).reverse().join("");
   app.innerHTML='<div style="text-align:center;padding:8px 0 4px"><div class="avatar big">'+icon("user",38)+'</div>'
     +'<h2 style="font-size:19px;font-weight:800;margin-top:9px">'+esc(c.name)+'</h2>'
@@ -1257,7 +1261,7 @@ function renderCustomer(){
     +'<div class="duo" style="margin-top:14px"><div class="minicard" style="justify-content:center;text-align:center"><span><span class="ml">Total Paid</span><br><span class="mv" style="color:var(--em)">'+rs(paid)+'</span></span></div>'
     +'<div class="minicard" style="justify-content:center;text-align:center;background:#FFF5F4"><span><span class="ml">Balance</span><br><span class="mv" style="color:'+(bal>0?'var(--red)':'var(--em)')+'">'+balLabel(bal)+'</span></span></div></div>'
     +'<div class="sect"><div class="sect-head"><h3>Poori History — kab, kya, kitna</h3></div>'+(rows||'<div class="empty">Koi entry nahi</div>')+'</div>'
-    +'<button class="btn block" style="min-height:52px" onclick="payModal(\''+c.id+'\')">'+icon("plus",20)+'Add Payment</button>'
+    +'<button class="btn block" style="min-height:52px" onclick="payModal(\''+c.id+'\')">'+icon("cash",20)+'Paid Mein Transfer Karo</button>'
     +'<div class="row" style="margin-top:10px"><button class="btn secondary" onclick="entryModal(\'udhaar\',\''+c.id+'\')">'+icon("book",18)+'Udhaar Add</button>'
     +'<button class="btn secondary" onclick="editCustomer(\''+c.id+'\')">'+icon("pencil",18)+'Edit / Due Date</button></div>'
     +'<button class="btn danger block" style="margin-top:10px" onclick="deleteCustomer()">'+icon("trash",18)+'Customer Delete Karo</button>';
@@ -1265,10 +1269,10 @@ function renderCustomer(){
 function payModal(custId){entryModal("payment",custId);}
 function entryModal(type,custId){
   var c=state.customers.filter(function(x){return x.id===custId;})[0];if(!c){toast("Customer nahi mila");return;}
-  openModal('<h3>'+(type==="payment"?"Add Payment":"Udhaar Add Karo")+'</h3><p class="muted">'+esc(c?c.name:"")+(type==="payment"?" — jo paisay wapas mile, wo likho. Baqi khud kam ho jayega.":" — jo udhaar diya, wo likho.")+'</p>'
+  openModal('<h3>'+(type==="payment"?"Paid Mein Transfer Karo":"Udhaar Add Karo")+'</h3><p class="muted">'+esc(c?c.name:"")+(type==="payment"?" ka baqi udhaar <b>"+rs(Math.max(0,custBalance(c)))+"</b> hai. Customer se jo raqam mili hai wo likho — wo udhaar baqi se hat kar <b>Paid</b> mein transfer ho jayegi.":" — jo udhaar diya, wo likho.")+'</p>'
     +'<label>Amount (Rs)</label><input id="entryAmt" type="number" min="0" inputmode="numeric" placeholder="Masalan: 500">'
     +'<label>Note (optional)</label><input id="entryNote" placeholder="Masalan: cash diya">'
-    +'<button class="btn block" style="margin-top:20px" onclick="saveEntry(\''+type+'\',\''+custId+'\')">'+icon("check",19)+'Save Karo</button>'
+    +'<button class="btn block" style="margin-top:20px" onclick="saveEntry(\''+type+'\',\''+custId+'\')">'+icon("check",19)+(type==="payment"?"Paid Mein Transfer Karo":"Save Karo")+'</button>'
     +'<button class="btn secondary block" style="margin-top:10px" onclick="closeModal()">Cancel</button>');
 }
 function saveEntry(type,custId){
@@ -1278,7 +1282,7 @@ function saveEntry(type,custId){
   var c=state.customers.filter(function(x){return x.id===custId;})[0];if(!c){toast("Customer nahi mila");closeModal();render();return;}
   if(type==="payment"&&amt>Math.max(0,custBalance(c))&&!confirm("Payment baqi se zyada hai. Zyada rakam advance likh dun?"))return;
   c.entries.push({id:uid(),date:new Date().toISOString(),type:type,amount:amt,note:note});
-  save();closeModal();render();toast(type==="payment"?"Payment save ho gayi":"Udhaar add ho gaya");
+  save();closeModal();render();toast(type==="payment"?rs(amt)+" Paid mein transfer ho gaya — baqi "+rs(Math.max(0,custBalance(c))):"Udhaar add ho gaya");
 }
 function editCustomer(id){
   var c=state.customers.filter(function(x){return x.id===id;})[0];if(!c)return;
@@ -1294,10 +1298,36 @@ function saveEditCustomer(id){
   c.name=name;c.dueDate=document.getElementById("ecDue").value||"";
   save();closeModal();render();toast("Customer update ho gaya");
 }
+function deleteEntry(custId,entryId){
+  var c=state.customers.filter(function(x){return x.id===custId;})[0];if(!c)return;
+  var e=c.entries.filter(function(x){return x.id===entryId;})[0];if(!e)return;
+  var bal=custBalance(c);
+  var newBal=bal-(e.type==="udhaar"?e.amount:-e.amount);
+  openModal('<h3>Ye entry delete kar dun?</h3><p class="muted" style="margin-top:6px">'+esc(c.name)+' — '+(e.type==="udhaar"?"Udhaar":"Wapas payment")+' <b>'+rs(e.amount)+'</b> delete ho jayegi.<br><br>'
+    +(e.type==="udhaar"
+      ?'Paisay wapas aa chuke hain to ye rakam udhaar se hat jayegi. Baqi <b>'+rs(Math.max(0,bal))+'</b> se kam hokar <b>'+rs(Math.max(0,newBal))+'</b> ho jayega, aur dashboard ka "Udhaar baqi" bhi itna hi kam ho jayega.'
+      :'Ye payment entry hatne se baqi barh jayega: <b>'+rs(Math.max(0,bal))+'</b> se <b>'+rs(Math.max(0,newBal))+'</b>.')
+    +'</p><button class="btn danger block" style="margin-top:18px" onclick="confirmDeleteEntry(\''+custId+'\',\''+entryId+'\')">'+icon("trash",18)+'Han, Delete Karo</button>'
+    +'<button class="btn secondary block" style="margin-top:10px" onclick="closeModal()">Cancel</button>');
+}
+function confirmDeleteEntry(custId,entryId){
+  var c=state.customers.filter(function(x){return x.id===custId;})[0];if(!c){closeModal();return;}
+  c.entries=c.entries.filter(function(x){return x.id!==entryId;});
+  save();closeModal();render();toast("Entry delete ho gayi — baqi update ho gaya");
+}
 function deleteCustomer(){
-  if(!confirm("Ye customer aur uska khata delete kar dun?"))return;
+  var c=state.customers.filter(function(x){return x.id===openCustomerId;})[0];if(!c)return;
+  var bal=custBalance(c),total=totalUdhaar();
+  openModal('<h3>Customer delete kar dun?</h3><p class="muted" style="margin-top:6px"><b>'+esc(c.name)+'</b> aur uska poora khata delete ho jayega.<br><br>'
+    +(bal>0
+      ?'Is customer ka baqi udhaar <b>'+rs(bal)+'</b> hai. Paisay wapas aa chuke hain to delete karne par ye rakam udhaar se hat jayegi — kul udhaar baqi <b>'+rs(total)+'</b> se kam hokar <b>'+rs(total-bal)+'</b> ho jayega, aur dashboard ka "Udhaar baqi" bhi itna hi kam ho jayega.'
+      :'Is customer ka koi baqi udhaar nahi hai, is liye kul udhaar par koi farq nahi parega.')
+    +'</p><button class="btn danger block" style="margin-top:18px" onclick="confirmDeleteCustomer()">'+icon("trash",18)+'Han, Delete Karo</button>'
+    +'<button class="btn secondary block" style="margin-top:10px" onclick="closeModal()">Cancel</button>');
+}
+function confirmDeleteCustomer(){
   state.customers=state.customers.filter(function(x){return x.id!==openCustomerId;});
-  openCustomerId=null;save();render();toast("Customer delete ho gaya");
+  openCustomerId=null;save();closeModal();render();toast("Customer delete ho gaya — udhaar baqi update ho gaya");
 }
 /* ---------- Reports ---------- */
 function periodSales(){
@@ -1347,7 +1377,7 @@ function renderReport(){
    Login ho jaye to naam/email/photo isi device par save rehte hain, dobara khulne par seedha app.
    Note: data hamesha isi device par rehta hai, Google login se cloud sync nahi hota. */
 var GOOGLE_CLIENT_ID = "556072862840-gqe3q1484agouue2dk6cdbmf791dit44.apps.googleusercontent.com";
-var APP_VERSION="1.2.2";var VERSION_URL="https://retalio.top/version.json";var APK_URL="https://retalio.top/download/retalio.apk";var WEB_APP_URL="https://retalio.top/app/"; // Retalio project (arsalgpt66@gmail.com), origins: http://localhost, http://127.0.0.1
+var APP_VERSION="1.2.3";var VERSION_URL="https://retalio.top/version.json";var APK_URL="https://retalio.top/download/retalio.apk";var WEB_APP_URL="https://retalio.top/app/"; // Retalio project (arsalgpt66@gmail.com), origins: http://localhost, http://127.0.0.1
 var googleProfile=null,guestEntered=false,googleLoading=false,googleReady=false;
 try{googleProfile=JSON.parse(localStorage.getItem("retalio-google-profile")||"null");}catch(e){}
 if(googleProfile&&!googleProfile.email)googleProfile=null;
