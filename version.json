@@ -1,8 +1,8 @@
 {
   "app": "Retalio",
-  "latestVersion": "1.1.0",
-  "versionCode": 2,
+  "latestVersion": "1.1.1",
+  "versionCode": 3,
   "apkUrl": "https://arslanmuhammad6670-alt.github.io/retalio/retalio.apk",
   "webAppUrl": "https://arslanmuhammad6670-alt.github.io/retalio/app/",
-  "notes": "Naqdi Sale / Udhaar Sale bare option, udhaar history date+time+product ke sath, app ke andar update check."
+  "notes": "Google login fix — account chooser se saari Gmail show hongi."
 }
