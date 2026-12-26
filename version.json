@@ -1,8 +1,8 @@
 {
   "app": "Retalio",
-  "latestVersion": "1.2.2",
-  "versionCode": 13,
+  "latestVersion": "1.2.3",
+  "versionCode": 14,
   "apkUrl": "https://retalio.top/download/retalio.apk",
   "webAppUrl": "https://retalio.top/app/",
-  "notes": "APK mein Google login ab browser ke zariye hoga aur login app mein wapas aa jayega. Data mehfooz rahega."
+  "notes": "Stock walay products ab list mein sab se upar ayenge. Customer se mili raqam Paid mein transfer hogi — udhaar baqi kam, Paid total dashboard par dikhega."
 }
