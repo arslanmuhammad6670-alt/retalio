@@ -1,0 +1,1290 @@
+<!DOCTYPE html>
+<html lang="ur">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#065F46">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="logo-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<title>Retalio — Smart Shop Management</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{--em:#065F46;--em2:#054C38;--em3:#077A57;--lime:#A3E635;--lime2:#65A30D;--bg:#F7F9F7;--card:#fff;--tx:#12211A;--mut:#64766C;--red:#D92D20;--redbg:#FDECEA;--amber:#B54708;--border:#E3EBE5;--shadow:0 2px 10px rgba(6,60,44,.06),0 1px 3px rgba(6,60,44,.05);--r:18px}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--tx);padding-bottom:88px;line-height:1.45;font-size:15px;letter-spacing:-.01em}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+svg.ic{flex:none;display:block}
+.wrap{max-width:560px;margin:0 auto}
+main{max-width:560px;margin:0 auto;padding:14px 15px 10px}
+/* Home header (mockup: white) */
+.hhead{background:#fff;padding:14px 16px 11px;position:sticky;top:0;z-index:20;box-shadow:0 1px 0 var(--border)}
+.hhead .wrap{display:flex;align-items:flex-start;gap:10px}
+.brandrow{display:flex;align-items:center;gap:8px}.brandlogo{width:34px;height:34px;flex:none}
+.wordmark{font-size:27px;font-weight:800;letter-spacing:-1px;color:#0B2E22;line-height:1}
+.wordmark i{color:var(--lime);font-style:normal}
+.hicons{margin-left:auto;display:flex;gap:16px;align-items:center;padding-top:4px}
+.hicon{position:relative;color:#173B2C;padding:4px}
+.hicon .bdg{position:absolute;top:-4px;right:-6px;background:var(--red);color:#fff;font-size:10.5px;font-weight:800;min-width:18px;height:18px;border-radius:999px;display:flex;align-items:center;justify-content:center;padding:0 4px}
+.greetrow{max-width:560px;margin:12px auto 0;display:flex;align-items:flex-start;gap:10px}
+.greet{font-size:17px;font-weight:800;letter-spacing:-.3px;line-height:1.25}
+.shopdrop{display:flex;align-items:center;gap:6px;color:#2C4237;font-size:13.5px;font-weight:600;margin-top:3px;padding:2px 0}
+.shopdrop .ic{color:var(--em)}
+.datepill{margin-left:auto;background:#E4F5D8;color:#2F5D1E;font-size:11.5px;font-weight:700;padding:6px 10px;border-radius:10px;display:flex;gap:6px;align-items:center;white-space:nowrap}
+/* Green appbar (inner screens) */
+.appbar{background:linear-gradient(160deg,var(--em3),var(--em) 60%,var(--em2));color:#fff;padding:14px 15px 16px;position:sticky;top:0;z-index:20;border-radius:0 0 20px 20px;box-shadow:0 4px 16px rgba(5,60,44,.22)}
+.appbar .wrap{display:flex;align-items:center;gap:12px}
+.appbar h1{font-size:18px;font-weight:800;letter-spacing:-.3px}
+.appbar .sp{margin-left:auto;display:flex;gap:14px;align-items:center}
+.abtn{color:#fff;padding:4px;display:flex}
+/* Hero */
+.hero{background:linear-gradient(140deg,#0A7C5A,var(--em) 55%,var(--em2));color:#fff;border-radius:20px;padding:16px 16px 14px;box-shadow:0 10px 24px rgba(6,95,70,.28);position:relative;overflow:hidden;margin-bottom:14px}
+.hero .lbl{font-size:13.5px;font-weight:600;opacity:.95}
+.hero .val{font-size:35px;font-weight:800;letter-spacing:-.8px;line-height:1.12;max-width:72%;overflow-wrap:anywhere}
+.hero .bars{position:absolute;right:16px;top:26px;opacity:.95}
+.hero hr{border:none;border-top:1px solid rgba(255,255,255,.35);margin:14px 0 12px}
+.hero-split{display:flex}
+.hero-split>div{flex:1;display:flex;gap:10px;align-items:center}
+.hero-split>div+div{border-left:1px solid rgba(255,255,255,.35);padding-left:16px}
+.hero-split .ic{color:var(--lime)}
+.hero-split .cl{font-size:12.5px;opacity:.92}
+.hero-split .cv{font-size:15.5px;overflow-wrap:anywhere;font-weight:800}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
+.minicard{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:12px 10px;box-shadow:var(--shadow);display:flex;align-items:center;gap:8px;overflow:hidden;text-align:left;width:100%}
+.minicard .mic{width:38px;height:38px;border-radius:50%;background:#E4F5D8;color:var(--em);display:flex;align-items:center;justify-content:center;flex:none}
+.minicard .ml{font-size:12px;white-space:nowrap;color:#33473C;font-weight:600}
+.minicard .mv{font-size:16px;font-weight:800;letter-spacing:-.3px;overflow-wrap:anywhere}
+.minicard .chev{margin-left:auto;color:var(--lime2);background:#EFF9DF;border-radius:50%;width:24px;height:24px;display:flex;align-items:center;justify-content:center;flex:none}
+.actrow{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px}
+.btn{background:var(--em);color:#fff;padding:12px 10px;font-size:14.5px;font-weight:700;border-radius:14px;min-height:50px;display:inline-flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 4px 14px rgba(6,95,70,.22)}
+.btn:active{background:var(--em2)}
+.btn.outline{background:#fff;color:#173B2C;border:1.5px solid var(--em);box-shadow:none}
+.btn.secondary{background:#E7F2EC;color:var(--em);box-shadow:none}
+.btn.danger{background:var(--redbg);color:var(--red);box-shadow:none}
+.btn.block{display:flex;width:100%}
+.btn:disabled{opacity:.55;cursor:not-allowed}
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:14px;margin-bottom:12px;box-shadow:var(--shadow)}
+.sect{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:5px 14px 9px;margin-bottom:14px;box-shadow:var(--shadow)}
+.sect-head{display:flex;align-items:center;gap:8px;padding:11px 0 5px}
+.sect-head h3{font-size:15.5px;font-weight:800;letter-spacing:-.2px}
+.sect-head .viewall{margin-left:auto;font-size:12.5px;font-weight:600;color:#33473C;display:flex;align-items:center;gap:2px;padding:6px 0}
+.warn-ic{color:#F79009}
+.clock-ic{color:var(--em)}
+.lrow{display:flex;align-items:center;gap:11px;padding:9px 0;border-top:1px solid #EEF3EF}
+.lrow:first-of-type{border-top:none}
+.thumb{overflow:hidden;width:58px;height:46px;border-radius:10px;background:#F0F4F1;color:var(--em);display:flex;align-items:center;justify-content:center;flex:none}
+.thumb.cart-ic{background:#E4F5D8}
+.lrow .info{flex:1;min-width:0}
+.lrow .nm{font-weight:700;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lrow .sub{font-size:12px;color:var(--mut);margin-top:1px;overflow-wrap:anywhere}
+.lrow .sub.red{color:var(--red);font-weight:600}
+.qtybdg{background:var(--redbg);color:var(--red);font-weight:800;font-size:13px;min-width:34px;text-align:center;padding:5px 8px;border-radius:9px}
+.amt{font-weight:800;color:var(--em);font-size:15px;white-space:nowrap}
+.empty{text-align:center;color:var(--mut);padding:20px 12px;font-size:13.5px}
+.muted{color:var(--mut);font-size:13px;line-height:1.5}
+.undo-btn{background:var(--redbg);color:var(--red);padding:6px 11px;min-height:34px;font-size:12.5px;font-weight:750;border-radius:9px;display:inline-flex;gap:5px;align-items:center;margin-top:5px}
+/* Bottom nav */
+nav{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--border);display:flex;z-index:30;padding:6px 6px calc(6px + env(safe-area-inset-bottom));box-shadow:0 -4px 18px rgba(6,60,44,.06)}
+nav .navin{max-width:560px;margin:0 auto;display:flex;width:100%}
+nav button{flex:1;padding:5px 2px 4px;font-size:11.5px;font-weight:600;color:#43564B;min-height:53px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;position:relative}
+nav button.active{color:var(--em);font-weight:800}
+nav button.active:after{content:"";position:absolute;bottom:0;left:22%;right:22%;height:3px;border-radius:99px;background:var(--em)}
+/* Search + chips */
+.search-wrap{position:relative;margin-bottom:12px}
+.search-wrap .ic{position:absolute;left:15px;top:50%;transform:translateY(-50%);color:var(--mut)}
+input,select{font-family:inherit;font-size:16px;padding:12px 13px;border:1.5px solid var(--border);border-radius:13px;width:100%;background:#fff;color:var(--tx);outline:none}
+input:focus,select:focus{border-color:var(--em);box-shadow:0 0 0 3px rgba(6,95,70,.12)}
+.search{padding-left:44px;min-height:50px;border-radius:14px;background:#F1F5F2;border-color:transparent}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 12px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;padding:8px 14px;border-radius:999px;background:#EDF2EE;color:#33473C;font-size:13px;font-weight:650;min-height:38px}
+.chip.sel{background:var(--em);color:#fff}
+/* Product grid */
+.pgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.pcard{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:11px;box-shadow:var(--shadow);text-align:left}
+.pcard .pvis{height:98px;border-radius:12px;background:linear-gradient(150deg,#F2F7F3,#E7F2EC);color:var(--em);display:flex;align-items:center;justify-content:center;margin-bottom:10px;position:relative}
+.pcard .pname{font-weight:750;font-size:14px;line-height:1.3;overflow-wrap:anywhere}
+.pcard .pcomp{color:var(--mut);font-size:11.5px;overflow-wrap:anywhere;margin-top:1px}
+.pcard .pprice{font-weight:800;font-size:14.5px;margin-top:5px}
+.badge{display:inline-flex;padding:3px 8px;border-radius:7px;font-size:11px;font-weight:750;margin-top:6px}
+.badge.ok{background:#E4F5D8;color:#2F5D1E}
+.badge.low{background:var(--redbg);color:var(--red)}
+.badge.unset{background:#FFF3DC;color:var(--amber)}
+.pcard .pacts{display:flex;gap:8px;margin-top:10px}
+.becho{flex:1;background:var(--em);color:#fff;font-weight:750;font-size:13.5px;border-radius:11px;min-height:42px}
+.iconbtn{background:#F0F4F1;color:#3D5548;width:44px;min-height:44px;border-radius:11px;display:flex;align-items:center;justify-content:center;flex:none}
+label{display:block;font-size:12.5px;font-weight:700;margin:13px 0 6px;color:#2C4237}
+.row{display:flex;gap:10px}.row>*{flex:1}
+/* Shop picker */
+.shopgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.shopcard{background:var(--card);border:1.5px solid var(--border);border-radius:18px;padding:16px 13px;text-align:left;min-height:124px;display:flex;flex-direction:column;gap:5px;box-shadow:var(--shadow);width:100%}
+.shopcard.current{border-color:var(--em);background:#E7F2EC}
+.shopcard .s-ic{width:48px;height:48px;border-radius:14px;background:#E7F2EC;color:var(--em);display:flex;align-items:center;justify-content:center;margin-bottom:3px}
+.shopcard.current .s-ic{background:var(--em);color:var(--lime)}
+.shopcard .s-name{font-size:15px;font-weight:800}
+.shopcard small{color:var(--mut);font-size:12px;line-height:1.4}
+.shopcard .s-count{margin-top:auto;font-size:11.5px;font-weight:700;color:var(--em)}
+/* Sell / cart */
+.cartrow{display:flex;align-items:center;gap:11px;background:var(--card);border:1px solid var(--border);border-radius:16px;padding:11px 13px;margin-bottom:10px;box-shadow:var(--shadow)}
+.cartrow .thumb{width:48px;height:48px}
+.stepper{display:flex;align-items:center;gap:4px;background:#F1F5F2;border-radius:999px;padding:3px}
+.stepper button{width:34px;height:34px;font-size:19px;font-weight:700;color:#33473C;border-radius:50%;display:flex;align-items:center;justify-content:center}
+.stepper .n{min-width:25px;text-align:center;font-weight:800;font-size:14.5px}
+.addbtn{background:#E4F5D8;color:var(--em);font-weight:800;font-size:13px;padding:0 14px;min-height:40px;border-radius:11px}
+.seg{display:flex;gap:10px}
+.seg button{flex:1;padding:12px;font-size:15px;font-weight:750;background:#fff;border:1.5px solid var(--border);min-height:52px;border-radius:14px;display:flex;align-items:center;justify-content:center;gap:8px;color:#33473C}
+.seg button.sel{background:var(--em);color:#fff;border-color:var(--em)}
+.totalrow{display:flex;justify-content:space-between;align-items:center;font-size:15px;font-weight:700;padding:13px 2px}
+.totalrow b{font-size:17.5px}
+/* Tabs */
+.tabs{display:flex;background:#EDF2EE;border-radius:999px;padding:4px;margin-bottom:14px}
+.tabs button{flex:1;padding:9px;font-size:13.5px;font-weight:700;color:#43564B;border-radius:999px;min-height:42px}
+.tabs button.sel{background:var(--em);color:#fff}
+/* Udhaar */
+.crow{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--border);border-radius:16px;padding:14px;margin-bottom:10px;box-shadow:var(--shadow);width:100%;text-align:left}
+.avatar{width:44px;height:44px;border-radius:50%;background:#E7F2EC;color:var(--em);font-size:17px;font-weight:800;display:flex;align-items:center;justify-content:center;flex:none}
+.avatar.big{width:68px;height:68px;font-size:26px;margin:0 auto}
+.paybtn{margin-left:auto;background:var(--em);color:#fff;font-weight:750;padding:0 18px;min-height:40px;border-radius:11px;font-size:13.5px}
+.due{color:var(--red);font-size:11.5px;font-weight:600}
+/* Reports */
+.stat3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:14px}
+.stat3 .sc{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:13px 10px;box-shadow:var(--shadow);text-align:center}
+.stat3 .sic{width:40px;height:40px;border-radius:12px;margin:0 auto 7px;display:flex;align-items:center;justify-content:center}
+.stat3 .sl{font-size:11.5px;color:var(--mut);font-weight:650}
+.stat3 .sv{font-size:15px;overflow-wrap:anywhere;font-weight:800;margin-top:1px}
+.barchart{display:flex;align-items:flex-end;gap:8px;height:150px;padding:14px 4px 0}
+.bcol{flex:1;display:flex;flex-direction:column;align-items:center;gap:7px;height:100%;justify-content:flex-end}
+.bcol i{display:block;width:70%;max-width:30px;background:linear-gradient(180deg,#0A8A63,var(--em));border-radius:6px 6px 3px 3px;min-height:3px}
+.bcol span{font-size:10.5px;color:var(--mut);font-weight:650;white-space:nowrap}
+/* Account menu */
+.menu{background:var(--card);border:1px solid var(--border);border-radius:var(--r);box-shadow:var(--shadow);overflow:hidden;margin-bottom:14px}
+.menu button,.menu .mrow{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:14px;font-size:14.5px;font-weight:600;border-top:1px solid #EEF3EF;background:#fff}
+.menu button:first-child,.menu .mrow:first-child{border-top:none}
+.menu .ic{color:#33473C}
+.menu .chev{margin-left:auto;color:#9DB3A6}
+/* Modal sheet */
+.modal-bg{position:fixed;inset:0;background:rgba(7,32,24,.55);z-index:50;display:none;align-items:flex-end;justify-content:center}
+.modal-bg.open{display:flex}
+.modal{background:#fff;width:100%;max-width:560px;max-height:94vh;overflow:auto;border-radius:24px 24px 0 0;padding:11px 18px calc(22px + env(safe-area-inset-bottom));box-shadow:0 12px 32px rgba(6,60,44,.2)}
+.modal .grab{width:44px;height:5px;border-radius:99px;background:#D8E2DB;margin:2px auto 14px}
+.modal h3{font-size:17px;font-weight:800;margin-bottom:3px}
+.photoarea{height:150px;border-radius:16px;background:linear-gradient(150deg,#F2F7F3,#E7F2EC);color:var(--em);display:flex;align-items:center;justify-content:center;position:relative;margin:12px 0 4px}
+.photoarea .cam{position:absolute;right:12px;bottom:12px;width:38px;height:38px;border-radius:50%;background:#173B2C;color:#fff;display:flex;align-items:center;justify-content:center}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:96px;background:#10241B;color:#fff;padding:11px 18px;border-radius:999px;font-size:13.5px;font-weight:650;z-index:70;display:none;max-width:92vw;text-align:center;box-shadow:0 10px 28px rgba(0,0,0,.3)}
+.alert{background:#FFF8EC;border:1px solid #F3DFB4;border-radius:var(--r);padding:11px 13px;font-size:13px;line-height:1.5;margin-bottom:13px;display:flex;gap:10px}
+.alert .ic{color:#F79009;margin-top:1px}
+.thumb svg,.thumb img{width:100%;height:100%;object-fit:cover;display:block}.pvis{overflow:hidden}.pvis svg{height:100%;width:auto}.photoarea{overflow:hidden}.photoarea svg{height:100%;width:auto}
+@media(min-width:640px){.modal-bg{align-items:center;padding:20px}.modal{border-radius:24px}.pgrid{grid-template-columns:repeat(3,1fr)}}
+
+/* Login screen (sab se pehle) */
+.login{min-height:calc(100vh - 40px);display:flex;flex-direction:column;justify-content:center;padding:26px 4px 10px}
+.login-card{background:var(--card);border:1px solid var(--border);border-radius:24px;padding:30px 22px 24px;box-shadow:0 14px 34px rgba(6,60,44,.10);text-align:center}
+.login-logo{width:104px;height:104px;margin:0 auto 12px;display:block}
+.login .wordmark{font-size:34px}
+.login-tag{color:var(--mut);font-size:13px;margin-top:5px;line-height:1.5}
+.login-feats{display:flex;justify-content:center;gap:7px;flex-wrap:wrap;margin:18px 0 4px}
+.login-feats span{background:#EFF7F1;color:#2C4237;font-size:11.5px;font-weight:700;padding:6px 11px;border-radius:999px}
+.login-note{color:var(--mut);font-size:12px;line-height:1.55;margin-top:14px}
+.login .gwrap{margin-top:20px;display:flex;flex-direction:column;justify-content:center;min-height:44px;align-items:center;width:100%}
+.login .or{display:flex;align-items:center;gap:12px;color:#9DB3A6;font-size:12px;font-weight:700;margin:18px 0 14px}
+.login .or:before,.login .or:after{content:"";flex:1;border-top:1px solid var(--border)}
+</style>
+</head>
+<body>
+<div id="hdr"></div>
+<main id="app"></main>
+<nav id="tabbar" style="display:none"><div class="navin" id="navin"></div></nav>
+<div class="modal-bg" id="modalBg"><div class="modal" id="modalBox"></div></div>
+<div class="toast" id="toast"></div>
+<script>
+"use strict";
+/* Retalio v4 — login-first, mockup design, real product photos. Data localStorage key retalio-data-v1 (purana data compatible). */
+var ICONS={
+store:'<path d="M4 7l1.2-3h13.6L20 7"/><path d="M4 7v13h16V7"/><path d="M4 7a2.7 2.7 0 0 0 5.3 0A2.7 2.7 0 0 0 14.7 7 2.7 2.7 0 0 0 20 7"/><path d="M9.5 20v-5h5v5"/>',
+home:'<path d="M4 11l8-7 8 7"/><path d="M6 9.5V20h12V9.5"/><path d="M10 20v-5h4v5"/>',
+box:'<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z"/><path d="M4 7.5l8 4.5 8-4.5"/><path d="M12 12v9"/>',
+users:'<circle cx="9" cy="8.5" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 5.6a3.5 3.5 0 0 1 0 5.9"/><path d="M17.5 14.2a6.5 6.5 0 0 1 4 5.8"/>',
+chart:'<path d="M5 20v-7"/><path d="M10 20V6"/><path d="M15 20v-10"/><path d="M20 20V9"/>',
+user:'<circle cx="12" cy="8" r="4"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0"/>',
+mobile:'<rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/>',
+pill:'<path d="M10.5 3.5a5 5 0 0 1 7 7l-7 7a5 5 0 0 1-7-7l7-7z"/><path d="M7 7l10 10"/>',
+cart:'<circle cx="9" cy="20" r="1.6"/><circle cx="17" cy="20" r="1.6"/><path d="M3 3h2.5l2.2 12h10.6l2-8H6"/>',
+wrench:'<path d="M14.7 6.3a4.5 4.5 0 0 1 5.9-4.1l-3 3 1.2 3.2 3.2 1.2a4.5 4.5 0 0 1-5.8 4.2L7.4 22.6a2.05 2.05 0 0 1-2.9-2.9l8.8-8.8a4.5 4.5 0 0 1 1.4-4.6z"/>',
+sparkles:'<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3z"/>',
+search:'<circle cx="11" cy="11" r="7"/><path d="M20.5 20.5L16.7 16.7"/>',
+plus:'<path d="M12 5v14M5 12h14"/>',
+pencil:'<path d="M16.5 4.5l3 3L8 19l-4.2 1.2L5 16L16.5 4.5z"/>',
+trash:'<path d="M4 7h16"/><path d="M9 7V4h6v3"/><path d="M6.5 7l1 13h9l1-13"/>',
+copy:'<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',
+cash:'<rect x="2.5" y="6" width="19" height="12" rx="2"/><circle cx="12" cy="12" r="2.8"/>',
+wallet:'<path d="M3 7a2 2 0 0 1 2-2h13v3"/><path d="M3 7v10a2 2 0 0 0 2 2h16v-9H6a2 2 0 0 1-2-2"/><circle cx="16.5" cy="14.5" r="1.1"/>',
+alert:'<path d="M12 3.5L22 20H2L12 3.5z"/><path d="M12 10v4.5"/><path d="M12 17.2h.01"/>',
+download:'<path d="M12 4v11"/><path d="M6.5 10.5L12 16l5.5-5.5"/><path d="M4 20h16"/>',
+check:'<path d="M4.5 12.5l5 5L19.5 7"/>',
+undo:'<path d="M8.5 6L4 10.5 8.5 15"/><path d="M4 10.5h9a6 6 0 0 1 0 12h-3"/>',
+chevD:'<path d="M6 9.5l6 6 6-6"/>',
+chevL:'<path d="M14.5 5.5L8 12l6.5 6.5"/>',
+chevR:'<path d="M9.5 5.5L16 12l-6.5 6.5"/>',
+bell:'<path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 3h-15L6 16z"/><path d="M10 21a2.2 2.2 0 0 0 4 0"/>',
+gear:'<circle cx="12" cy="12" r="3.4"/><path d="M12 2.5l1.6 3.1 3.4-1 1 3.4 3.4 1-1 3.4 1 3.4-3.4 1-1 3.4-3.4-1L12 21.5l-1.6-3.1-3.4 1-1-3.4-3.4-1 1-3.4-1-3.4 3.4-1 1-3.4 3.4 1L12 2.5z"/>',
+cal:'<rect x="3.5" y="5" width="17" height="16" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
+clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>',
+headphones:'<path d="M4 15v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="14" width="4.5" height="7" rx="2"/><rect x="16.5" y="14" width="4.5" height="7" rx="2"/>',
+cable:'<path d="M9 3v6M15 3v6"/><path d="M7 9h10v3a5 5 0 0 1-10 0V9z"/><path d="M12 17v4"/>',
+bolt:'<path d="M13 2.5L4.5 13.5H11L9.5 21.5 18 10.5h-6.5L13 2.5z"/>',
+watch:'<circle cx="12" cy="12" r="5.5"/><path d="M12 9.5V12l2 1.5"/><path d="M9.5 3.5h5l-.7 3.2H10.2L9.5 3.5zM9.5 20.5h5l-.7-3.2H10.2l-.7 3.2z"/>',
+speaker:'<rect x="6" y="3" width="12" height="18" rx="2.5"/><circle cx="12" cy="14.5" r="3.4"/><circle cx="12" cy="7.5" r="1.2"/>',
+battery:'<rect x="2.5" y="8" width="16" height="8" rx="2"/><path d="M21.5 11v2"/><path d="M6 11v2M9.5 11v2"/>',
+sim:'<path d="M7 3h7l5 5v13H7V3z"/><rect x="10" y="12" width="5" height="6" rx="1"/>',
+bottle:'<path d="M10 3h4M10.5 3v4L8 10v10a1.5 1.5 0 0 0 1.5 1.5h5A1.5 1.5 0 0 0 16 20V10l-2.5-3V3"/>',
+soap:'<rect x="3" y="9" width="18" height="10" rx="4"/><circle cx="9" cy="7" r="2"/><circle cx="15" cy="5.5" r="1.5"/>',
+camera:'<path d="M4 8h3l2-2.5h6L17 8h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/>',
+info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 8h.01"/>',
+help:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5A2.6 2.6 0 1 1 12 12.6V14"/><path d="M12 17.2h.01"/>',
+bag:'<path d="M5 8h14l-1.2 12.5H6.2L5 8z"/><path d="M8.5 10V6.5a3.5 3.5 0 0 1 7 0V10"/>',
+trend:'<path d="M3.5 17.5L9 12l3.5 3.5L20 8"/><path d="M14.5 8H20v5.5"/>'
+};
+function icon(n,s){s=s||22;return '<svg class="ic" width="'+s+'" height="'+s+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(ICONS[n]||"")+'</svg>';}
+var SHOP_TYPES = [
+  {id:"mobile",   name:"Mobile Shop",        icon:"mobile",   ur:"Handsfree, cable, charger waghera"},
+  {id:"medical",  name:"Medical Store",      icon:"pill",     ur:"Dawaiyan aur medical items"},
+  {id:"kiryana",  name:"General / Kiryana",  icon:"cart",     ur:"Atta, cheeni, chai, sabun waghera"},
+  {id:"spare",    name:"Spare Parts Shop",   icon:"wrench",   ur:"Bike / gari ke parts"},
+  {id:"cosmetics",name:"Cosmetics Shop",     icon:"sparkles", ur:"Cream, shampoo, perfume waghera"}
+];
+
+/* Pre-listed products: [naam, company]. Same product alag companies ki alag entries.
+   Quantity aur price shuru mein 0 — shopkeeper apni likhega. */
+var CATALOG = {
+mobile: [
+ ["Handsfree","Audionic"],["Handsfree","Ronin"],["Handsfree","Samsung"],["Handsfree","Infinix"],
+ ["Data Cable Type-C","Audionic"],["Data Cable Type-C","Ronin"],["Data Cable Type-C","Samsung"],
+ ["Data Cable Micro","Ronin"],["Data Cable Micro","Audionic"],
+ ["Charger 25W","Samsung"],["Charger","Infinix"],["Charger","Audionic"],
+ ["Mobile Cover","Generic"],["Glass Protector","Generic"],["Memory Card 32GB","SanDisk"],["Memory Card 32GB","Kingston"],
+ ["USB 32GB","SanDisk"],["USB 32GB","Kingston"],
+ ["Power Bank 10000mAh","Audionic"],["Power Bank 10000mAh","Ronin"],["Power Bank 10000mAh","Mi"],
+ ["Earbuds","Audionic"],["Earbuds","Ronin"],["Earbuds","Infinix"],
+ ["Smart Watch","Audionic"],["Smart Watch","Ronin"],["Neckband","Audionic"],["Neckband","Ronin"],
+ ["Bluetooth Speaker","Audionic"],["Bluetooth Speaker","Ronin"],
+ ["Mobile Battery","Generic"],["SIM Card","Jazz"],["SIM Card","Zong"],["SIM Card","Telenor"],
+ ["Recharge Card 100","Jazz"],["Recharge Card 100","Zong"],["EasyLoad Balance","Jazz"],
+ ["OTG Cable","Generic"],["Card Reader","Generic"],["Mobile Stand","Generic"],
+ ["Ring Light","Generic"],["Tripod Stand","Generic"],["Selfie Stick","Generic"],
+ ["Car Charger","Audionic"],["Memory Card 64GB","SanDisk"],["USB 64GB","SanDisk"],
+ ["Screen Guard","Generic"],["Back Cover Leather","Generic"],["Charging Cable iPhone","Generic"],
+ ["Wired Earphones","Ronin"],["Wired Earphones","Audionic"],["Type-C Adapter","Generic"],["HDMI Cable","Generic"],
+ ["Aux Cable","Generic"],["Fast Charger 33W","Xiaomi"],["Fast Charger 45W","Samsung"],["Wireless Charger","Generic"],
+ ["MagSafe Cover","Generic"],["Camera Lens Protector","Generic"],["Mobile Skin","Generic"],["Pop Socket","Generic"],
+ ["Finger Ring Holder","Generic"],["Gaming Trigger","Generic"],["Mobile Cooling Fan","Generic"],["Stylus Pen","Generic"],
+ ["USB Hub","Generic"],["Memory Card 128GB","SanDisk"],["USB 128GB","Kingston"],["Power Bank 20000mAh","Ronin"],
+ ["Power Bank 20000mAh","Mi"],["Solar Power Bank","Generic"],["Car Mobile Holder","Generic"],["Bike Mobile Holder","Generic"],
+ ["3-in-1 Charging Cable","Generic"],["SIM Ejector Tool","Generic"],["Screen Cleaning Kit","Generic"],["Phone Lanyard","Generic"]
+],
+medical: [
+ ["Panadol","GSK"],["Panadol Extra","GSK"],["Calpol Syrup","GSK"],["Brufen","Abbott"],
+ ["Disprin","Reckitt"],["Arinac","Abbott"],["Rigix","AGP"],["Softin","Searle"],
+ ["Ponstan","Pfizer"],["ORS Sachet","Generic"],["Strepsils","Reckitt"],["Vicks VapoRub","P&G"],
+ ["Bandage","Generic"],["Cotton Roll","Generic"],["Dettol","Reckitt"],["Savlon","Johnson"],
+ ["Thermometer","Generic"],["Face Mask","Generic"],["Hand Gloves","Generic"],
+ ["Cough Syrup","Generic"],["Joshanda","Qarshi"],["Ispaghol","Qarshi"],["ENO","GSK"],
+ ["Gaviscon","Reckitt"],["Eno Lemon","GSK"],["Surbex Z","Abbott"],["CAC-1000","GSK"],
+ ["Hydryllin Syrup","Searle"],["Mucaine Syrup","Wyeth"],["Flagyl","Sanofi"],
+ ["Augmentin","GSK"],["Risek Capsule","Getz"],["Nexum","AstraZeneca"],["Motilium","Janssen"],
+ ["Gravinate","Searle"],["Buscopan","Sanofi"],["Deltacortril","Pfizer"],["Betnovate Cream","GSK"],
+ ["Polyfax Ointment","GSK"],["Burnol","Generic"],["Saniplast","Generic"],["Spirit Bottle","Generic"],
+ ["Glucose D","Generic"],["Tang Sachet","Mondelez"],["Baby Diaper","Pampers"],["Baby Diaper","Molfix"],
+ ["Sanitary Pads","Always"],["Sanitary Pads","Butterfly"],["Pregnancy Test Kit","Generic"],
+ ["Cetirizine Tablet","Generic"],["Loratadine Tablet","Generic"],["Azithromycin Tablet","Generic"],["Cefixime Capsule","Generic"],
+ ["Omeprazole Capsule","Generic"],["Multivitamin Tablet","Generic"],["Vitamin C Tablet","Generic"],["Calcium Tablet","Generic"],
+ ["Antacid Tablet","Generic"],["Salbutamol Inhaler","Generic"],["Blood Pressure Monitor","Generic"],["Glucometer","Generic"],
+ ["Glucose Test Strips","Generic"],["Pulse Oximeter","Generic"],["Hot Water Bottle","Generic"],["Ice Bag","Generic"],
+ ["Knee Support","Generic"],["Wrist Support","Generic"],["Crepe Bandage","Generic"],["Surgical Tape","Generic"],
+ ["Alcohol Swabs","Generic"],["Disposable Syringe 5ml","Generic"],["IV Cannula","Generic"],["Baby Feeder Bottle","Generic"],
+ ["Adult Diaper","Generic"],["Hand Sanitizer","Generic"]
+],
+kiryana: [
+ ["Atta 10kg","Ashrafi"],["Atta 10kg","Sunridge"],["Cheeni 1kg","Generic"],["Chai Patti","Tapal"],
+ ["Chai Patti","Lipton"],["Doodh 1L","Olpers"],["Doodh 1L","Nestle MilkPak"],["Anday (Dozen)","Generic"],
+ ["Sabun","Lux"],["Sabun","Safeguard"],["Sabun","Capri"],["Shampoo Sachet","Sunsilk"],
+ ["Shampoo Sachet","Clear"],["Biscuits","Sooper"],["Biscuits","Rio"],["Cold Drink 1.5L","Coca-Cola"],
+ ["Cold Drink 1.5L","Sprite"],["Cold Drink 1.5L","Pepsi"],["Chawal Basmati 1kg","Generic"],
+ ["Daal Chana 1kg","Generic"],["Daal Masoor 1kg","Generic"],["Ghee 1kg","Dalda"],
+ ["Ghee 1kg","Sufi"],["Cooking Oil 1L","Dalda"],["Cooking Oil 1L","Sufi"],["Namak","National"],
+ ["Laal Mirch","National"],["Haldi","National"],["Garam Masala","Shan"],["Surf Excel","Unilever"],
+ ["Ariel","P&G"],["Vim Bar","Unilever"],["Dish Wash Liquid","Max"],["Tissue Box","Rose Petal"],
+ ["Toilet Roll","Rose Petal"],["Toothpaste","Colgate"],["Toothpaste","Sensodyne"],["Toothbrush","Colgate"],
+ ["Bread","Generic"],["Bun","Generic"],["Dahi Cup","Nestle"],["Lassi","Olpers"],
+ ["Juice 1L","Nestle Fruita Vitals"],["Juice 1L","Shezan"],["Chips","Lays"],["Chips","Kurkure"],
+ ["Namkeen","Generic"],["Toffee Packet","Generic"],["Chocolate","Dairy Milk"],["Match Box","Generic"],
+ ["Candle","Generic"],["Battery Cell AA","Toshiba"],["Battery Cell AA","Energizer"],
+ ["Maida 1kg","Generic"],["Besan 1kg","Generic"],["Suji 1kg","Generic"],["Gur","Generic"],
+ ["Shakkar","Generic"],["Moong Daal 1kg","Generic"],["Mash Daal 1kg","Generic"],["Rajma 1kg","Generic"],
+ ["Lobia 1kg","Generic"],["Kabuli Chana 1kg","Generic"],["Desi Ghee","Generic"],["Sarson Oil 1L","Generic"],
+ ["Ketchup","Generic"],["Mayonnaise","Generic"],["Jam","Generic"],["Honey","Generic"],
+ ["Peanut Butter","Generic"],["Cornflakes","Generic"],["Oats","Generic"],["Instant Noodles","Knorr"],
+ ["Instant Noodles","Shan"],["Macaroni Pasta","Generic"],["Rooh Afza","Hamdard"],["Powder Milk","Generic"],
+ ["Butter","Generic"],["Mosquito Coil","Generic"],["Harpic Toilet Cleaner","Reckitt"],["Dish Sponge","Generic"]
+],
+spare: [
+ ["Chain Kit","Atlas"],["Chain Kit","Crown"],["Sprocket Set","Atlas"],["Brake Shoe","Atlas"],
+ ["Brake Shoe","Crown"],["Clutch Plate","Atlas"],["Spark Plug","NGK"],["Spark Plug","Denso"],
+ ["Air Filter","Atlas"],["Engine Oil 1L","Shell"],["Engine Oil 1L","Total"],["Engine Oil 1L","ZIC"],
+ ["Tyre Bike","Panther"],["Tyre Bike","Service"],["Tube Bike","Panther"],["Headlight Bulb","Generic"],
+ ["Indicator Light","Generic"],["Side Mirror Pair","Generic"],["Handle Grip Pair","Generic"],
+ ["Clutch Cable","Atlas"],["Accelerator Cable","Atlas"],["Brake Cable","Atlas"],
+ ["Bike Battery","AGS"],["Bike Battery","Exide"],["Horn","Generic"],["Seat Cover","Generic"],
+ ["Mudguard","Generic"],["Shock Absorber","Atlas"],["Bearing","SKF"],["Bearing","NTN"],
+ ["Piston Kit","Atlas"],["Ring Piston","Crown"],["Carburetor","Generic"],["Fuel Pipe","Generic"],
+ ["Chain Lube Spray","Generic"],["WD-40 Spray","WD-40"],["Grease Dabba","Generic"],
+ ["Nut Bolt Set","Generic"],["Screw Driver Set","Generic"],["Pana Set","Generic"],
+ ["Car Wiper Blade","Generic"],["Car Polish","Formula 1"],["Coolant 1L","Generic"],
+ ["Brake Oil","Seiken"],["Gear Oil","Shell"],["Silencer","Generic"],["Kick Lever","Atlas"],
+ ["Gear Lever","Atlas"],["Footrest Rubber","Generic"],["Tank Cap","Generic"],
+ ["Helmet","Generic"],["Riding Gloves","Generic"],["Bike Cover","Generic"],["Car Shampoo","Generic"],
+ ["Tyre Inflator","Generic"],["Puncture Repair Kit","Generic"],["Car Jack","Generic"],["Jumper Cable","Generic"],
+ ["Tow Rope","Generic"],["Steering Cover","Generic"],["Car Floor Mat","Generic"],["Brake Fluid DOT4","Generic"],
+ ["Fork Oil","Generic"],["Side Stand","Generic"],["Handle Bar","Generic"],["Petrol Filter","Generic"],
+ ["Oil Filter Car","Generic"],["AC Cabin Filter","Generic"],["Ignition Coil","Generic"],["CDI Unit","Generic"],
+ ["Rectifier","Generic"],["Self Starter Motor","Generic"],["Headlight Assembly","Generic"],["Tail Light","Generic"],
+ ["Car Perfume","Generic"],["Tyre Polish","Generic"]
+],
+cosmetics: [
+ ["Fairness Cream","Fair & Lovely"],["Fairness Cream","Garnier"],["Cold Cream","Ponds"],
+ ["Body Lotion","Vaseline"],["Body Lotion","Nivea"],["Shampoo 200ml","Sunsilk"],
+ ["Shampoo 200ml","Pantene"],["Shampoo 200ml","Head & Shoulders"],["Conditioner","Sunsilk"],
+ ["Soap","Lux"],["Soap","Dove"],["Perfume","J. (Junaid Jamshed)"],["Perfume","Generic"],
+ ["Body Spray","Fogg"],["Body Spray","Denver"],["Mehndi Cone","Generic"],["Mehndi Powder","Generic"],
+ ["Lipstick","Medora"],["Lipstick","Rivaj"],["Foundation","Medora"],["Face Powder","Medora"],
+ ["Kajal","Hashmi"],["Nail Polish","Medora"],["Hair Oil","Dabur Amla"],["Hair Oil","Saeed Ghani"],
+ ["Face Wash","Garnier"],["Face Wash","Ponds"],["Sunscreen","Neutrogena"],["Bleach Cream","Olivia"],
+ ["Hair Color","Garnier"],["Hair Color","Olivia"],["Hair Gel","Gatsby"],["Hair Wax","Gatsby"],
+ ["Shaving Cream","Gillette"],["Razor","Gillette"],["Razor","Treet"],["After Shave","Denver"],
+ ["Talcum Powder","Ponds"],["Baby Lotion","Johnson"],["Baby Shampoo","Johnson"],
+ ["Makeup Remover","Generic"],["Eyeliner","Medora"],["Mascara","Medora"],["Blush On","Medora"],
+ ["Hair Serum","Generic"],["Hair Dryer","Generic"],["Straightener","Generic"],["Trimmer","Kemei"],
+ ["Hair Mask","Generic"],["Argan Oil","Generic"],["Coconut Oil","Generic"],["Aloe Vera Gel","Generic"],
+ ["Rose Water","Generic"],["Face Toner","Generic"],["Moisturizer Cream","Generic"],["Night Cream","Generic"],
+ ["BB Cream","Generic"],["Makeup Primer","Generic"],["Concealer","Generic"],["Eyeshadow Palette","Generic"],
+ ["False Eyelashes","Generic"],["Nail Polish Remover","Generic"],["Wax Strips","Generic"],["Hair Removal Cream","Generic"],
+ ["Deodorant Stick","Generic"],["Body Mist","Generic"],["Attar","Generic"],["Beard Oil","Generic"],
+ ["Vitamin C Serum","Generic"],["Lip Balm","Generic"],["Lip Gloss","Generic"],["Makeup Brush Set","Generic"],
+ ["Beauty Blender","Generic"],["Wet Wipes","Generic"]
+]
+};
+
+/* ---------- State + migration (key same, purana data compatible) ---------- */
+var KEY="retalio-data-v1";
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,8);}
+function inferCat(name,type){
+  var n=(name||"").toLowerCase();
+  if(type==="mobile"){
+    if(/handsfree|earbud|neckband|speaker/.test(n))return"Audio";
+    if(/cable|charger|otg/.test(n))return"Cables & Chargers";
+    if(/memory|usb|card reader/.test(n))return"Storage";
+    if(/sim|recharge|easyload/.test(n))return"SIM & Balance";
+    if(/watch/.test(n))return"Smart Watch";
+    if(/holder|trigger|fan|stylus|socket|ring holder|lanyard|skin|lens/.test(n))return"Accessories";
+    return"Accessories";
+  }
+  if(type==="medical"){
+    if(/diaper|pad|pregnancy|baby|feeder/.test(n))return"Baby & Personal";
+    if(/bandage|cotton|dettol|savlon|thermometer|mask|gloves|saniplast|spirit|burnol|polyfax|betnovate|monitor|glucometer|oximeter|support|tape|swabs|syringe|cannula|sanitizer|hot water|ice bag|test strips/.test(n))return"Care Items";
+    return"Dawai";
+  }
+  if(type==="kiryana"){
+    if(/sabun|shampoo|tooth|tissue|toilet|surf|ariel|vim|dish|sponge|mosquito|harpic/.test(n))return"Ghar & Personal";
+    if(/battery|match|candle/.test(n))return"General Items";
+    return"Khana Peena";
+  }
+  if(type==="spare"){
+    if(/oil|coolant|grease|lube|wd-40|polish|brake fluid|car shampoo/.test(n))return"Oil & Fluids";
+    if(/helmet|gloves|cover|mat|perfume/.test(n))return"Accessories";
+    if(/screw|pana|nut bolt/.test(n))return"Tools";
+    if(/wiper|\bcar\b|jack|jumper|tow|steering|inflator|puncture/.test(n))return"Car";
+    return"Bike Parts";
+  }
+  if(/soap|sabun|shaving|razor|talcum|baby|mehndi|wax|wipes|rose water|toner|aloe|hair removal/.test(n))return"Personal Care";
+  if(/shampoo|conditioner|hair|straightener|dryer|trimmer|argan|coconut|beard/.test(n))return"Hair";
+  if(/lipstick|foundation|powder|kajal|nail|eyeliner|mascara|blush|makeup|primer|concealer|eyeshadow|eyelashes|bb cream|brush|blender|lip/.test(n))return"Makeup";
+  if(/perfume|spray|after shave|attar|deodorant|body mist/.test(n))return"Perfume & Spray";
+  return"Skin Care";
+}
+function seedProducts(type){return CATALOG[type].map(function(p){return{id:uid(),name:p[0],company:p[1],qty:0,price:0,purchasePrice:0,category:inferCat(p[0],type)};});}
+var CATALOG_V1_COUNTS={mobile:49,medical:49,kiryana:53,spare:50,cosmetics:48};
+function blankState(){var shops={};SHOP_TYPES.forEach(function(s){shops[s.id]={products:seedProducts(s.id),sales:[],saleSeq:0};});return{shopType:null,shops:shops,customers:[],ownerName:"",lowThreshold:3,catalogVersion:2};}
+function safeId(id){return /^[A-Za-z0-9_-]+$/.test(id||"")?id:uid();}
+function num0(v){v=parseFloat(v);return isFinite(v)&&v>0?v:0;}
+function migrate(st){
+  if(!st||typeof st!=="object")return blankState();
+  if(!st.shops||typeof st.shops!=="object")st.shops={};
+  if(!Array.isArray(st.customers))st.customers=[];
+  if(typeof st.ownerName!=="string")st.ownerName="";
+  st.lowThreshold=Math.min(50,Math.max(1,parseInt(st.lowThreshold,10)||3));
+  if(!SHOP_TYPES.some(function(x){return x.id===st.shopType;}))st.shopType=null;
+  var mergeNew=(st.catalogVersion||1)<2;
+  SHOP_TYPES.forEach(function(s){
+    var sh=st.shops[s.id];
+    if(!sh||typeof sh!=="object")sh=st.shops[s.id]={products:seedProducts(s.id),sales:[],saleSeq:0};
+    if(!Array.isArray(sh.products))sh.products=seedProducts(s.id);
+    if(!Array.isArray(sh.sales))sh.sales=[];
+    var idMap={};
+    sh.products=sh.products.filter(function(p){return p&&typeof p==="object"&&p.name;}).map(function(p){
+      var oldId=p.id;p.id=safeId(p.id);if(oldId)idMap[oldId]=p.id;
+      p.company=typeof p.company==="string"?p.company:"";
+      p.qty=Math.max(0,parseInt(p.qty,10)||0);p.price=num0(p.price);p.purchasePrice=num0(p.purchasePrice);
+      if(!p.category)p.category=inferCat(p.name,s.id);
+      if(typeof p.image!=="string"||!(p.image.indexOf("data:image/")===0||p.image.indexOf("images/")===0))p.image="";
+      return p;
+    });
+    if(mergeNew){
+      var have={};
+      sh.products.forEach(function(p){have[(p.name+"|"+p.company).toLowerCase()]=1;});
+      CATALOG[s.id].slice(CATALOG_V1_COUNTS[s.id]).forEach(function(c){
+        if(!have[(c[0]+"|"+c[1]).toLowerCase()])
+          sh.products.push({id:uid(),name:c[0],company:c[1],qty:0,price:0,purchasePrice:0,category:inferCat(c[0],s.id)});
+      });
+    }
+    var seq=parseInt(sh.saleSeq,10)||0;
+    sh.sales=sh.sales.filter(function(x){return x&&typeof x==="object";});
+    sh.sales.slice().sort(function(a,b){return new Date(a.date)-new Date(b.date);}).forEach(function(sale){
+      sale.id=safeId(sale.id);sale.amount=num0(sale.amount);
+      if(!Array.isArray(sale.items)||!sale.items.length)
+        sale.items=[{productId:sale.productId,productName:sale.productName||"Product",company:sale.company||"",qty:sale.qty||1,price:sale.price||0,amount:sale.amount,purchasePrice:0}];
+      sale.items.forEach(function(it){
+        if(idMap[it.productId])it.productId=idMap[it.productId];
+        it.qty=Math.max(1,parseInt(it.qty,10)||1);it.price=num0(it.price);it.amount=num0(it.amount);
+        it.productName=it.productName||"Product";it.company=it.company||"";
+      });
+      if(sale.type!=="udhaar")sale.type="cash";
+      if(!sale.saleNo)sale.saleNo=++seq; else seq=Math.max(seq,sale.saleNo);
+    });
+    sh.saleSeq=seq;
+  });
+  st.customers=st.customers.filter(function(c){return c&&typeof c==="object"&&c.name;}).map(function(c){
+    c.id=safeId(c.id);if(typeof c.dueDate!=="string")c.dueDate="";
+    if(!Array.isArray(c.entries))c.entries=[];
+    c.entries=c.entries.filter(function(e){return e&&typeof e==="object";}).map(function(e){
+      e.id=safeId(e.id);e.type=e.type==="payment"?"payment":"udhaar";e.amount=num0(e.amount);
+      if(e.saleId&&!/^[A-Za-z0-9_-]+$/.test(e.saleId))delete e.saleId;
+      return e;
+    });
+    return c;
+  });
+  st.catalogVersion=2;
+  return st;
+}
+function load(){try{var raw=localStorage.getItem(KEY);if(!raw)return blankState();return migrate(JSON.parse(raw));}catch(e){return blankState();}}
+var state=load();
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}}
+save();
+var tab="home",searchQ="",catSel="All",openCustomerId=null,udhaarTab="all",reportTab="daily",sellScreen=false,stockFilter="all";
+var cart=null;
+function shop(){return state.shops[state.shopType];}
+function shopObj(){return SHOP_TYPES.filter(function(x){return x.id===state.shopType;})[0];}
+function shopName(){var s=shopObj();return s?s.name:"";}
+function rs(n){return "Rs "+Number(n||0).toLocaleString("en-PK",{maximumFractionDigits:2});}
+function jsStr(v){return "'"+String(v==null?"":v).replace(/\\/g,"\\\\").replace(/'/g,"\\'").replace(/"/g,"\\x22").replace(/</g,"\\x3c")+"'";}
+function balLabel(bal){return bal<0?"Advance: "+rs(-bal):rs(bal);}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function todayStr(d){d=d||new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
+function fmtDT(iso){var d=new Date(iso);return d.toLocaleDateString("en-GB",{day:"numeric",month:"short"})+", "+d.toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit"});}
+function fmtD(iso){return new Date(iso).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"});}
+function toast(m){var t=document.getElementById("toast");t.textContent=m;t.style.display="block";clearTimeout(t._h);t._h=setTimeout(function(){t.style.display="none";},2600);}
+function custBalance(c){return c.entries.reduce(function(s,e){return s+(e.type==="udhaar"?e.amount:-e.amount);},0);}
+function custPaid(c){return c.entries.filter(function(e){return e.type==="payment";}).reduce(function(s,e){return s+e.amount;},0);}
+function totalUdhaar(){return state.customers.reduce(function(s,c){return s+Math.max(0,custBalance(c));},0);}
+function salesOn(ds){return shop().sales.filter(function(s){return todayStr(new Date(s.date))===ds;});}
+function lowList(){return shop().products.filter(function(p){return p.qty>0&&p.qty<=state.lowThreshold;});}
+function prodIcon(p){
+  var n=(p.name||"").toLowerCase();
+  if(/handsfree|earbud|neckband/.test(n))return"headphones";
+  if(/cable|otg/.test(n))return"cable";
+  if(/charger/.test(n))return"bolt";
+  if(/watch/.test(n))return"watch";
+  if(/speaker/.test(n))return"speaker";
+  if(/battery|power bank/.test(n))return"battery";
+  if(/sim|recharge|easyload/.test(n))return"sim";
+  if(/cover|glass|protector|screen|stand|tripod|selfie|ring light|mobile/.test(n))return"mobile";
+  if(/panadol|brufen|disprin|arinac|rigix|softin|ponstan|strepsils|augmentin|flagyl|risek|nexum|motilium|gravinate|buscopan|deltacortril|calpol/.test(n))return"pill";
+  if(/syrup|oil|shampoo|lotion|cream|perfume|spray|detergent|dish|coolant|polish/.test(n))return"bottle";
+  if(/sabun|soap/.test(n))return"soap";
+  var so=shopObj();return so?so.icon:"box";
+}
+/* ---------- Product illustrations (inline SVG, offline, halki) ---------- */
+function artKind(p){
+  var n=(p.name||"").toLowerCase();
+  var rules=[
+    [/wired earphones/,"wiredhandsfree"],[/type-c adapter/,"adapter"],[/hdmi cable/,"hdmicable"],[/aux cable/,"auxcable"],
+    [/wireless charger/,"wirelesscharger"],[/magsafe cover/,"cover"],[/camera lens/,"lensprotector"],[/mobile skin/,"mobileskin"],
+    [/pop socket/,"popsocket"],[/finger ring/,"ringholder"],[/gaming trigger/,"gamingtrigger"],[/cooling fan/,"coolingfan"],
+    [/stylus/,"stylus"],[/usb hub/,"usbhub"],[/solar power bank/,"solarpowerbank"],[/car mobile holder/,"carholder"],
+    [/bike mobile holder/,"bikeholder"],[/3-in-1/,"cable3in1"],[/sim ejector/,"simejector"],[/screen cleaning/,"cleaningkit"],
+    [/lanyard/,"lanyard"],[/multivitamin/,"multivitamin"],[/vitamin c tablet/,"efferv"],[/calcium tablet/,"calcium"],
+    [/antacid/,"antacid"],[/inhaler/,"inhaler"],[/blood pressure monitor/,"bpmonitor"],[/glucose test strips/,"teststrips"],
+    [/glucometer/,"glucometer"],[/oximeter/,"oximeter"],[/hot water bottle/,"hotwaterbottle"],[/ice bag/,"icebag"],
+    [/knee support/,"kneesupport"],[/wrist support/,"wristsupport"],[/crepe bandage/,"crepebandage"],[/surgical tape/,"surgicaltape"],
+    [/alcohol swabs/,"alcoholswabs"],[/syringe/,"syringe"],[/cannula/,"cannula"],[/baby feeder/,"babybottle"],
+    [/adult diaper/,"adultdiaper"],[/hand sanitizer/,"sanitizer"],[/cetirizine|loratadine|azithromycin/,"pillstrip"],
+    [/maida/,"maida"],[/besan/,"besan"],[/suji/,"suji"],[/\bgur\b/,"gur"],[/shakkar/,"shakkar"],
+    [/moong daal/,"moongdaal"],[/mash daal/,"mashdaal"],[/rajma/,"rajma"],[/lobia/,"lobia"],[/kabuli chana/,"kabulichana"],
+    [/desi ghee/,"desighee"],[/sarson oil/,"mustardoil"],[/ketchup/,"ketchup"],[/mayonnaise/,"mayonnaise"],
+    [/\bjam\b/,"jam"],[/honey/,"honey"],[/peanut butter/,"peanutbutter"],[/cornflakes/,"cornflakes"],[/\boats\b/,"oats"],
+    [/instant noodles/,"noodles"],[/macaroni|pasta/,"pasta"],[/rooh afza/,"roohafza"],[/powder milk/,"powdermilk"],
+    [/butter/,"butter"],[/mosquito coil/,"mosquitocoil"],[/toilet cleaner/,"toiletcleaner"],[/dish sponge/,"sponge"],
+    [/helmet/,"helmet"],[/riding gloves/,"ridinggloves"],[/bike cover/,"bikecover"],[/car shampoo/,"carshampoo"],
+    [/tyre inflator/,"airpump"],[/puncture/,"puncturekit"],[/car jack/,"carjack"],[/jumper cable/,"jumpercable"],
+    [/tow rope/,"towrope"],[/steering cover/,"steeringcover"],[/car floor mat/,"carmat"],[/brake fluid/,"brakefluid"],
+    [/fork oil/,"forkoil"],[/side stand/,"sidestand"],[/handle bar/,"handlebar"],[/petrol filter/,"fuelfilter"],
+    [/oil filter/,"oilfilter"],[/cabin filter/,"cabinfilter"],[/ignition coil/,"ignitioncoil"],[/cdi unit/,"cdi"],
+    [/rectifier/,"rectifier"],[/self starter/,"starter"],[/headlight assembly/,"headlight"],[/tail light/,"taillight"],
+    [/car perfume/,"carperfume"],[/tyre polish/,"tyrepolish"],
+    [/hair mask/,"hairmask"],[/argan oil/,"arganoil"],[/coconut oil/,"coconutoil"],[/aloe vera/,"aloegel"],
+    [/rose water/,"rosewater"],[/face toner/,"toner"],[/moisturizer/,"moisturizer"],[/night cream/,"nightcream"],
+    [/bb cream/,"bbcream"],[/makeup primer/,"primer"],[/concealer/,"concealer"],[/eyeshadow/,"eyeshadow"],
+    [/false eyelashes/,"eyelashes"],[/nail polish remover/,"nailremover"],[/wax strips/,"waxstrips"],[/hair removal/,"hairremoval"],
+    [/deodorant/,"deodorant"],[/body mist/,"bodymist"],[/\battar\b/,"attar"],[/beard oil/,"beardoil"],
+    [/vitamin c serum/,"serum"],[/lip balm/,"lipbalm"],[/lip gloss/,"lipgloss"],[/makeup brush/,"brushset"],
+    [/beauty blender/,"beautyblender"],[/wet wipes/,"wetwipes"],
+    [/handsfree|neckband/,"headphones"],[/earbud/,"earbuds"],[/data cable|otg|charging cable/,"cable"],
+    [/charger/,"charger"],[/glass|screen guard/,"glass"],[/seat cover/,"seat"],[/cover/,"cover"],[/memory card/,"memcard"],
+    [/usb/,"usb"],[/power bank/,"powerbank"],[/smart watch/,"watch"],[/speaker/,"speaker"],
+    [/sim card/,"sim"],[/recharge|easyload/,"recharge"],[/ring light/,"ringlight"],[/selfie/,"selfiestick"],[/mobile stand/,"mobilestand"],[/tripod|stand/,"tripod"],
+    [/card reader/,"memcard"],[/battery cell/,"cell"],[/mobile battery/,"phonebattery"],[/battery/,"battery"],
+    [/joshanda/,"sachet"],[/ispaghol/,"ispaghol"],[/syrup|hydryllin|mucaine|gaviscon/,"syrup"],[/vicks/,"vicksjar"],[/cream|ointment|betnovate|polyfax|burnol/,"tube"],
+    [/bandage|saniplast/,"bandage"],[/cotton/,"cotton"],[/mask/,"mask"],[/gloves/,"gloves"],
+    [/thermometer/,"thermo"],[/diaper/,"diaper"],[/sanitary|pads/,"pads"],[/pregnancy/,"testkit"],
+    [/dettol|savlon|spirit/,"antiseptic"],[/cac/,"efferv"],[/surbex/,"pillstrip"],[/strepsils|eno|ors|glucose|tang/,"sachet"],
+    [/risek|capsule/,"capsule"],[/panadol|brufen|disprin|arinac|rigix|softin|ponstan|augmentin|flagyl|nexum|motilium|gravinate|buscopan|deltacortril|calpol/,"pillstrip"],
+    [/atta/,"sack"],[/cheeni/,"sugar"],[/\bchai\b/,"teabox"],[/dahi/,"dahicup"],[/lassi/,"milkbottle"],[/doodh/,"milk"],[/anday/,"eggs"],
+    [/sabun|soap/,"soap"],[/shampoo sachet/,"sachet2"],[/shampoo|conditioner/,"shampoo"],[/biscuit/,"biscuit"],[/cold drink/,"soda"],
+    [/chawal|daal/,"grain"],[/ghee/,"tin"],[/hair oil/,"hairoil"],[/engine oil|gear oil|brake oil/,"engineoil"],[/cooking oil/,"oilbottle"],
+    [/namak|mirch|haldi|masala/,"spice"],[/surf|ariel/,"detergent"],[/dish wash/,"dishbottle"],[/vim|dish/,"dishbar"],
+    [/toilet roll/,"toiletrroll"],[/tissue/,"tissue"],[/toothpaste/,"toothpaste"],[/toothbrush/,"toothbrush"],
+    [/\bbun\b/,"bun"],[/bread/,"bread"],[/juice/,"juice"],[/chips|namkeen/,"chips"],[/toffee/,"toffee"],[/chocolate/,"chocolate"],
+    [/match/,"matchbox"],[/candle/,"candle"],
+    [/chain lube/,"wd40"],[/chain kit/,"chain"],[/sprocket/,"gear"],[/brake shoe/,"brake"],[/clutch plate/,"clutch"],
+    [/spark plug/,"spark"],[/air filter/,"filter"],[/tyre/,"tyre"],[/tube bike/,"innertube"],
+    [/indicator/,"indicator"],[/headlight|bulb/,"bulb"],[/mirror/,"mirror"],[/grip/,"grip"],[/horn/,"horn"],
+    [/seat cover/,"seat"],[/mudguard/,"mudguard"],[/shock/,"shock"],[/bearing/,"bearing"],
+    [/piston|ring piston/,"piston"],[/carburetor/,"carb"],[/fuel pipe/,"pipe"],[/wd-40/,"wd40"],[/spray/,"spray"],
+    [/grease/,"grease"],[/nut bolt/,"bolts"],[/screw driver|pana/,"tools"],[/wiper/,"wiper"],
+    [/coolant/,"coolant"],[/car polish/,"polish"],[/silencer/,"silencer"],[/clutch cable|accelerator cable|brake cable/,"bowden"],[/footrest/,"footrest"],[/tank cap/,"tankcap"],[/kick|gear lever/,"lever"],
+    [/perfume/,"perfume"],[/body spray|after shave/,"spray"],[/mehndi cone/,"mehndi"],[/mehndi/,"mehndi"],
+    [/lipstick/,"lipstick"],[/foundation|face powder|blush/,"compact"],[/mascara/,"mascara"],[/kajal|eyeliner/,"kajal"],
+    [/nail polish/,"nailpolish"],[/face wash|sunscreen|bleach|hair color|makeup remover|serum/,"tube"],
+    [/hair gel|hair wax/,"geljar"],[/shaving cream/,"tube"],[/razor/,"razor"],[/talcum/,"talc"],
+    [/baby lotion|body lotion|lotion/,"lotion"],[/hair dryer/,"dryer"],[/straightener/,"straightener"],
+    [/trimmer/,"trimmer"],[/mobile/,"phone"]
+  ];
+  for(var i=0;i<rules.length;i++)if(rules[i][0].test(n))return rules[i][1];
+  return "box";
+}
+var ART_BG={headphones:"#E8F5E9",earbuds:"#E8F5E9",cable:"#FFF3E0",charger:"#FFF8E1",glass:"#E3F2FD",cover:"#E8EAF6",memcard:"#FCE4EC",usb:"#F3E5F5",powerbank:"#E0F2F1",watch:"#E8F5E9",speaker:"#FFF3E0",sim:"#E3F2FD",recharge:"#E8F5E9",ringlight:"#FFF8E1",tripod:"#ECEFF1",battery:"#FFF3E0",syrup:"#FCE4EC",tube:"#E8F5E9",bandage:"#FFF3E0",cotton:"#F5F5F5",mask:"#E3F2FD",gloves:"#E0F2F1",thermo:"#FCE4EC",diaper:"#E3F2FD",pads:"#FCE4EC",testkit:"#F3E5F5",bottle:"#E8F5E9",sachet:"#FFF8E1",pillstrip:"#E3F2FD",sack:"#FFF3E0",sugar:"#FAFAFA",teabox:"#E8F5E9",milk:"#E3F2FD",eggs:"#FFF8E1",soap:"#FCE4EC",shampoo:"#E3F2FD",biscuit:"#FFF3E0",soda:"#FFEBEE",grain:"#FFF8E1",tin:"#FFF3E0",oilbottle:"#FFF8E1",spice:"#FFEBEE",detergent:"#E3F2FD",dishbar:"#FFF8E1",tissue:"#FAFAFA",toothpaste:"#E0F2F1",toothbrush:"#E3F2FD",bread:"#FFF3E0",juice:"#FFF3E0",chips:"#FFF8E1",chocolate:"#EFEBE9",matchbox:"#FFEBEE",candle:"#FFF8E1",cell:"#FFF3E0",chain:"#ECEFF1",gear:"#ECEFF1",brake:"#EFEBE9",clutch:"#ECEFF1",spark:"#FFF8E1",filter:"#E8F5E9",tyre:"#ECEFF1",tube:"#ECEFF1",bulb:"#FFF8E1",mirror:"#E3F2FD",grip:"#EFEBE9",horn:"#FFF3E0",seat:"#EFEBE9",mudguard:"#ECEFF1",shock:"#FFEBEE",bearing:"#ECEFF1",piston:"#ECEFF1",carb:"#FFF3E0",pipe:"#EFEBE9",spray:"#E0F2F1",bolts:"#ECEFF1",tools:"#FFF3E0",wiper:"#E3F2FD",silencer:"#ECEFF1",lever:"#ECEFF1",perfume:"#F3E5F5",mehndi:"#E8F5E9",lipstick:"#FCE4EC",compact:"#FCE4EC",kajal:"#ECEFF1",nailpolish:"#FCE4EC",jar:"#E8F5E9",razor:"#E3F2FD",talc:"#FAFAFA",dryer:"#FCE4EC",straightener:"#F3E5F5",trimmer:"#ECEFF1",phone:"#E8EAF6",box:"#E7F2EC",indicator:"#FFF3E0",bowden:"#ECEFF1",footrest:"#EFEBE9",tankcap:"#ECEFF1",dishbottle:"#FFF8E1",toiletrroll:"#FAFAFA",dahicup:"#E3F2FD",milkbottle:"#E3F2FD",toffee:"#FCE4EC",efferv:"#FFF8E1",mascara:"#ECEFF1",sachet2:"#FCE4EC",bun:"#FFF3E0",selfiestick:"#ECEFF1",mobilestand:"#E8EAF6",capsule:"#E3F2FD",antiseptic:"#E8F5E9",lotion:"#FCE4EC",coolant:"#E0F2F1",polish:"#E3F2FD",vicksjar:"#E3F2FD",ispaghol:"#FFF8E1",geljar:"#E8F5E9",wd40:"#E0F2F1",engineoil:"#FFF3E0",hairoil:"#E8F5E9",grease:"#FFF3E0",phonebattery:"#FFF3E0",innertube:"#ECEFF1"};
+function artScene(k){
+  var G="#065F46",L="#A3E635",D="#173B2C",W="#FFFFFF",R="#D92D20",O="#F79009",B="#2E7CD6",P="#E85D9E",Y="#F5C518",S="#90A4AE",BR="#8D6E63";
+  var s={
+  headphones:'<path d="M18 52V40a22 22 0 0 1 44 0v12" fill="none" stroke="'+D+'" stroke-width="6" stroke-linecap="round"/><rect x="12" y="48" width="13" height="22" rx="6" fill="'+G+'"/><rect x="55" y="48" width="13" height="22" rx="6" fill="'+G+'"/><path d="M62 70v4a8 8 0 0 1-8 8h-6" fill="none" stroke="'+D+'" stroke-width="4" stroke-linecap="round"/>',
+  earbuds:'<circle cx="30" cy="30" r="12" fill="'+W+'" stroke="'+S+'" stroke-width="3"/><path d="M34 40l4 30a6 6 0 0 1-12 2l-2-26" fill="'+W+'" stroke="'+S+'" stroke-width="3"/><circle cx="54" cy="30" r="12" fill="'+W+'" stroke="'+S+'" stroke-width="3"/><path d="M50 40l-4 30a6 6 0 0 0 12 2l2-26" fill="'+W+'" stroke="'+S+'" stroke-width="3"/>',
+  cable:'<path d="M26 14v14M40 14v14" stroke="'+S+'" stroke-width="5" stroke-linecap="round"/><rect x="20" y="26" width="26" height="14" rx="4" fill="'+D+'"/><path d="M33 40c0 18 26 14 26 28" fill="none" stroke="'+D+'" stroke-width="6" stroke-linecap="round"/><rect x="52" y="62" width="15" height="10" rx="3" fill="'+G+'"/>',
+  charger:'<path d="M30 12v14M50 12v14" stroke="'+S+'" stroke-width="6" stroke-linecap="round"/><rect x="20" y="24" width="40" height="34" rx="9" fill="'+W+'" stroke="'+S+'" stroke-width="3"/><path d="M42 30L33 44h7l-3 10 11-15h-7l3-9z" fill="'+Y+'"/><path d="M40 58v10a8 8 0 0 0 16 0" fill="none" stroke="'+D+'" stroke-width="5" stroke-linecap="round"/>',
+  glass:'<rect x="24" y="10" width="32" height="60" rx="7" fill="#BFE3F7" stroke="'+B+'" stroke-width="3"/><path d="M30 62L50 16" stroke="'+W+'" stroke-width="6" stroke-linecap="round" opacity=".8"/>',
+  cover:'<rect x="23" y="8" width="34" height="64" rx="10" fill="'+G+'"/><rect x="28" y="14" width="15" height="20" rx="5" fill="'+D+'"/><circle cx="33" cy="20" r="3" fill="'+L+'"/><circle cx="33" cy="28" r="3" fill="'+L+'"/>',
+  phone:'<rect x="24" y="8" width="32" height="64" rx="8" fill="'+D+'"/><rect x="28" y="14" width="24" height="46" rx="3" fill="'+B+'"/><path d="M28 52l14-22 10 14v16H28z" fill="'+L+'" opacity=".85"/>',
+  memcard:'<path d="M28 12h20l10 12v44H28z" fill="'+D+'"/><path d="M34 20v14M41 20v14M48 20v14" stroke="'+Y+'" stroke-width="4" stroke-linecap="round"/><rect x="34" y="46" width="18" height="12" rx="2" fill="'+L+'"/>',
+  usb:'<rect x="28" y="10" width="24" height="20" rx="3" fill="'+S+'"/><rect x="34" y="15" width="5" height="7" fill="'+D+'"/><rect x="42" y="15" width="5" height="7" fill="'+D+'"/><path d="M30 30h20l4 34a6 6 0 0 1-6 7H32a6 6 0 0 1-6-7l4-34z" fill="'+G+'"/>',
+  powerbank:'<rect x="18" y="24" width="44" height="36" rx="10" fill="'+D+'"/><path d="M42 30l-9 13h7l-3 10 11-14h-7l3-9z" fill="'+L+'"/><circle cx="26" cy="32" r="2.4" fill="'+L+'"/><circle cx="26" cy="40" r="2.4" fill="'+L+'"/>',
+  watch:'<path d="M32 8h16l-2 16H34L32 8zM32 72h16l-2-16H34l-2 16z" fill="'+G+'"/><rect x="24" y="22" width="32" height="36" rx="11" fill="'+D+'"/><circle cx="40" cy="40" r="11" fill="none" stroke="'+L+'" stroke-width="3"/><path d="M40 34v6l5 3" stroke="'+W+'" stroke-width="3" fill="none" stroke-linecap="round"/>',
+  speaker:'<rect x="24" y="12" width="32" height="56" rx="9" fill="'+D+'"/><circle cx="40" cy="46" r="12" fill="none" stroke="'+L+'" stroke-width="4"/><circle cx="40" cy="46" r="4" fill="'+L+'"/><circle cx="40" cy="24" r="4" fill="'+S+'"/>',
+  sim:'<path d="M26 10h20l12 13v47H26z" fill="'+Y+'"/><rect x="33" y="38" width="16" height="20" rx="3" fill="none" stroke="'+D+'" stroke-width="3"/><path d="M41 38v20M33 48h16" stroke="'+D+'" stroke-width="3"/>',
+  recharge:'<rect x="16" y="20" width="48" height="42" rx="7" fill="'+G+'"/><path d="M16 32h48" stroke="'+L+'" stroke-width="5"/><text x="40" y="53" font-size="15" font-weight="800" fill="#fff" text-anchor="middle" font-family="sans-serif">100</text>',
+  ringlight:'<circle cx="40" cy="34" r="21" fill="none" stroke="'+Y+'" stroke-width="7"/><circle cx="40" cy="34" r="7" fill="'+D+'"/><path d="M40 55v10M40 65L28 76M40 65l12 11M40 65v11" stroke="'+D+'" stroke-width="4" stroke-linecap="round"/>',
+  tripod:'<rect x="30" y="10" width="20" height="14" rx="4" fill="'+D+'"/><path d="M40 24v14M40 38L24 72M40 38l16 34M40 38v34" stroke="'+D+'" stroke-width="5" stroke-linecap="round"/>',
+  battery:'<rect x="12" y="28" width="48" height="26" rx="6" fill="'+D+'"/><rect x="62" y="36" width="6" height="10" rx="2" fill="'+S+'"/><rect x="17" y="33" width="26" height="16" rx="3" fill="'+L+'"/><path d="M42 34l-6 8h5l-2 7 8-9h-5l2-6z" fill="'+D+'"/>',
+  cell:'<rect x="30" y="14" width="20" height="52" rx="6" fill="'+O+'"/><rect x="36" y="9" width="8" height="6" rx="2" fill="'+S+'"/><rect x="30" y="30" width="20" height="16" fill="'+D+'"/><path d="M42 33l-5 7h4l-2 5 6-7h-4l2-5z" fill="'+Y+'"/>',
+  pillstrip:'<rect x="16" y="18" width="48" height="46" rx="8" fill="#DCEFFB" stroke="'+B+'" stroke-width="3"/>'+[26,40,54].map(function(x){return [30,46].map(function(y){return '<circle cx="'+x+'" cy="'+y+'" r="6.5" fill="'+W+'" stroke="'+B+'" stroke-width="2.5"/>';}).join("");}).join(""),
+  syrup:'<rect x="33" y="8" width="14" height="10" rx="3" fill="'+R+'"/><path d="M35 18h10l5 9v38a7 7 0 0 1-7 7h-6a7 7 0 0 1-7-7V27l5-9z" fill="#F8BBD0"/><rect x="30" y="38" width="20" height="20" rx="3" fill="'+W+'"/><path d="M40 42v12M34 48h12" stroke="'+R+'" stroke-width="4" stroke-linecap="round"/>',
+  tube:'<path d="M28 18h24l3 44a6 6 0 0 1-6 7H31a6 6 0 0 1-6-7l3-44z" fill="'+W+'" stroke="'+S+'" stroke-width="3"/><rect x="30" y="10" width="20" height="10" rx="3" fill="'+G+'"/><circle cx="40" cy="42" r="9" fill="'+L+'"/>',
+  bandage:'<rect x="12" y="32" width="56" height="18" rx="9" transform="rotate(-18 40 41)" fill="#F2C894"/><rect x="33" y="30" width="14" height="20" rx="3" transform="rotate(-18 40 40)" fill="'+W+'"/>',
+  cotton:'<circle cx="30" cy="46" r="16" fill="'+W+'" stroke="'+S+'" stroke-width="3"/><circle cx="50" cy="40" r="18" fill="'+W+'" stroke="'+S+'" stroke-width="3"/><circle cx="42" cy="56" r="15" fill="'+W+'" stroke="'+S+'" stroke-width="3"/>',
+  mask:'<path d="M18 28h44v22a14 14 0 0 1-14 12H32A14 14 0 0 1 18 50V28z" fill="#BFE3F7"/><path d="M18 32C8 30 8 48 18 50M62 32c10-2 10 16 0 18" fill="none" stroke="'+B+'" stroke-width="3"/><path d="M24 38h32M24 47h32" stroke="'+B+'" stroke-width="3" stroke-linecap="round"/>',
+  gloves:'<path d="M30 72V34a6 6 0 0 1 12 0V26a6 6 0 0 1 12 0v22c0 14-8 24-14 24H30z" fill="#BFE3F7" stroke="'+B+'" stroke-width="3"/>',
+  thermo:'<rect x="36" y="8" width="9" height="48" rx="4.5" fill="'+W+'" stroke="'+S+'" stroke-width="3"/><circle cx="40.5" cy="64" r="10" fill="'+R+'"/><path d="M40.5 64V22" stroke="'+R+'" stroke-width="4" stroke-linecap="round"/>',
+  diaper:'<path d="M16 26h48l-6 30a14 14 0 0 1-14 10h-8a14 14 0 0 1-14-10L16 26z" fill="'+W+'" stroke="'+B+'" stroke-width="3"/><path d="M16 36h48" stroke="'+B+'" stroke-width="4"/><circle cx="40" cy="52" r="6" fill="#BFE3F7"/>',
+  pads:'<rect x="20" y="16" width="40" height="50" rx="8" fill="#F8BBD0"/><path d="M40 24c7 9 7 18 0 27-7-9-7-18 0-27z" fill="'+W+'"/>',
+  testkit:'<rect x="18" y="30" width="44" height="16" rx="8" fill="'+W+'" stroke="'+S+'" stroke-width="3"/><rect x="24" y="34" width="18" height="8" rx="4" fill="#F8BBD0"/><path d="M50 34v8M55 34v8" stroke="'+R+'" stroke-width="3" stroke-linecap="round"/>',
+  bottle:'<rect x="34" y="8" width="12" height="9" rx="2" fill="'+D+'"/><path d="M35 17h10l6 10v38a7 7 0 0 1-7 7h-8a7 7 0 0 1-7-7V27l6-10z" fill="'+G+'"/><rect x="29" y="40" width="22" height="18" rx="3" fill="'+W+'"/>',
+  sachet:'<path d="M24 14h32v52H24z" fill="'+Y+'"/><path d="M24 22l8-6 8 6 8-6 8 6M24 58l8 6 8-6 8 6 8-6" fill="none" stroke="'+O+'" stroke-width="3"/><circle cx="40" cy="40" r="9" fill="'+W+'"/>',
+  sack:'<path d="M26 22h28l5 44a6 6 0 0 1-6 7H27a6 6 0 0 1-6-7l5-44z" fill="#F2C894"/><path d="M26 22c4-8 24-8 28 0" fill="none" stroke="'+BR+'" stroke-width="5"/><path d="M40 36c6 8 6 16 0 24-6-8-6-16 0-24z" fill="'+Y+'"/>',
+  sugar:'<path d="M24 26h32l4 40H20l4-40z" fill="'+W+'" stroke="'+S+'" stroke-width="3"/><path d="M24 26c5-9 27-9 32 0" fill="none" stroke="'+S+'" stroke-width="4"/><rect x="30" y="42" width="9" height="9" rx="2" fill="#E3F2FD"/><rect x="42" y="50" width="9" height="9" rx="2" fill="#E3F2FD"/>',
+  teabox:'<rect x="20" y="18" width="40" height="48" rx="5" fill="'+G+'"/><circle cx="40" cy="40" r="13" fill="'+W+'"/><path d="M40 31c5 6 5 12 0 18-5-6-5-12 0-18z" fill="'+L+'"/>',
+  milk:'<path d="M28 24l12-12 12 12v44H28z" fill="'+W+'" stroke="'+B+'" stroke-width="3"/><path d="M28 24h24M40 12v12" stroke="'+B+'" stroke-width="3"/><path d="M28 44c6-5 10 4 16 0 3-2 6-1 8 1v23H28z" fill="#BFE3F7"/>',
+  eggs:'<ellipse cx="30" cy="46" rx="13" ry="17" fill="#FFF3E0" stroke="'+O+'" stroke-width="3"/><ellipse cx="52" cy="46" rx="13" ry="17" fill="#FFE0B2" stroke="'+O+'" stroke-width="3"/>',
+  soap:'<rect x="14" y="34" width="52" height="26" rx="13" fill="'+P+'"/><circle cx="28" cy="28" r="7" fill="#F8BBD0"/><circle cx="44" cy="22" r="5" fill="#F8BBD0"/><circle cx="54" cy="30" r="6" fill="#F8BBD0"/><path d="M28 47h24" stroke="'+W+'" stroke-width="4" stroke-linecap="round"/>',
+  shampoo:'<rect x="33" y="8" width="14" height="10" rx="3" fill="'+B+'"/><path d="M32 18h16l4 10v38a7 7 0 0 1-7 7H35a7 7 0 0 1-7-7V28l4-10z" fill="#BFE3F7"/><rect x="28" y="40" width="24" height="20" rx="4" fill="'+W+'"/><path d="M34 50c4-5 8 5 12 0" fill="none" stroke="'+B+'" stroke-width="3" stroke-linecap="round"/>',
+  biscuit:'<circle cx="40" cy="42" r="24" fill="#E8B36A"/><circle cx="31" cy="34" r="3.4" fill="'+BR+'"/><circle cx="48" cy="38" r="3.4" fill="'+BR+'"/><circle cx="38" cy="52" r="3.4" fill="'+BR+'"/><circle cx="52" cy="54" r="3" fill="'+BR+'"/>',
+  soda:'<rect x="35" y="8" width="10" height="8" rx="2" fill="'+R+'"/><path d="M35 16h10l5 12v38a7 7 0 0 1-7 7h-6a7 7 0 0 1-7-7V28l5-12z" fill="'+R+'"/><path d="M30 42c7-6 13 6 20 0v14c-7 6-13-6-20 0z" fill="'+W+'"/>',
+  grain:'<path d="M24 28h32l4 38H20l4-38z" fill="#F7DC9B"/><path d="M40 36v28M40 42l-8-7M40 42l8-7M40 52l-8-7M40 52l8-7" stroke="'+O+'" stroke-width="3.5" stroke-linecap="round" fill="none"/>',
+  tin:'<path d="M24 22h32v42a6 6 0 0 1-6 6H30a6 6 0 0 1-6-6V22z" fill="'+Y+'"/><ellipse cx="40" cy="22" rx="16" ry="5" fill="#FFE082"/><rect x="24" y="38" width="32" height="16" fill="'+O+'"/>',
+  oilbottle:'<rect x="35" y="8" width="10" height="9" rx="2" fill="'+R+'"/><path d="M34 17h12l7 13v36a7 7 0 0 1-7 7H34a7 7 0 0 1-7-7V30l7-13z" fill="#FFE082"/><path d="M40 36c6 8 6 15 0 22-6-7-6-14 0-22z" fill="'+O+'"/>',
+  spice:'<rect x="27" y="24" width="26" height="44" rx="6" fill="'+W+'" stroke="'+S+'" stroke-width="3"/><rect x="25" y="14" width="30" height="11" rx="4" fill="'+R+'"/><circle cx="40" cy="47" r="10" fill="#FFCDD2"/><path d="M40 40v14M33 47h14" stroke="'+R+'" stroke-width="3" stroke-linecap="round"/>',
+  detergent:'<path d="M24 24h32l3 42H21l3-42z" fill="'+B+'"/><path d="M24 24l16-10 16 10" fill="#1565C0"/><circle cx="40" cy="46" r="12" fill="'+W+'"/><circle cx="35" cy="42" r="3" fill="#BFE3F7"/><circle cx="45" cy="50" r="3" fill="#BFE3F7"/>',
+  dishbar:'<rect x="16" y="36" width="48" height="24" rx="8" fill="'+Y+'"/><circle cx="30" cy="30" r="6" fill="#FFF9C4"/><circle cx="46" cy="26" r="5" fill="#FFF9C4"/>',
+  tissue:'<rect x="16" y="42" width="48" height="24" rx="6" fill="'+B+'"/><path d="M40 42c-8-14 2-24 10-28 2 10-1 20-10 28z" fill="'+W+'" stroke="'+S+'" stroke-width="2.5"/>',
+  toothpaste:'<path d="M28 22h24l4 40a6 6 0 0 1-6 7H30a6 6 0 0 1-6-7l4-40z" fill="'+W+'" stroke="'+S+'" stroke-width="3"/><rect x="31" y="12" width="18" height="11" rx="3" fill="'+R+'"/><path d="M26 42h28" stroke="'+B+'" stroke-width="7"/>',
+  toothbrush:'<path d="M52 10l8 8-30 44a6 6 0 0 1-9-7l31-45z" fill="'+B+'"/><path d="M52 10l10 4-4 10-8-8 2-6z" fill="'+W+'" stroke="'+S+'" stroke-width="2.5"/>',
+  bread:'<path d="M18 38a12 12 0 0 1 6-22h32a12 12 0 0 1 6 22v26H18V38z" fill="#E8B36A"/><path d="M30 28l5 6M44 28l5 6" stroke="'+BR+'" stroke-width="3.5" stroke-linecap="round"/>',
+  juice:'<rect x="26" y="16" width="28" height="52" rx="5" fill="'+O+'"/><path d="M44 16l8-9" stroke="'+R+'" stroke-width="5" stroke-linecap="round"/><circle cx="40" cy="44" r="11" fill="'+W+'"/><circle cx="40" cy="44" r="6" fill="'+Y+'"/>',
+  chips:'<path d="M24 14h32l4 54H20l4-54z" fill="'+Y+'"/><path d="M24 24h32M22 58h36" stroke="'+O+'" stroke-width="4"/><circle cx="40" cy="42" r="11" fill="'+W+'"/>',
+  chocolate:'<rect x="20" y="16" width="40" height="50" rx="6" fill="'+BR+'"/><path d="M33 16v50M47 16v50M20 33h40M20 50h40" stroke="#6D4C41" stroke-width="3.5"/>',
+  matchbox:'<rect x="16" y="30" width="48" height="28" rx="4" fill="'+Y+'"/><rect x="16" y="42" width="48" height="9" fill="'+R+'"/><path d="M30 30l8-14" stroke="'+BR+'" stroke-width="4" stroke-linecap="round"/><circle cx="40" cy="13" r="5" fill="'+O+'"/>',
+  candle:'<rect x="31" y="34" width="18" height="36" rx="4" fill="'+W+'" stroke="'+S+'" stroke-width="3"/><path d="M40 14c6 7 6 13 0 18-6-5-6-11 0-18z" fill="'+O+'"/><path d="M40 32v4" stroke="'+D+'" stroke-width="3"/>',
+  chain:'<circle cx="28" cy="40" r="15" fill="none" stroke="'+D+'" stroke-width="6" stroke-dasharray="7 6"/><circle cx="55" cy="40" r="10" fill="none" stroke="'+S+'" stroke-width="5" stroke-dasharray="6 5"/>',
+  gear:'<circle cx="40" cy="40" r="17" fill="none" stroke="'+D+'" stroke-width="7" stroke-dasharray="8 6"/><circle cx="40" cy="40" r="6" fill="'+S+'"/>',
+  brake:'<path d="M18 52a26 26 0 0 1 44-18l-8 10a15 15 0 0 0-25 10l-11-2z" fill="'+BR+'"/>',
+  clutch:'<circle cx="40" cy="40" r="24" fill="#CFD8DC"/><circle cx="40" cy="40" r="15" fill="'+BR+'"/><circle cx="40" cy="40" r="6" fill="'+D+'"/>',
+  spark:'<rect x="35" y="10" width="10" height="16" rx="3" fill="'+W+'" stroke="'+S+'" stroke-width="3"/><path d="M32 26h16l-2 12H34l-2-12z" fill="'+S+'"/><path d="M40 38v16l10 6" fill="none" stroke="'+D+'" stroke-width="5" stroke-linecap="round"/><path d="M30 60l-4 8M50 62l4 7" stroke="'+Y+'" stroke-width="3.5" stroke-linecap="round"/>',
+  filter:'<rect x="20" y="22" width="40" height="36" rx="6" fill="#FFF3E0" stroke="'+O+'" stroke-width="3"/><path d="M28 22v36M36 22v36M44 22v36M52 22v36" stroke="'+O+'" stroke-width="3"/>',
+  tyre:'<circle cx="40" cy="40" r="27" fill="'+D+'"/><circle cx="40" cy="40" r="15" fill="#ECEFF1"/><circle cx="40" cy="40" r="5" fill="'+S+'"/><path d="M40 25v8M40 47v8M25 40h8M47 40h8" stroke="'+S+'" stroke-width="4"/>',
+  tube:'<circle cx="40" cy="40" r="24" fill="none" stroke="'+D+'" stroke-width="11"/><circle cx="40" cy="18" r="4" fill="'+S+'"/>',
+  bulb:'<circle cx="40" cy="36" r="19" fill="#FFF59D" stroke="'+Y+'" stroke-width="3"/><path d="M33 52h14l-2 10H35l-2-10z" fill="'+S+'"/><path d="M34 36c3-6 9-6 12 0" fill="none" stroke="'+O+'" stroke-width="3.5" stroke-linecap="round"/>',
+  mirror:'<path d="M28 66L44 34" stroke="'+D+'" stroke-width="6" stroke-linecap="round"/><ellipse cx="50" cy="26" rx="17" ry="14" fill="#BFE3F7" stroke="'+D+'" stroke-width="4"/>',
+  grip:'<rect x="14" y="34" width="44" height="15" rx="7.5" fill="'+D+'"/><path d="M24 34v15M34 34v15M44 34v15" stroke="'+S+'" stroke-width="3.5"/><circle cx="62" cy="41.5" r="8" fill="'+S+'"/>',
+  horn:'<path d="M16 36v10l26 12V24L16 36z" fill="'+O+'"/><path d="M50 30a14 14 0 0 1 0 22M57 24a22 22 0 0 1 0 34" fill="none" stroke="'+D+'" stroke-width="4" stroke-linecap="round"/><rect x="14" y="34" width="8" height="14" rx="3" fill="'+D+'"/>',
+  seat:'<path d="M14 46c14-12 40-14 52-4l-4 12H20l-6-8z" fill="'+D+'"/><path d="M18 58h44" stroke="'+S+'" stroke-width="4" stroke-linecap="round"/>',
+  mudguard:'<path d="M14 58a28 28 0 0 1 52-14l-9 3a19 19 0 0 0-34 9l-9 2z" fill="'+R+'"/>',
+  shock:'<path d="M40 10v10M40 60v12" stroke="'+D+'" stroke-width="6" stroke-linecap="round"/><path d="M28 22l24 7-24 7 24 7-24 7 24 7" fill="none" stroke="'+R+'" stroke-width="5" stroke-linejoin="round"/>',
+  bearing:'<circle cx="40" cy="40" r="25" fill="none" stroke="'+S+'" stroke-width="7"/><circle cx="40" cy="40" r="11" fill="none" stroke="'+S+'" stroke-width="5"/>'+[0,60,120,180,240,300].map(function(a){var r=a*Math.PI/180;return '<circle cx="'+(40+18*Math.cos(r)).toFixed(1)+'" cy="'+(40+18*Math.sin(r)).toFixed(1)+'" r="4.5" fill="'+D+'"/>';}).join(""),
+  piston:'<rect x="24" y="16" width="32" height="26" rx="5" fill="'+S+'"/><path d="M24 26h32M24 34h32" stroke="'+D+'" stroke-width="3.5"/><path d="M34 42l-6 24M46 42l6 24" stroke="'+D+'" stroke-width="6" stroke-linecap="round"/><circle cx="40" cy="52" r="6" fill="'+Y+'"/>',
+  carb:'<rect x="24" y="28" width="32" height="28" rx="7" fill="'+S+'"/><circle cx="40" cy="42" r="10" fill="'+D+'"/><path d="M32 28V16h16v12M30 56v10h20V56" fill="none" stroke="'+D+'" stroke-width="5"/>',
+  pipe:'<path d="M18 62c20 0 12-36 34-36h12" fill="none" stroke="'+BR+'" stroke-width="10" stroke-linecap="round"/>',
+  spray:'<rect x="28" y="28" width="24" height="42" rx="7" fill="'+B+'"/><path d="M34 28v-8h12v8" fill="'+D+'"/><path d="M52 16l10-5M54 23h12M52 30l10 5" stroke="'+S+'" stroke-width="3.5" stroke-linecap="round"/>',
+  bolts:'<path d="M28 22l10 6v12l-10 6-10-6V28l10-6z" fill="'+S+'"/><circle cx="28" cy="34" r="5" fill="'+D+'"/><path d="M54 42l10 6v12l-10 6-10-6V48l10-6z" fill="'+D+'"/><circle cx="54" cy="54" r="5" fill="'+S+'"/>',
+  tools:'<path d="M50 12l6 6-26 26-8 2 2-8L50 12z" fill="'+O+'"/><path d="M24 52l-8 14" stroke="'+D+'" stroke-width="7" stroke-linecap="round"/><circle cx="58" cy="54" r="11" fill="none" stroke="'+S+'" stroke-width="6"/>',
+  wiper:'<path d="M16 66L56 20" stroke="'+D+'" stroke-width="6" stroke-linecap="round"/><path d="M44 16l16 10-6 8-16-10 6-8z" fill="'+S+'"/>',
+  silencer:'<rect x="12" y="34" width="48" height="18" rx="9" fill="'+S+'"/><ellipse cx="62" cy="43" rx="6" ry="9" fill="'+D+'"/><path d="M20 43h30" stroke="'+W+'" stroke-width="3.5" stroke-linecap="round"/>',
+  lever:'<path d="M20 64L54 26" stroke="'+D+'" stroke-width="7" stroke-linecap="round"/><circle cx="58" cy="22" r="9" fill="'+R+'"/><circle cx="18" cy="66" r="8" fill="'+S+'"/>',
+  perfume:'<rect x="27" y="34" width="26" height="36" rx="7" fill="#CE93D8"/><rect x="34" y="24" width="12" height="11" fill="'+Y+'"/><rect x="31" y="12" width="18" height="13" rx="3" fill="'+D+'"/><circle cx="40" cy="52" r="7" fill="'+W+'" opacity=".75"/>',
+  mehndi:'<path d="M40 8l13 52a7 7 0 0 1-7 9H34a7 7 0 0 1-7-9L40 8z" fill="'+G+'"/><path d="M31 44h18" stroke="'+L+'" stroke-width="4" stroke-linecap="round"/>',
+  lipstick:'<path d="M33 34V18c0-6 12-9 14-3v19H33z" fill="'+R+'"/><rect x="30" y="34" width="20" height="12" fill="'+Y+'"/><rect x="28" y="46" width="24" height="24" rx="4" fill="'+D+'"/>',
+  compact:'<circle cx="40" cy="46" r="24" fill="#F8BBD0"/><circle cx="40" cy="46" r="16" fill="#FCE4EC"/><path d="M22 30a24 24 0 0 1 36 0" fill="none" stroke="'+P+'" stroke-width="5" stroke-linecap="round"/>',
+  kajal:'<path d="M30 72L52 18l8 4-18 50H30z" fill="'+D+'"/><path d="M52 18l4-9 6 8-2 5-8-4z" fill="'+S+'"/>',
+  nailpolish:'<rect x="28" y="40" width="24" height="30" rx="8" fill="'+P+'"/><rect x="35" y="24" width="10" height="17" fill="'+D+'"/><rect x="32" y="12" width="16" height="13" rx="4" fill="'+D+'"/>',
+  jar:'<rect x="22" y="34" width="36" height="34" rx="9" fill="'+G+'"/><rect x="25" y="24" width="30" height="12" rx="5" fill="'+D+'"/><circle cx="40" cy="51" r="8" fill="'+L+'"/>',
+  razor:'<path d="M22 20h36l-4 12H26l-4-12z" fill="'+B+'"/><path d="M40 32v8l-8 30a5 5 0 0 0 10 2l8-32" fill="'+D+'"/>',
+  talc:'<rect x="28" y="26" width="24" height="44" rx="9" fill="'+W+'" stroke="'+S+'" stroke-width="3"/><rect x="31" y="15" width="18" height="12" rx="4" fill="'+P+'"/><circle cx="40" cy="48" r="8" fill="#F8BBD0"/>',
+  dryer:'<path d="M14 26h34l14 8-14 8H30l-4 26H14l5-26H14V26z" fill="'+P+'"/><circle cx="26" cy="34" r="6" fill="'+W+'"/>',
+  straightener:'<path d="M24 14l28 46a7 7 0 0 1-12 7L16 24a6 6 0 0 1 8-10z" fill="'+D+'"/><path d="M56 14L34 52" stroke="'+P+'" stroke-width="9" stroke-linecap="round"/>',
+  trimmer:'<path d="M30 18h20l-3 44a7 7 0 0 1-14 0l-3-44z" fill="'+D+'"/><path d="M30 18l3-8h14l3 8" fill="'+S+'"/><circle cx="40" cy="44" r="5" fill="'+L+'"/>',
+  indicator:'<path d="M18 34h30l14 8-14 8H18z" fill="'+O+'"/><rect x="12" y="32" width="10" height="20" rx="3" fill="'+D+'"/><circle cx="38" cy="42" r="5" fill="#FFE082"/>',
+  bowden:'<path d="M16 62c22 4 30-30 48-34" fill="none" stroke="'+D+'" stroke-width="7" stroke-linecap="round"/><circle cx="15" cy="63" r="6" fill="'+S+'"/><rect x="60" y="20" width="12" height="10" rx="3" fill="'+S+'"/>',
+  footrest:'<rect x="14" y="40" width="46" height="15" rx="7" fill="'+D+'"/><path d="M24 40v15M34 40v15M44 40v15" stroke="'+S+'" stroke-width="3.5"/><path d="M60 47h8" stroke="'+S+'" stroke-width="6" stroke-linecap="round"/>',
+  tankcap:'<circle cx="40" cy="42" r="22" fill="'+S+'"/><circle cx="40" cy="42" r="14" fill="'+D+'"/><rect x="33" y="38" width="14" height="7" rx="3.5" fill="'+Y+'"/>',
+  dishbottle:'<path d="M34 22h12v-8h14" fill="none" stroke="'+D+'" stroke-width="6" stroke-linecap="round"/><path d="M32 22h16l5 12v34a7 7 0 0 1-7 7H34a7 7 0 0 1-7-7V34l5-12z" fill="'+Y+'"/><circle cx="40" cy="52" r="9" fill="'+W+'"/><circle cx="36" cy="48" r="3" fill="#FFF9C4"/>',
+  toiletrroll:'<ellipse cx="40" cy="24" rx="18" ry="8" fill="'+W+'" stroke="'+S+'" stroke-width="3"/><path d="M22 24v34a18 8 0 0 0 36 0V24" fill="'+W+'" stroke="'+S+'" stroke-width="3"/><ellipse cx="40" cy="24" rx="7" ry="3.5" fill="#ECEFF1"/>',
+  dahicup:'<path d="M22 30h36l-4 36a6 6 0 0 1-6 5H32a6 6 0 0 1-6-5l-4-36z" fill="'+W+'" stroke="'+B+'" stroke-width="3"/><ellipse cx="40" cy="30" rx="18" ry="6" fill="#BFE3F7"/><path d="M28 48h24" stroke="'+B+'" stroke-width="5" stroke-linecap="round"/>',
+  milkbottle:'<rect x="34" y="10" width="12" height="9" rx="2" fill="'+B+'"/><path d="M34 19h12l6 12v37a7 7 0 0 1-7 7H35a7 7 0 0 1-7-7V31l6-12z" fill="'+W+'" stroke="'+B+'" stroke-width="3"/><path d="M28 48c6-5 10 4 16 0 3-2 6-1 8 1v19a7 7 0 0 1-7 7H35a7 7 0 0 1-7-7z" fill="#BFE3F7"/>',
+  toffee:'<path d="M26 32l-12-8 4 16-4 16 12-8zM54 32l12-8-4 16 4 16-12-8z" fill="'+P+'"/><circle cx="40" cy="40" r="15" fill="'+R+'"/><path d="M32 34c4-3 12-3 16 0" fill="none" stroke="'+W+'" stroke-width="3.5" stroke-linecap="round"/>',
+  efferv:'<rect x="30" y="16" width="20" height="54" rx="8" fill="'+O+'"/><rect x="28" y="9" width="24" height="11" rx="4" fill="'+D+'"/><circle cx="40" cy="42" r="9" fill="'+W+'"/><circle cx="36" cy="38" r="2.4" fill="#FFE0B2"/><circle cx="44" cy="47" r="2.4" fill="#FFE0B2"/>',
+  mascara:'<rect x="30" y="36" width="20" height="36" rx="7" fill="'+D+'"/><rect x="35" y="20" width="10" height="17" fill="'+S+'"/><path d="M40 20V8M35 12l10 0M35 16l10 0" stroke="'+D+'" stroke-width="3.5" stroke-linecap="round"/>',
+  sachet2:'<path d="M26 16h28v48H26z" fill="'+P+'"/><path d="M26 24l7-6 7 6 7-6 7 6M26 56l7 6 7-6 7 6 7-6" fill="none" stroke="#AD1457" stroke-width="3"/><circle cx="40" cy="40" r="8" fill="'+W+'"/>',
+  bun:'<path d="M16 50a24 18 0 0 1 48 0z" fill="#E8B36A"/><rect x="16" y="50" width="48" height="9" rx="4" fill="'+L+'"/><path d="M16 59h48v6a5 5 0 0 1-5 5H21a5 5 0 0 1-5-5v-6z" fill="#D99A4E"/><circle cx="32" cy="40" r="2.2" fill="'+W+'"/><circle cx="44" cy="36" r="2.2" fill="'+W+'"/><circle cx="52" cy="43" r="2.2" fill="'+W+'"/>',
+  selfiestick:'<rect x="30" y="8" width="20" height="15" rx="4" fill="'+D+'"/><path d="M40 23L26 66" stroke="'+D+'" stroke-width="6" stroke-linecap="round"/><rect x="18" y="60" width="15" height="11" rx="4" transform="rotate(18 25 65)" fill="'+G+'"/>',
+  mobilestand:'<rect x="28" y="10" width="24" height="40" rx="6" fill="'+D+'"/><rect x="32" y="15" width="16" height="30" rx="3" fill="'+B+'"/><path d="M40 50v10M26 68h28M40 60l-10 8M40 60l10 8" stroke="'+D+'" stroke-width="5" stroke-linecap="round"/>',
+  capsule:'<rect x="16" y="18" width="48" height="46" rx="8" fill="#DCEFFB" stroke="'+B+'" stroke-width="3"/>'+[[27,32],[40,32],[53,32],[27,50],[40,50],[53,50]].map(function(c){return '<g transform="rotate(-35 '+c[0]+' '+c[1]+')"><rect x="'+(c[0]-8)+'" y="'+(c[1]-4)+'" width="16" height="8" rx="4" fill="'+W+'" stroke="'+B+'" stroke-width="2"/><path d="M'+c[0]+' '+(c[1]-4)+'h4a4 4 0 0 1 0 8h-4z" fill="'+R+'"/></g>';}).join(""),
+  box:'<path d="M40 14l24 13v27L40 67 16 54V27l24-13z" fill="#C8E6C9"/><path d="M16 27l24 13 24-13M40 40v27" fill="none" stroke="'+G+'" stroke-width="4"/>'
+  };
+  var alias={wiredhandsfree:"headphones",adapter:"cable",hdmicable:"cable",auxcable:"cable",wirelesscharger:"charger",lensprotector:"glass",mobileskin:"cover",popsocket:"cover",ringholder:"cover",gamingtrigger:"box",coolingfan:"box",stylus:"tools",usbhub:"usb",solarpowerbank:"powerbank",carholder:"mobilestand",bikeholder:"mobilestand",cable3in1:"cable",simejector:"sim",cleaningkit:"spray",lanyard:"cable",multivitamin:"jar",calcium:"efferv",antacid:"sachet",inhaler:"spray",bpmonitor:"thermo",glucometer:"testkit",teststrips:"testkit",oximeter:"thermo",hotwaterbottle:"bottle",icebag:"box",kneesupport:"bandage",wristsupport:"bandage",crepebandage:"bandage",surgicaltape:"bandage",alcoholswabs:"sachet",syringe:"thermo",cannula:"thermo",babybottle:"milkbottle",adultdiaper:"diaper",sanitizer:"bottle",maida:"sack",besan:"sack",suji:"sack",gur:"sugar",shakkar:"sugar",moongdaal:"grain",mashdaal:"grain",rajma:"grain",lobia:"grain",kabulichana:"grain",desighee:"tin",mustardoil:"oilbottle",ketchup:"bottle",mayonnaise:"jar",jam:"jar",honey:"jar",peanutbutter:"jar",cornflakes:"teabox",oats:"sack",noodles:"box",pasta:"box",roohafza:"syrup",powdermilk:"milk",butter:"tin",mosquitocoil:"candle",toiletcleaner:"bottle",sponge:"dishbar",helmet:"box",ridinggloves:"gloves",bikecover:"cover",carshampoo:"shampoo",airpump:"box",puncturekit:"tools",carjack:"tools",jumpercable:"cable",towrope:"cable",steeringcover:"cover",carmat:"box",brakefluid:"oilbottle",forkoil:"oilbottle",sidestand:"lever",handlebar:"lever",fuelfilter:"filter",oilfilter:"filter",cabinfilter:"filter",ignitioncoil:"spark",cdi:"box",rectifier:"box",starter:"box",headlight:"bulb",taillight:"indicator",carperfume:"perfume",tyrepolish:"polish",hairmask:"jar",arganoil:"hairoil",coconutoil:"hairoil",aloegel:"geljar",rosewater:"bottle",toner:"bottle",moisturizer:"jar",nightcream:"jar",bbcream:"tube",primer:"tube",concealer:"tube",eyeshadow:"compact",eyelashes:"mascara",nailremover:"bottle",waxstrips:"bandage",hairremoval:"tube",deodorant:"spray",bodymist:"spray",attar:"perfume",beardoil:"hairoil",serum:"bottle",lipbalm:"lipstick",lipgloss:"lipstick",brushset:"tools",beautyblender:"compact",wetwipes:"tissue",antiseptic:"bottle",lotion:"bottle",coolant:"bottle",polish:"bottle",vicksjar:"jar",ispaghol:"jar",geljar:"jar",wd40:"spray",engineoil:"oilbottle",hairoil:"oilbottle",grease:"tin",phonebattery:"battery",innertube:"tube"};return s[k]||s[alias[k]]||s.box;
+}
+function prodArtSvg(k,name,size){
+  return '<svg width="'+size+'" height="'+size+'" viewBox="0 0 80 80" role="img" aria-label="'+esc(name||"product")+'"><rect width="80" height="80" rx="14" fill="'+(ART_BG[k]||"#E7F2EC")+'"/>'+artScene(k)+'</svg>';
+}
+function imgFallback(el){el.outerHTML=prodArtSvg(el.getAttribute("data-kind"),el.getAttribute("data-name"),el.getAttribute("data-size")||80);}
+function prodArt(p,size){
+  size=size||80;
+  if(p&&p.image&&p.image.indexOf("data:image/")===0)return '<img src="'+esc(p.image)+'" alt="" style="width:100%;height:100%;object-fit:cover;display:block">';
+  var k=artKind(p||{});
+  return '<img src="images/'+k+'.jpg" alt="'+esc(p?p.name:"product")+'" data-kind="'+k+'" data-name="'+esc(p?p.name:"")+'" data-size="'+size+'" onerror="imgFallback(this)" style="width:100%;height:100%;object-fit:cover;display:block">';
+}
+var pendingPhoto=null;
+function photoPicked(input){
+  var f=input.files[0];if(!f)return;
+  if(f.size>8*1024*1024){toast("Photo bohat bari hai (8MB se kam rakho)");return;}
+  var img=new Image(),url=URL.createObjectURL(f);
+  img.onload=function(){
+    var scale=Math.min(1,400/Math.max(img.width,img.height));
+    var cv=document.createElement("canvas");cv.width=Math.round(img.width*scale);cv.height=Math.round(img.height*scale);
+    cv.getContext("2d").drawImage(img,0,0,cv.width,cv.height);
+    pendingPhoto=cv.toDataURL("image/jpeg",0.82);
+    URL.revokeObjectURL(url);
+    var pa=document.getElementById("photoArea");
+    if(pa)pa.innerHTML='<img src="'+pendingPhoto+'" alt="" style="width:100%;height:100%;object-fit:cover"><span class="cam">'+icon("camera",19)+'</span>';
+    toast("Photo lag gayi — Save dabao");
+  };
+  img.onerror=function(){URL.revokeObjectURL(url);toast("Ye photo nahi khuli");};
+  img.src=url;
+}
+function removePhoto(){
+  pendingPhoto="";
+  var pa=document.getElementById("photoArea");
+  if(pa&&window._formProduct)pa.innerHTML=prodArt({name:window._formProduct.name,company:window._formProduct.company},110)+'<span class="cam">'+icon("camera",19)+'</span>';
+  toast("Photo hat gayi — Save dabao");
+}
+
+/* ---------- Header + nav ---------- */
+var app=document.getElementById("app"),hdr=document.getElementById("hdr");
+var TABS=[{id:"home",label:"Home",icon:"home"},{id:"products",label:"Stock",icon:"box"},{id:"udhaar",label:"Udhaar",icon:"users"},{id:"report",label:"Reports",icon:"chart"},{id:"account",label:"Account",icon:"user"}];
+document.getElementById("navin").innerHTML=TABS.map(function(t){return '<button data-tab="'+t.id+'" onclick="goTab(\''+t.id+'\')">'+icon(t.icon,23)+'<span>'+t.label+'</span></button>';}).join("");
+function datePill(){return new Date().toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short",year:"numeric"});}
+function renderHeader(){
+  if(!state.shopType){
+    hdr.innerHTML='<div class="hhead"><div class="wrap"><div><div class="brandrow"><img class="brandlogo" src="logo.png" alt="Retalio logo"><div class="wordmark">Retalio<i>.</i></div></div><div class="muted" style="margin-top:4px">Smart Shop Management for Smart Business</div></div></div></div>';
+    return;
+  }
+  if(tab==="home"&&!sellScreen){
+    var low=lowList().length;
+    hdr.innerHTML='<div class="hhead"><div class="wrap"><div class="brandrow"><img class="brandlogo" src="logo.png" alt="Retalio logo"><div class="wordmark">Retalio<i>.</i></div></div>'
+      +'<div class="hicons"><button class="hicon" onclick="goProductsLow()" aria-label="Low stock alerts">'+icon("bell",25)+(low?'<span class="bdg">'+low+'</span>':'')+'</button>'
+      +'<button class="hicon" onclick="settingsModal()" aria-label="Settings">'+icon("gear",25)+'</button></div></div>'
+      +'<div class="greetrow"><div><div class="greet">Assalam-o-Alaikum</div>'
+      +'<button class="shopdrop" onclick="shopSwitchModal()">'+icon("store",18)+esc(shopName())+icon("chevD",16)+'</button></div>'
+      +'<div class="datepill">'+icon("cal",16)+datePill()+'</div></div></div>';
+    return;
+  }
+  var title=sellScreen?"Sell Product":(tab==="products"?"Products":tab==="udhaar"?(openCustomerId?"Customer Details":"Udhaar Book"):tab==="report"?"Reports":"Account");
+  var back=sellScreen?'closeSell()':(openCustomerId?'openCustomerId=null;render()':'goTab(\'home\')');
+  hdr.innerHTML='<div class="appbar"><div class="wrap"><button class="abtn" onclick="'+back+'" aria-label="Back">'+icon("chevL",24)+'</button><h1>'+title+'</h1>'
+    +(tab==="products"&&!sellScreen?'<div class="sp"><button class="abtn" onclick="focusSearch()" aria-label="Search">'+icon("search",23)+'</button><button class="abtn" onclick="addProduct()" aria-label="Add product">'+icon("plus",25)+'</button></div>':'')
+    +'</div></div>';
+}
+function focusSearch(){var n=app.querySelector(".search");if(n){n.focus();n.scrollIntoView({behavior:"smooth",block:"center"});}}
+function render(){
+  if(!googleProfile&&!guestEntered){
+    document.getElementById("tabbar").style.display="none";
+    hdr.innerHTML="";renderLogin();return;
+  }
+  document.getElementById("tabbar").style.display=state.shopType?"flex":"none";
+  document.querySelectorAll("#navin button").forEach(function(b){b.classList.toggle("active",b.getAttribute("data-tab")===tab&&!sellScreen);});
+  renderHeader();
+  if(!state.shopType)return renderPicker();
+  if(sellScreen)return renderSell();
+  if(tab==="home")renderHome();
+  else if(tab==="products")renderProducts();
+  else if(tab==="udhaar")renderUdhaar();
+  else if(tab==="report")renderReport();
+  else renderAccount();
+}
+function goTab(t){tab=t;sellScreen=false;openCustomerId=null;if(t==="products")stockFilter="all";render();window.scrollTo(0,0);}
+function goProductsLow(){tab="products";sellScreen=false;openCustomerId=null;stockFilter="low";catSel="All";searchQ="";render();window.scrollTo(0,0);}
+/* ---------- Shop picker ---------- */
+function shopCardsHTML(){
+  return '<div class="shopgrid">'+SHOP_TYPES.map(function(s){
+    var cur=s.id===state.shopType;
+    return '<button class="shopcard'+(cur?' current':'')+'" onclick="pickShop(\''+s.id+'\')"><span class="s-ic">'+icon(s.icon,25)+'</span><span class="s-name">'+esc(s.name)+'</span><small>'+esc(s.ur)+'</small><span class="s-count">'+(cur?"Abhi ye shop hai":CATALOG[s.id].length+" products ready")+'</span></button>';
+  }).join("")+'</div>';
+}
+function renderPicker(){
+  app.innerHTML='<h2 style="font-size:19px;font-weight:800;margin:4px 2px">Apni shop select karo</h2><p class="muted" style="margin:0 2px 16px">Us type ke products pehle se listed milenge — aap sirf apni quantity aur price likhna. Baqi shop types batch by batch add hoti jayengi.</p>'+shopCardsHTML();
+}
+function pickShop(id){state.shopType=id;catSel="All";searchQ="";save();closeModal();tab="home";sellScreen=false;render();toast(shopName()+" select ho gayi");}
+function shopSwitchModal(){openModal('<h3>Shop badlo</h3><p class="muted" style="margin-bottom:15px">Shop badalne se kisi shop ka data delete nahi hota.</p>'+shopCardsHTML());}
+/* ---------- Home ---------- */
+function heroBars(){
+  var vals=[],max=1;
+  for(var i=6;i>=0;i--){var d=new Date();d.setDate(d.getDate()-i);var t=salesOn(todayStr(d)).reduce(function(s,x){return s+x.amount;},0);vals.push(t);max=Math.max(max,t);}
+  var bars=vals.map(function(v,i){var h=10+Math.round(v/max*34);return '<rect x="'+(i*15)+'" y="'+(48-h)+'" width="9" height="'+h+'" rx="2" fill="'+(i===6?"#A3E635":"rgba(163,230,53,.55)")+'"/>';}).join("");
+  return '<svg class="bars" width="102" height="56" viewBox="0 0 102 56" aria-hidden="true"><polyline points="4,38 24,30 42,33 60,20 78,14 96,4" fill="none" stroke="#A3E635" stroke-width="3" stroke-linecap="round"/><path d="M86 4h10v10" fill="none" stroke="#A3E635" stroke-width="3" stroke-linecap="round"/>'+bars+'</svg>';
+}
+function saleRow(s){
+  var names=s.items.map(function(it){return it.productName+" × "+it.qty;}).join(", ");
+  return '<div class="lrow"><div class="thumb cart-ic">'+icon("cart",22)+'</div><div class="info" onclick="goTab(\'report\')" style="cursor:pointer"><div class="nm" style="font-size:13.5px;white-space:normal">Sale #'+s.saleNo+' · '+fmtDT(s.date)+'</div><div class="sub">'+(s.type==="cash"?"Cash Payment":"Udhaar"+(s.customerName?" — "+esc(s.customerName):""))+' · '+esc(names)+'</div><button class="undo-btn" onclick="undoSale(\''+s.id+'\')">'+icon("undo",13)+'Undo</button></div><div class="amt">'+rs(s.amount)+'</div>'+icon("chevR",18)+'</div>';
+}
+function renderHome(){
+  var sales=salesOn(todayStr());
+  var total=sales.reduce(function(s,x){return s+x.amount;},0);
+  var cash=sales.filter(function(x){return x.type==="cash";}).reduce(function(s,x){return s+x.amount;},0);
+  var low=lowList(),unset=shop().products.filter(function(p){return !p.qty&&!p.price;}).length;
+  var stockItems=shop().products.reduce(function(s,p){return s+(p.qty||0);},0);
+  var recent=shop().sales.slice().sort(function(a,b){return new Date(b.date)-new Date(a.date);}).slice(0,5);
+  var h='<div class="hero"><div class="lbl">Aaj ki sale</div><div class="val">'+rs(total)+'</div>'+heroBars()+'<hr><div class="hero-split">'
+    +'<div>'+icon("cash",26)+'<div><div class="cl">Cash</div><div class="cv">'+rs(cash)+'</div></div></div>'
+    +'<div>'+icon("users",26)+'<div><div class="cl">Udhaar</div><div class="cv">'+rs(total-cash)+'</div></div></div></div></div>'
+    +'<div class="duo"><button class="minicard" onclick="goTab(\'udhaar\')"><span class="mic">'+icon("wallet",24)+'</span><span><span class="ml">Udhaar baqi</span><br><span class="mv">'+rs(totalUdhaar())+'</span></span><span class="chev">'+icon("chevR",15)+'</span></button>'
+    +'<button class="minicard" onclick="goTab(\'products\')"><span class="mic">'+icon("box",24)+'</span><span><span class="ml">Stock items</span><br><span class="mv">'+stockItems.toLocaleString("en-PK")+'</span></span><span class="chev">'+icon("chevR",15)+'</span></button></div>'
+    +'<div class="actrow"><button class="btn" onclick="openSell()">'+icon("plus",20)+'Sale karein</button>'
+    +'<button class="btn outline" onclick="goTab(\'products\')">'+icon("box",20)+'Stock dekhein</button></div>';
+  if(unset>0)h+='<div class="alert">'+icon("alert",21)+'<div><b>Shuruaat:</b> '+unset+' products ki quantity aur price abhi likhni hai. Stock mein ja kar har item ka stock aur price likh do.</div></div>';
+  h+='<div class="sect"><div class="sect-head"><span class="warn-ic">'+icon("alert",21)+'</span><h3>Low stock</h3><button class="viewall" onclick="goProductsLow()">View all '+icon("chevR",15)+'</button></div>';
+  if(!low.length)h+='<div class="empty">Koi item khatam honay wala nahi hai.</div>';
+  h+=low.slice(0,4).map(function(p){return '<div class="lrow" onclick="editProduct(\''+p.id+'\')" style="cursor:pointer"><div class="thumb">'+prodArt(p,58)+'</div><div class="info"><div class="nm">'+esc(p.name)+(p.company?' <span class="muted" style="font-weight:500">('+esc(p.company)+')</span>':'')+'</div><div class="sub red">Only '+p.qty+' left</div></div><span class="qtybdg">'+p.qty+'</span></div>';}).join("")+'</div>';
+  h+='<div class="sect"><div class="sect-head"><span class="clock-ic">'+icon("clock",21)+'</span><h3>Recent sales</h3><button class="viewall" onclick="goTab(\'report\')">View all '+icon("chevR",15)+'</button></div>';
+  if(!recent.length)h+='<div class="empty">Abhi koi sale nahi hui. "Sale karein" se pehli sale karo.</div>';
+  h+=recent.map(saleRow).join("")+'</div>';
+  app.innerHTML=h;
+}
+/* ---------- Products / Stock ---------- */
+function categories(){var seen=[];shop().products.forEach(function(p){if(seen.indexOf(p.category)<0)seen.push(p.category);});return seen;}
+function stockBadge(p){
+  if(!p.qty&&!p.price)return '<span class="badge unset">Qty / Price likho</span>';
+  if(p.qty===0)return '<span class="badge low">Stock: 0</span>';
+  if(p.qty<=state.lowThreshold)return '<span class="badge low">Stock: '+p.qty+'</span>';
+  return '<span class="badge ok">Stock: '+p.qty+'</span>';
+}
+function productCard(p){
+  var profit=(p.purchasePrice>0&&p.price>0)?'<div class="pcomp">Munafa/item: '+rs(p.price-p.purchasePrice)+'</div>':'';
+  return '<div class="pcard"><div class="pvis">'+prodArt(p,104)+'</div><div class="pname">'+esc(p.name)+'</div><div class="pcomp">'+esc(p.company||"—")+' · '+esc(p.category)+'</div><div class="pprice">'+(p.price?rs(p.price):"Price likho")+'</div>'+profit+stockBadge(p)
+    +'<div class="pacts"><button class="becho" onclick="openSell(\''+p.id+'\')">Becho</button><button class="iconbtn" onclick="editProduct(\''+p.id+'\')" aria-label="Edit">'+icon("pencil",19)+'</button></div></div>';
+}
+function renderProducts(){
+  var cats=categories();if(catSel!=="All"&&cats.indexOf(catSel)<0)catSel="All";
+  var list=shop().products.filter(function(p){
+    return (stockFilter!=="low"||(p.qty>0&&p.qty<=state.lowThreshold))&&(catSel==="All"||p.category===catSel)&&(p.name+" "+p.company+" "+p.category).toLowerCase().indexOf(searchQ.toLowerCase())>=0;
+  });
+  var h='<div class="search-wrap">'+icon("search",20)+'<input class="search" placeholder="Search products..." value="'+esc(searchQ)+'" oninput="searchQ=this.value;renderProductsKeepFocus(this)"></div>'
+    +'<div class="chips">'+["All"].concat(cats).map(function(c){return '<button class="chip'+(catSel===c?' sel':'')+'" onclick="catSel='+jsStr(c)+';render()">'+esc(c)+'</button>';}).join("")+'</div>'
+    +(stockFilter==="low"?'<div class="alert">'+icon("alert",20)+'<div><b>Low stock</b> items dikh rahe hain. <button style="font-weight:800;color:var(--em);text-decoration:underline" onclick="stockFilter=\'all\';render()">Saaray products dikhao</button></div></div>':'')
+    +'<button class="btn block" style="margin-bottom:14px" onclick="addProduct()">'+icon("plus",20)+'Naya Product Add Karo</button>';
+  if(!list.length)h+='<div class="card empty">'+(stockFilter==="low"?"Koi low-stock item nahi hai.":"Koi product nahi mila.")+'</div>';
+  else h+='<div class="pgrid">'+list.map(productCard).join("")+'</div>';
+  app.innerHTML=h;
+}
+function renderProductsKeepFocus(el){var pos=el.selectionStart;renderProducts();var n=app.querySelector(".search");if(!n)return;n.focus();try{n.setSelectionRange(pos,pos);}catch(e){}}
+/* ---------- Modal ---------- */
+function openModal(html){document.getElementById("modalBox").innerHTML='<div class="grab"></div>'+html;document.getElementById("modalBg").classList.add("open");}
+function closeModal(){document.getElementById("modalBg").classList.remove("open");}
+document.getElementById("modalBg").addEventListener("click",function(e){if(e.target===this)closeModal();});
+document.addEventListener("keydown",function(e){if(e.key==="Escape")closeModal();});
+/* ---------- Add/Edit product ---------- */
+function productForm(p,title){
+  var cats=categories();if(p.category&&cats.indexOf(p.category)<0)cats.push(p.category);
+  window._formProduct=p;pendingPhoto=null;
+  return '<h3>'+title+'</h3><div class="photoarea" id="photoArea">'+prodArt(p,150)+'<span class="cam">'+icon("camera",19)+'</span></div>'
+    +'<label>Apni photo lagao (optional)</label><input type="file" accept="image/*" onchange="photoPicked(this)">'
+    +'<button class="btn secondary block" style="margin-top:10px" onclick="removePhoto()">Photo Hatao (ready photo wapas)</button>'
+    +'<label>Product Name *</label><input id="fName" value="'+esc(p.name)+'" placeholder="Masalan: Handsfree">'
+    +'<label>Company</label><input id="fCompany" value="'+esc(p.company)+'" placeholder="Masalan: Audionic">'
+    +'<label>Category</label><select id="fCat">'+cats.map(function(c){return '<option'+(c===p.category?' selected':'')+'>'+esc(c)+'</option>';}).join("")+'</select>'
+    +'<div class="row"><div><label>Purchase Price (Rs)</label><input id="fBuy" type="number" min="0" inputmode="numeric" value="'+(p.purchasePrice||0)+'"></div>'
+    +'<div><label>Selling Price (Rs)</label><input id="fPrice" type="number" min="0" inputmode="numeric" value="'+(p.price||0)+'"></div></div>'
+    +'<label>Stock Quantity</label><input id="fQty" type="number" min="0" inputmode="numeric" value="'+(p.qty||0)+'">'
+    +'<button class="btn block" style="margin-top:20px" onclick="saveProduct(\''+(p.id||"")+'\')">'+icon("plus",19)+(p.id?"Save Karo":"Add Product")+'</button>'
+    +(p.id?'<div class="row" style="margin-top:10px"><button class="btn secondary" onclick="duplicateProduct(\''+p.id+'\')">'+icon("copy",17)+'Dusri Company ki Copy</button><button class="btn danger" onclick="deleteProduct(\''+p.id+'\')">'+icon("trash",17)+'Delete</button></div>':'')
+    +'<button class="btn secondary block" style="margin-top:10px" onclick="closeModal()">Band Karo</button>';
+}
+function addProduct(){openModal(productForm({name:"",company:"",qty:0,price:0,purchasePrice:0,category:categories()[0]||"General"},"Add Product"));}
+function editProduct(id){var p=shop().products.filter(function(x){return x.id===id;})[0];if(p)openModal(productForm(p,"Edit Product"));}
+function saveProduct(id){
+  var name=document.getElementById("fName").value.trim(),company=document.getElementById("fCompany").value.trim();
+  var qty=Math.max(0,parseInt(document.getElementById("fQty").value,10)||0);
+  var price=Math.max(0,parseFloat(document.getElementById("fPrice").value)||0);
+  var buy=Math.max(0,parseFloat(document.getElementById("fBuy").value)||0);
+  var cat=document.getElementById("fCat").value;
+  if(!name){toast("Product ka naam likho");return;}
+  var dup=shop().products.some(function(x){return x.id!==id&&x.name.toLowerCase()===name.toLowerCase()&&(x.company||"").toLowerCase()===company.toLowerCase();});
+  if(dup&&!confirm("Yehi product isi company ka pehle se hai. Phir bhi add kar dun?"))return;
+  if(id){var p=shop().products.filter(function(x){return x.id===id;})[0];if(!p){toast("Product nahi mila");closeModal();render();return;}p.name=name;p.company=company;p.qty=qty;p.price=price;p.purchasePrice=buy;p.category=cat;if(pendingPhoto!==null)p.image=pendingPhoto;toast("Product update ho gaya");}
+  else{shop().products.unshift({id:uid(),name:name,company:company,qty:qty,price:price,purchasePrice:buy,category:cat,image:pendingPhoto||""});toast("Naya product add ho gaya");}
+  save();closeModal();render();
+}
+function duplicateProduct(id){
+  var p=shop().products.filter(function(x){return x.id===id;})[0];if(!p)return;
+  var copy={id:uid(),name:p.name,company:"",qty:0,price:p.price,purchasePrice:p.purchasePrice||0,category:p.category,image:p.image||""};
+  shop().products.splice(shop().products.indexOf(p)+1,0,copy);save();
+  openModal(productForm(copy,"Dusri Company — naam likho"));toast("Copy ban gayi, company ka naam likh do");
+}
+function deleteProduct(id){
+  if(!confirm("Ye product delete kar dun?"))return;
+  shop().products=shop().products.filter(function(x){return x.id!==id;});
+  save();closeModal();render();toast("Product delete ho gaya");
+}
+/* ---------- Sell / cart ---------- */
+function openSell(productId){
+  cart={items:{},type:"cash",customerId:"",newCustomer:"",q:""};
+  if(productId){
+    var p=shop().products.filter(function(x){return x.id===productId;})[0];
+    if(!p)return;
+    if(p.qty<=0){toast("Stock khatam hai — pehle quantity likho");editProduct(productId);return;}
+    if(!p.price){toast("Pehle is product ki price likho");editProduct(productId);return;}
+    cart.items[productId]=1;
+  }
+  sellScreen=true;render();window.scrollTo(0,0);
+}
+function closeSell(){sellScreen=false;cart=null;render();}
+function cartCount(){return Object.keys(cart.items).reduce(function(s,k){return s+cart.items[k];},0);}
+function cartTotal(){return Object.keys(cart.items).reduce(function(s,id){var p=shop().products.filter(function(x){return x.id===id;})[0];return s+(p?p.price*cart.items[id]:0);},0);}
+function cartAdd(id){
+  var p=shop().products.filter(function(x){return x.id===id;})[0];if(!p)return;
+  if(p.qty<=0){toast("Stock khatam hai");return;}
+  if(!p.price){toast("Pehle price likho");editProduct(id);return;}
+  var cur=cart.items[id]||0;
+  if(cur>=p.qty){toast("Stock sirf "+p.qty+" hai, is se zyada nahi bik sakta");return;}
+  cart.items[id]=cur+1;renderSellKeepFocus();
+}
+function cartQty(id,d){
+  var p=shop().products.filter(function(x){return x.id===id;})[0];if(!p)return;
+  var cur=(cart.items[id]||0)+d;
+  if(cur>p.qty){toast("Stock sirf "+p.qty+" hai, is se zyada nahi bik sakta");return;}
+  if(cur<=0)delete cart.items[id];else cart.items[id]=cur;
+  renderSellKeepFocus();
+}
+function cartType(t){
+  var nc=document.getElementById("cartNewCust");if(nc)cart.newCustomer=nc.value;
+  var sel=document.getElementById("cartCust");if(sel)cart.customerId=sel.value;
+  cart.type=t;renderSell();
+}
+function renderSellKeepFocus(){
+  var el=app.querySelector(".search"),had=el&&document.activeElement===el,pos=had?el.selectionStart:0;
+  renderSell();
+  if(had){var n=app.querySelector(".search");n.focus();try{n.setSelectionRange(pos,pos);}catch(e){}}
+}
+function renderSell(){
+  renderHeader();
+  var q=cart.q.toLowerCase();
+  var list=shop().products.filter(function(p){return (p.name+" "+p.company).toLowerCase().indexOf(q)>=0;});
+  var h='<div class="search-wrap">'+icon("search",20)+'<input class="search" placeholder="Search product..." value="'+esc(cart.q)+'" oninput="cart.q=this.value;renderSellKeepFocus()"></div>';
+  var cartIds=Object.keys(cart.items);
+  if(cartIds.length){
+    h+='<div class="sect-head" style="padding-top:2px"><span class="clock-ic">'+icon("cart",20)+'</span><h3>Cart ('+cartCount()+' item)</h3></div>';
+    h+=cartIds.map(function(id){
+      var p=shop().products.filter(function(x){return x.id===id;})[0];if(!p)return"";
+      return '<div class="cartrow"><div class="thumb">'+prodArt(p,48)+'</div><div class="info" style="flex:1;min-width:0"><div class="nm">'+esc(p.name)+'</div><div class="sub">'+esc(p.company||"")+' · '+rs(p.price)+' · Stock '+p.qty+'</div></div>'
+        +'<div class="stepper"><button onclick="cartQty(\''+id+'\',-1)">−</button><div class="n">'+cart.items[id]+'</div><button onclick="cartQty(\''+id+'\',1)">+</button></div></div>';
+    }).join("");
+  }
+  h+='<div class="sect-head"><span class="clock-ic">'+icon("box",20)+'</span><h3>Product add karo</h3></div>';
+  h+=list.slice(0,60).map(function(p){
+    var inCart=cart.items[p.id]||0;
+    return '<div class="cartrow"><div class="thumb">'+prodArt(p,48)+'</div><div class="info" style="flex:1;min-width:0"><div class="nm">'+esc(p.name)+'</div><div class="sub">'+esc(p.company||"")+' · '+(p.price?rs(p.price):"Price nahi")+' · Stock '+p.qty+(inCart?' · Cart mein '+inCart:'')+'</div></div>'
+      +'<button class="addbtn" onclick="cartAdd(\''+p.id+'\')">+ Add</button></div>';
+  }).join("");
+  if(!list.length)h+='<div class="card empty">Koi product nahi mila.</div>';
+  if(list.length>60)h+='<div class="muted" style="text-align:center;margin:4px 0 10px">Aur '+(list.length-60)+' products hain — upar search karke dhondo.</div>';
+  var opts=state.customers.map(function(c){return '<option value="'+c.id+'"'+(cart.customerId===c.id?' selected':'')+'>'+esc(c.name)+' (baqi '+rs(Math.max(0,custBalance(c)))+')</option>';}).join("");
+  h+='<div class="sect-head"><span class="clock-ic">'+icon("user",20)+'</span><h3>Customer Details</h3></div>'
+    +'<div class="card"><div style="display:flex;align-items:center;gap:10px">'+icon("user",20)+'<b>'+(cart.type==="udhaar"?"Udhaar customer":"Walk-in Customer")+'</b></div>'
+    +(cart.type==="udhaar"?'<label>Customer chuno</label><select id="cartCust" onchange="cart.customerId=this.value"><option value="">— Naya customer (neeche naam likho) —</option>'+opts+'</select><label>Naye customer ka naam</label><input id="cartNewCust" placeholder="Masalan: Ahmed Bhai" value="'+esc(cart.newCustomer)+'" oninput="cart.newCustomer=this.value">':'')
+    +'</div>'
+    +'<div class="totalrow"><span>Total Amount</span><b>'+rs(cartTotal())+'</b></div>'
+    +'<div class="seg"><button class="'+(cart.type==="cash"?"sel":"")+'" onclick="cartType(\'cash\')">'+icon("cash",20)+'Cash</button><button class="'+(cart.type==="udhaar"?"sel":"")+'" onclick="cartType(\'udhaar\')">'+icon("users",20)+'Udhaar</button></div>'
+    +'<button class="btn block" style="margin-top:14px;min-height:52px" onclick="completeSale()">'+icon("check",20)+'Complete Sale</button>';
+  app.innerHTML=h;
+}
+function completeSale(){
+  var ids=Object.keys(cart.items);
+  if(!ids.length){toast("Pehle cart mein product add karo");return;}
+  var items=[],total=0;
+  for(var i=0;i<ids.length;i++){
+    var p=shop().products.filter(function(x){return x.id===ids[i];})[0];
+    if(!p||cart.items[ids[i]]>p.qty){toast("Stock kam hai: "+(p?p.name:""));return;}
+    if(!p.price){toast("Price nahi likhi: "+p.name);return;}
+    var amt=p.price*cart.items[ids[i]];total+=amt;
+    items.push({productId:p.id,productName:p.name,company:p.company||"",qty:cart.items[ids[i]],price:p.price,amount:amt,purchasePrice:p.purchasePrice||0});
+  }
+  var customer=null;
+  if(cart.type==="udhaar"){
+    var sel=document.getElementById("cartCust"),nc=document.getElementById("cartNewCust");
+    if(sel)cart.customerId=sel.value;if(nc)cart.newCustomer=nc.value.trim();
+    if(cart.customerId){customer=state.customers.filter(function(c){return c.id===cart.customerId;})[0];if(!customer){toast("Customer nahi mila, dobara chuno");return;}}
+    else if(cart.newCustomer){
+      customer=state.customers.filter(function(c){return c.name.toLowerCase()===cart.newCustomer.toLowerCase();})[0];
+      if(!customer){customer={id:uid(),name:cart.newCustomer,dueDate:"",entries:[]};state.customers.push(customer);}
+    }
+    else{toast("Customer select karo ya naya naam likho");return;}
+  }
+  items.forEach(function(it){var p=shop().products.filter(function(x){return x.id===it.productId;})[0];p.qty-=it.qty;});
+  shop().saleSeq=(shop().saleSeq||0)+1;
+  var sale={id:uid(),saleNo:shop().saleSeq,date:new Date().toISOString(),items:items,
+    productId:items[0].productId,productName:items.map(function(x){return x.productName;}).join(", "),company:items[0].company,
+    qty:items.reduce(function(s,x){return s+x.qty;},0),price:items[0].price,amount:total,type:cart.type,
+    customerId:customer?customer.id:null,customerName:customer?customer.name:null};
+  shop().sales.push(sale);
+  if(customer)customer.entries.push({id:uid(),date:sale.date,type:"udhaar",amount:total,note:items.map(function(x){return x.productName+" × "+x.qty;}).join(", "),saleId:sale.id});
+  save();sellScreen=false;cart=null;tab="home";render();
+  toast("Sale #"+sale.saleNo+" ho gayi — "+rs(total));
+}
+function undoSale(id){
+  var s=shop().sales.filter(function(x){return x.id===id;})[0];
+  if(!s||!confirm("Sale #"+s.saleNo+" undo kar dun? Saara stock wapas barh jayega."))return;
+  s.items.forEach(function(it){var p=shop().products.filter(function(x){return x.id===it.productId;})[0];if(p)p.qty+=it.qty;});
+  shop().sales=shop().sales.filter(function(x){return x.id!==id;});
+  state.customers.forEach(function(c){c.entries=c.entries.filter(function(e){return e.saleId!==id;});});
+  save();render();toast("Sale undo ho gayi");
+}
+/* ---------- Udhaar Book ---------- */
+function renderUdhaar(){
+  if(openCustomerId)return renderCustomer();
+  var list=state.customers.slice().sort(function(a,b){return custBalance(b)-custBalance(a);})
+    .filter(function(c){var b=custBalance(c);return udhaarTab==="all"||(udhaarTab==="due"?b>0:b<=0);});
+  var h='<div class="tabs">'+[["all","All"],["due","Due"],["paid","Paid"]].map(function(t){return '<button class="'+(udhaarTab===t[0]?'sel':'')+'" onclick="udhaarTab=\''+t[0]+'\';render()">'+t[1]+'</button>';}).join("")+'</div>'
+    +'<div class="duo"><div class="minicard"><span class="mic">'+icon("wallet",24)+'</span><span><span class="ml">Kul udhaar baqi</span><br><span class="mv">'+rs(totalUdhaar())+'</span></span></div>'
+    +'<div class="minicard"><span class="mic">'+icon("users",24)+'</span><span><span class="ml">Customers</span><br><span class="mv">'+state.customers.length+'</span></span></div></div>';
+  if(!list.length)h+='<div class="card empty">'+(state.customers.length?"Is tab mein koi customer nahi.":"Abhi koi customer nahi. Udhaar sale par customer khud ban jata hai.")+'</div>';
+  h+=list.map(function(c){
+    var bal=custBalance(c);
+    return '<div class="crow"><div class="avatar" onclick="openCustomer(\''+c.id+'\')">'+esc((c.name||"?").charAt(0).toUpperCase())+'</div>'
+      +'<div style="flex:1;min-width:0" onclick="openCustomer(\''+c.id+'\')"><div class="nm" style="font-weight:750;font-size:14.5px">'+esc(c.name)+'</div><div style="font-weight:700">'+balLabel(bal)+'</div>'
+      +(c.dueDate&&bal>0?'<div class="due">Due: '+fmtD(c.dueDate+"T00:00:00")+'</div>':'<div class="sub muted" style="font-size:11.5px">'+c.entries.length+' entries</div>')+'</div>'
+      +(bal>0?'<button class="paybtn" onclick="payModal(\''+c.id+'\')">Pay</button>':'<span class="badge ok" style="margin:0">Paid</span>')+'</div>';
+  }).join("");
+  h+='<button class="btn block" style="margin-top:6px;min-height:52px" onclick="addCustomer()">'+icon("plus",20)+'Add Customer</button>';
+  app.innerHTML=h;
+}
+function addCustomer(){
+  openModal('<h3>Add Customer</h3><label>Naam</label><input id="custName" placeholder="Masalan: Ahmed Bhai">'
+    +'<label>Shuru ka udhaar (Rs, agar hai to)</label><input id="custAmt" type="number" min="0" inputmode="numeric" value="0">'
+    +'<label>Due date (optional)</label><input id="custDue" type="date">'
+    +'<button class="btn block" style="margin-top:20px" onclick="saveCustomer()">'+icon("check",19)+'Save Karo</button>'
+    +'<button class="btn secondary block" style="margin-top:10px" onclick="closeModal()">Cancel</button>');
+}
+function saveCustomer(){
+  var name=document.getElementById("custName").value.trim();
+  var amt=Math.max(0,parseFloat(document.getElementById("custAmt").value)||0);
+  var due=document.getElementById("custDue").value;
+  if(!name){toast("Customer ka naam likho");return;}
+  if(state.customers.some(function(x){return x.name.toLowerCase()===name.toLowerCase();})){toast("Ye customer pehle se hai");return;}
+  var c={id:uid(),name:name,dueDate:due||"",entries:[]};
+  if(amt>0)c.entries.push({id:uid(),date:new Date().toISOString(),type:"udhaar",amount:amt,note:"Shuru ka udhaar"});
+  state.customers.push(c);save();closeModal();render();toast("Customer add ho gaya");
+}
+function openCustomer(id){openCustomerId=id;render();window.scrollTo(0,0);}
+function renderCustomer(){
+  var c=state.customers.filter(function(x){return x.id===openCustomerId;})[0];
+  if(!c){openCustomerId=null;return renderUdhaar();}
+  var bal=custBalance(c),paid=custPaid(c),run=0;
+  var rows=c.entries.map(function(e){
+    run+=(e.type==="udhaar"?e.amount:-e.amount);
+    return '<div class="lrow"><div class="thumb" style="width:44px;height:44px;border-radius:12px">'+icon(e.type==="udhaar"?"cart":"cash",21)+'</div><div class="info"><div class="nm" style="font-size:13.5px">'+(e.type==="udhaar"?"Sale / Udhaar":"Payment")+(e.note?' — '+esc(e.note):'')+'</div><div class="sub">'+fmtD(e.date)+'</div></div><div style="text-align:right"><b>'+rs(e.amount)+'</b><div class="sub">Baqi: '+balLabel(run)+'</div></div></div>';
+  }).join("");
+  app.innerHTML='<div style="text-align:center;padding:8px 0 4px"><div class="avatar big">'+icon("user",38)+'</div>'
+    +'<h2 style="font-size:19px;font-weight:800;margin-top:9px">'+esc(c.name)+'</h2>'
+    +'<div style="color:'+(bal>0?'var(--red)':'var(--em)')+';font-weight:800;font-size:15px;margin-top:2px">'+(bal<0?'Advance (zyada diya): '+rs(-bal):'Total Due: '+rs(bal))+'</div>'
+    +(c.dueDate&&bal>0?'<div class="due" style="margin-top:2px">Due: '+fmtD(c.dueDate+"T00:00:00")+'</div>':'')+'</div>'
+    +'<div class="duo" style="margin-top:14px"><div class="minicard" style="justify-content:center;text-align:center"><span><span class="ml">Total Paid</span><br><span class="mv" style="color:var(--em)">'+rs(paid)+'</span></span></div>'
+    +'<div class="minicard" style="justify-content:center;text-align:center;background:#FFF5F4"><span><span class="ml">Balance</span><br><span class="mv" style="color:'+(bal>0?'var(--red)':'var(--em)')+'">'+balLabel(bal)+'</span></span></div></div>'
+    +'<div class="sect"><div class="sect-head"><h3>Payment History</h3></div>'+(rows||'<div class="empty">Koi entry nahi</div>')+'</div>'
+    +'<button class="btn block" style="min-height:52px" onclick="payModal(\''+c.id+'\')">'+icon("plus",20)+'Add Payment</button>'
+    +'<div class="row" style="margin-top:10px"><button class="btn secondary" onclick="entryModal(\'udhaar\',\''+c.id+'\')">'+icon("book",18)+'Udhaar Add</button>'
+    +'<button class="btn secondary" onclick="editCustomer(\''+c.id+'\')">'+icon("pencil",18)+'Edit / Due Date</button></div>'
+    +'<button class="btn danger block" style="margin-top:10px" onclick="deleteCustomer()">'+icon("trash",18)+'Customer Delete Karo</button>';
+}
+function payModal(custId){entryModal("payment",custId);}
+function entryModal(type,custId){
+  var c=state.customers.filter(function(x){return x.id===custId;})[0];if(!c){toast("Customer nahi mila");return;}
+  openModal('<h3>'+(type==="payment"?"Add Payment":"Udhaar Add Karo")+'</h3><p class="muted">'+esc(c?c.name:"")+(type==="payment"?" — jo paisay wapas mile, wo likho. Baqi khud kam ho jayega.":" — jo udhaar diya, wo likho.")+'</p>'
+    +'<label>Amount (Rs)</label><input id="entryAmt" type="number" min="0" inputmode="numeric" placeholder="Masalan: 500">'
+    +'<label>Note (optional)</label><input id="entryNote" placeholder="Masalan: cash diya">'
+    +'<button class="btn block" style="margin-top:20px" onclick="saveEntry(\''+type+'\',\''+custId+'\')">'+icon("check",19)+'Save Karo</button>'
+    +'<button class="btn secondary block" style="margin-top:10px" onclick="closeModal()">Cancel</button>');
+}
+function saveEntry(type,custId){
+  var amt=parseFloat(document.getElementById("entryAmt").value)||0;
+  var note=document.getElementById("entryNote").value.trim();
+  if(amt<=0){toast("Amount likho");return;}
+  var c=state.customers.filter(function(x){return x.id===custId;})[0];if(!c){toast("Customer nahi mila");closeModal();render();return;}
+  if(type==="payment"&&amt>Math.max(0,custBalance(c))&&!confirm("Payment baqi se zyada hai. Zyada rakam advance likh dun?"))return;
+  c.entries.push({id:uid(),date:new Date().toISOString(),type:type,amount:amt,note:note});
+  save();closeModal();render();toast(type==="payment"?"Payment save ho gayi":"Udhaar add ho gaya");
+}
+function editCustomer(id){
+  var c=state.customers.filter(function(x){return x.id===id;})[0];if(!c)return;
+  openModal('<h3>Customer Edit</h3><label>Naam</label><input id="ecName" value="'+esc(c.name)+'">'
+    +'<label>Due date (optional)</label><input id="ecDue" type="date" value="'+esc(c.dueDate||"")+'">'
+    +'<button class="btn block" style="margin-top:20px" onclick="saveEditCustomer(\''+id+'\')">'+icon("check",19)+'Save Karo</button>'
+    +'<button class="btn secondary block" style="margin-top:10px" onclick="closeModal()">Cancel</button>');
+}
+function saveEditCustomer(id){
+  var c=state.customers.filter(function(x){return x.id===id;})[0];if(!c)return;
+  var name=document.getElementById("ecName").value.trim();
+  if(!name){toast("Naam likho");return;}
+  c.name=name;c.dueDate=document.getElementById("ecDue").value||"";
+  save();closeModal();render();toast("Customer update ho gaya");
+}
+function deleteCustomer(){
+  if(!confirm("Ye customer aur uska khata delete kar dun?"))return;
+  state.customers=state.customers.filter(function(x){return x.id!==openCustomerId;});
+  openCustomerId=null;save();render();toast("Customer delete ho gaya");
+}
+/* ---------- Reports ---------- */
+function periodSales(){
+  var now=new Date(),from;
+  if(reportTab==="daily")from=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+  else if(reportTab==="weekly"){from=new Date(now);from.setDate(from.getDate()-6);from.setHours(0,0,0,0);}
+  else from=new Date(now.getFullYear(),now.getMonth(),1);
+  return shop().sales.filter(function(s){return new Date(s.date)>=from;});
+}
+function renderReport(){
+  var sales=periodSales();
+  var total=sales.reduce(function(s,x){return s+x.amount;},0);
+  var cash=sales.filter(function(x){return x.type==="cash";}).reduce(function(s,x){return s+x.amount;},0);
+  var bars=[],max=1;
+  if(reportTab==="monthly"){
+    for(var i=5;i>=0;i--){var d=new Date();d.setMonth(d.getMonth()-i);
+      var t=shop().sales.filter(function(s){var sd=new Date(s.date);return sd.getMonth()===d.getMonth()&&sd.getFullYear()===d.getFullYear();}).reduce(function(s,x){return s+x.amount;},0);
+      max=Math.max(max,t);bars.push({label:d.toLocaleDateString("en-GB",{month:"short"}),total:t});}
+  }else{
+    for(var j=6;j>=0;j--){var dd=new Date();dd.setDate(dd.getDate()-j);
+      var tt=salesOn(todayStr(dd)).reduce(function(s,x){return s+x.amount;},0);
+      max=Math.max(max,tt);bars.push({label:dd.toLocaleDateString("en-GB",{weekday:"short"}),total:tt});}
+  }
+  var top={};
+  sales.forEach(function(s){s.items.forEach(function(it){var k=it.productName+(it.company?" ("+it.company+")":"");if(!top[k])top[k]={name:k,qty:0,amount:0,prod:shop().products.filter(function(x){return x.id===it.productId;})[0]||{name:it.productName}};top[k].qty+=it.qty;top[k].amount+=it.amount;});});
+  var topList=Object.keys(top).map(function(k){return top[k];}).sort(function(a,b){return b.qty-a.qty;}).slice(0,5);
+  var h='<div class="tabs">'+[["daily","Daily"],["weekly","Weekly"],["monthly","Monthly"]].map(function(t){return '<button class="'+(reportTab===t[0]?'sel':'')+'" onclick="reportTab=\''+t[0]+'\';render()">'+t[1]+'</button>';}).join("")+'</div>'
+    +'<div style="text-align:center;font-weight:700;margin-bottom:14px;display:flex;justify-content:center;gap:8px;align-items:center">'+icon("cal",18)+datePill()+'</div>'
+    +'<div class="stat3"><div class="sc"><div class="sic" style="background:#E4F5D8;color:var(--em)">'+icon("cart",21)+'</div><div class="sl">Sales</div><div class="sv">'+rs(total)+'</div></div>'
+    +'<div class="sc"><div class="sic" style="background:#E7F2EC;color:var(--em)">'+icon("wallet",21)+'</div><div class="sl">Cash</div><div class="sv">'+rs(cash)+'</div></div>'
+    +'<div class="sc"><div class="sic" style="background:#F2FAD9;color:#3F6212">'+icon("users",21)+'</div><div class="sl">Udhaar</div><div class="sv">'+rs(total-cash)+'</div></div></div>'
+    +'<div class="sect"><div class="sect-head"><h3>'+(reportTab==="monthly"?"Pichlay 6 mahine":"Pichlay 7 din")+'</h3></div><div class="barchart">'+bars.map(function(b){return '<div class="bcol"><i style="height:'+Math.max(3,Math.round(b.total/max*112))+'px"></i><span>'+b.label+'</span></div>';}).join("")+'</div></div>'
+    +'<div class="sect"><div class="sect-head"><h3>Top Products</h3><button class="viewall" onclick="goTab(\'products\')">View all '+icon("chevR",15)+'</button></div>';
+  if(!topList.length)h+='<div class="empty">Is period mein koi sale nahi hui.</div>';
+  h+=topList.map(function(t){return '<div class="lrow"><div class="thumb">'+prodArt(t.prod,58)+'</div><div class="info"><div class="nm">'+esc(t.name)+'</div><div class="sub">'+t.qty+' sold</div></div><div class="amt">'+rs(t.amount)+'</div></div>';}).join("")+'</div>';
+  h+='<div class="sect"><div class="sect-head"><span class="clock-ic">'+icon("clock",20)+'</span><h3>Sale entries ('+sales.length+')</h3></div>';
+  if(!sales.length)h+='<div class="empty">Koi sale entry nahi.</div>';
+  h+=sales.slice().sort(function(a,b){return new Date(b.date)-new Date(a.date);}).slice(0,20).map(saleRow).join("")+'</div>';
+  app.innerHTML=h;
+}
+/* ---------- Account ---------- */
+
+/* ---------- Google Login (Google Identity Services) ----------
+   App khulte hi login screen aati hai. Asal login ke liye neeche apna Google Client ID dalo
+   (README mein steps hain). Client ID khaali ho to button wazeh "Client ID chahiye" haalat mein
+   rehta hai aur "Baghair login chalao" se app chalti hai — fake login nahi, data band nahi hota.
+   Login ho jaye to naam/email/photo isi device par save rehte hain, dobara khulne par seedha app.
+   Note: data hamesha isi device par rehta hai, Google login se cloud sync nahi hota. */
+var GOOGLE_CLIENT_ID = "556072862840-gqe3q1484agouue2dk6cdbmf791dit44.apps.googleusercontent.com"; // Retalio project (arsalgpt66@gmail.com), origins: http://localhost, http://127.0.0.1
+var googleProfile=null,guestEntered=false,googleLoading=false,googleReady=false;
+try{googleProfile=JSON.parse(localStorage.getItem("retalio-google-profile")||"null");}catch(e){}
+if(googleProfile&&!googleProfile.email)googleProfile=null;
+function enterGuest(){guestEntered=true;render();}
+function googleAreaHtml(id){
+  if(!GOOGLE_CLIENT_ID){
+    return '<button class="btn block" disabled>Login with Google — Client ID chahiye</button>'
+      +'<div class="login-note">Asal Google login ke liye Google Cloud se apna Client ID bana kar index.html mein dalna hoga (README mein step-by-step hai). Tab tak baghair login app poori chalegi, data isi device par save hoga.</div>';
+  }
+  return '<div class="gwrap" id="'+id+'"></div>'
+    +'<div class="login-note">Login sirf pehchan ke liye hai — data isi device par rehta hai, cloud sync nahi hota. Login localhost ya website par chalega, file double-click par nahi.</div>';
+}
+function renderLogin(){
+  app.innerHTML='<div class="login"><div class="login-card">'
+     +'<img class="login-logo" src="logo.png" alt="Retalio logo">'
+    +'<div class="wordmark">Retalio<i>.</i></div>'
+    +'<div class="login-tag">Smart Shop Management for Smart Business<br>Stock, sale aur udhaar book — sab ek app mein</div>'
+    +'<div class="login-feats"><span>Stock</span><span>Sale</span><span>Udhaar Book</span><span>Reports</span></div>'
+    +googleAreaHtml("gBtnLogin")
+    +'<div class="or">ya</div>'
+    +'<button class="btn outline block" onclick="enterGuest()">Baghair login chalao</button>'
+    +'<div class="login-note">Baghair login bhi saara data isi phone/browser mein save rehta hai. Google login kar lo to dobara khulne par seedha app khulegi.</div>'
+    +'</div></div>';
+  initGoogle("gBtnLogin");
+}
+function googleBtnHtml(){
+  if(googleProfile){
+    return '<div style="display:flex;align-items:center;gap:12px;margin-top:14px">'
+      +(googleProfile.picture?'<img src="'+esc(googleProfile.picture)+'" alt="" style="width:44px;height:44px;border-radius:50%;object-fit:cover">':'<div class="avatar">'+icon("user",21)+'</div>')
+      +'<div style="flex:1;min-width:0"><b>'+esc(googleProfile.name||"")+'</b><div class="muted" style="font-size:12px">'+esc(googleProfile.email||"")+'</div><div class="muted" style="font-size:12px">Google login hai — dobara khulne par seedha app khulegi.</div></div></div>'
+      +'<button class="btn outline block" style="margin-top:12px" onclick="googleSignOut()">Google se Sign Out</button>';
+  }
+  return '<div style="margin-top:14px"><b>Baghair login chal raha hai</b>'
+    +'<div class="muted" style="margin-top:3px">Data isi device par save hai. Google login kar lo to naam/photo app mein dikhega aur dobara khulne par seedha app khulegi.</div>'
+    +'<div style="margin-top:12px">'+googleAreaHtml("gBtnAccount")+'</div></div>';
+}
+function initGoogle(elId){
+  if(!GOOGLE_CLIENT_ID||googleProfile)return;
+  function renderBtn(){
+    var el=document.getElementById(elId);if(!el||!window.google||!google.accounts)return;
+    if(!googleReady){google.accounts.id.initialize({client_id:GOOGLE_CLIENT_ID,callback:onGoogleCredential});googleReady=true;}
+    el.innerHTML="";
+    google.accounts.id.renderButton(el,{theme:"outline",size:"large",text:"signin_with",shape:"pill",width:280});
+  }
+  if(window.google&&google.accounts)return renderBtn();
+  if(googleLoading)return;
+  googleLoading=true;
+  var sc=document.createElement("script");sc.src="https://accounts.google.com/gsi/client";sc.async=true;
+  sc.onload=function(){googleLoading=false;renderBtn();};
+  sc.onerror=function(){googleLoading=false;var el=document.getElementById(elId);if(el)el.innerHTML='<button class="btn block" disabled>Login with Google</button><div class="login-note">Google login load nahi hua — internet ke sath app ko localhost ya website par kholo (file double-click par login nahi chalta), ya baghair login chalao.</div>';};
+  document.head.appendChild(sc);
+}
+function onGoogleCredential(resp){
+  try{
+    var b64=resp.credential.split(".")[1].replace(/-/g,"+").replace(/_/g,"/");
+    while(b64.length%4)b64+="=";
+    var bin=atob(b64),bytes=new Uint8Array(bin.length);
+    for(var i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
+    var payload=JSON.parse(new TextDecoder("utf-8").decode(bytes));
+    googleProfile={name:payload.name||"",email:payload.email||"",picture:payload.picture||""};
+    localStorage.setItem("retalio-google-profile",JSON.stringify(googleProfile));
+    guestEntered=false;
+    if(!state.ownerName&&googleProfile.name){state.ownerName=googleProfile.name;save();}
+    toast("Google login ho gaya — "+googleProfile.name);
+    render();
+  }catch(e){toast("Google login mein masla aya, dobara koshish karo");}
+}
+function googleSignOut(){
+  googleProfile=null;guestEntered=false;sellScreen=false;openCustomerId=null;
+  localStorage.removeItem("retalio-google-profile");
+  if(window.google&&google.accounts)google.accounts.id.disableAutoSelect();
+  closeModal();toast("Sign out ho gaya");render();
+}
+function renderAccount(){
+  var h='<div style="text-align:center;padding:6px 0 16px">'
+    +(googleProfile&&googleProfile.picture?'<img src="'+esc(googleProfile.picture)+'" alt="" style="width:68px;height:68px;border-radius:50%;object-fit:cover">':'<div class="avatar big">'+icon("user",34)+'</div>')
+    +'<h2 style="font-size:18px;font-weight:800;margin-top:9px">'+esc(state.ownerName||(googleProfile&&googleProfile.name)||"Shop Owner")+'</h2><div class="muted">Shop Owner · '+esc(shopName())+(googleProfile&&googleProfile.email?'<br>'+esc(googleProfile.email):'')+'</div></div>'
+    +'<div class="menu">'
+    +'<button onclick="shopSwitchModal()">'+icon("store",21)+'My Shops<span class="chev">'+icon("chevR",18)+'</span></button>'
+    +'<button onclick="exportBackup()">'+icon("download",21)+'Backup Data<span class="chev">'+icon("chevR",18)+'</span></button>'
+    +'<div class="mrow">'+icon("copy",21)+'<span style="flex:1">Restore Data<input type="file" id="importFile" accept=".json,application/json" onchange="importBackup(this)" style="margin-top:8px;padding:9px;font-size:13px"></span></div>'
+    +'<button onclick="settingsModal()">'+icon("gear",21)+'App Settings<span class="chev">'+icon("chevR",18)+'</span></button>'
+    +'<button onclick="aboutModal()">'+icon("info",21)+'About Retalio<span class="chev">'+icon("chevR",18)+'</span></button>'
+    +'<button onclick="helpModal()">'+icon("help",21)+'Help &amp; Support<span class="chev">'+icon("chevR",18)+'</span></button>'
+    +'</div>'
+    +'<div class="card"><b>Data aapke paas rehta hai</b><div class="muted" style="margin-top:4px">Saara data isi phone/browser mein save hota hai. Backup file download karke apne paas rakho, naye phone par restore kar do.</div>'
+    +googleBtnHtml()+'</div>'
+    +'<button class="btn danger block" onclick="resetAll()">'+icon("trash",18)+'Saara Data Delete Karo</button>';
+  app.innerHTML=h;initGoogle("gBtnAccount");
+}
+function settingsModal(){
+  openModal('<h3>App Settings</h3><label>Owner ka naam</label><input id="setOwner" value="'+esc(state.ownerName||"")+'" placeholder="Masalan: apna naam likho">'
+    +'<label>Low-stock alert (qty is se kam ho to)</label><input id="setLow" type="number" min="1" max="50" inputmode="numeric" value="'+state.lowThreshold+'">'
+    +'<button class="btn block" style="margin-top:20px" onclick="saveSettings()">'+icon("check",19)+'Save Karo</button>'
+    +'<button class="btn secondary block" style="margin-top:10px" onclick="closeModal()">Band Karo</button>');
+}
+function saveSettings(){
+  state.ownerName=document.getElementById("setOwner").value.trim();
+  state.lowThreshold=Math.min(50,Math.max(1,parseInt(document.getElementById("setLow").value,10)||3));
+  save();closeModal();render();toast("Settings save ho gayin");
+}
+function aboutModal(){
+  openModal('<h3>About Retalio</h3><p class="muted" style="margin-top:6px">Retalio — Smart Shop Management for Smart Business.<br><br>Stock, sale aur udhaar book ek hi app mein, Roman Urdu mein. Apni dukaan ko banayein smart!<br><br>Data isi device mein save rehta hai, internet ki zaroorat nahi.</p><button class="btn block" style="margin-top:18px" onclick="closeModal()">Theek Hai</button>');
+}
+function helpModal(){
+  openModal('<h3>Help &amp; Support</h3><p class="muted" style="margin-top:6px">1. Stock mein har product ki quantity aur price likho.<br>2. Sale karein se cart mein items add karke Cash ya Udhaar sale karo — stock khud kam hoga.<br>3. Udhaar Book mein customer ka khata aur wapas payment likho.<br>4. Account se waqt par backup download karte raho.</p><button class="btn block" style="margin-top:18px" onclick="closeModal()">Theek Hai</button>');
+}
+function exportBackup(){
+  var blob=new Blob([JSON.stringify(state,null,2)],{type:"application/json"});
+  var a=document.createElement("a");a.href=URL.createObjectURL(blob);
+  a.download="retalio-backup-"+todayStr()+".json";
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(function(){URL.revokeObjectURL(a.href);},2000);
+  toast("Backup download ho gaya");
+}
+function importBackup(input){
+  var f=input.files[0];if(!f)return;
+  var r=new FileReader();
+  r.onload=function(){input.value="";
+    try{
+      var st=JSON.parse(r.result);
+      if(!st.shops||!st.customers)throw new Error("bad");
+      if(!confirm("Backup restore kar dun? Mojooda data is file wale data se badal jayega."))return;
+      state=migrate(st);save();tab="home";sellScreen=false;openCustomerId=null;render();toast("Backup restore ho gaya");
+    }catch(e){toast("Ye sahi Retalio backup file nahi hai");}
+  };
+  r.readAsText(f);
+}
+function resetAll(){
+  if(!confirm("Saara data delete kar dun? Products, sale aur udhaar sab khatam ho jayega."))return;
+  if(!confirm("Pakka? Ye wapas nahi ayega. Pehle backup download kar lena behtar hai."))return;
+  state=blankState();save();tab="home";sellScreen=false;openCustomerId=null;render();toast("Data delete ho gaya");
+}
+render();
+</script>
+</body>
+</html>
