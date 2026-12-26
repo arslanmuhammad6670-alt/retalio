@@ -1175,7 +1175,7 @@ function renderReport(){
    Login ho jaye to naam/email/photo isi device par save rehte hain, dobara khulne par seedha app.
    Note: data hamesha isi device par rehta hai, Google login se cloud sync nahi hota. */
 var GOOGLE_CLIENT_ID = "556072862840-gqe3q1484agouue2dk6cdbmf791dit44.apps.googleusercontent.com";
-var APP_VERSION="1.1.0";var VERSION_URL="https://arslanmuhammad6670-alt.github.io/retalio/version.json";var APK_URL="https://arslanmuhammad6670-alt.github.io/retalio/retalio.apk";var WEB_APP_URL="https://arslanmuhammad6670-alt.github.io/retalio/app/"; // Retalio project (arsalgpt66@gmail.com), origins: http://localhost, http://127.0.0.1
+var APP_VERSION="1.1.1";var VERSION_URL="https://arslanmuhammad6670-alt.github.io/retalio/version.json";var APK_URL="https://arslanmuhammad6670-alt.github.io/retalio/retalio.apk";var WEB_APP_URL="https://arslanmuhammad6670-alt.github.io/retalio/app/"; // Retalio project (arsalgpt66@gmail.com), origins: http://localhost, http://127.0.0.1
 var googleProfile=null,guestEntered=false,googleLoading=false,googleReady=false;
 try{googleProfile=JSON.parse(localStorage.getItem("retalio-google-profile")||"null");}catch(e){}
 if(googleProfile&&!googleProfile.email)googleProfile=null;
@@ -1185,8 +1185,8 @@ function googleAreaHtml(id){
     return '<button class="btn block" disabled>Login with Google — Client ID chahiye</button>'
       +'<div class="login-note">Asal Google login ke liye Google Cloud se apna Client ID bana kar index.html mein dalna hoga (README mein step-by-step hai). Tab tak baghair login app poori chalegi, data isi device par save hoga.</div>';
   }
-  return '<div class="gwrap" id="'+id+'"></div>'
-    +'<div class="login-note">Login sirf pehchan ke liye hai — data isi device par rehta hai, cloud sync nahi hota. Login localhost ya website par chalega, file double-click par nahi.</div>';
+  return '<button class="btn block" id="'+id+'" onclick="startGoogleLogin()">'+icon("user",19)+'Login with Google</button>'
+    +'<div class="login-note">Button dabane par mobile ki saari Gmail accounts show hongi, apna account chuno. Login sirf pehchan ke liye hai — data isi device par rehta hai, cloud sync nahi hota.</div>';
 }
 function renderLogin(){
   app.innerHTML='<div class="login"><div class="login-card">'
@@ -1212,41 +1212,61 @@ function googleBtnHtml(){
     +'<div class="muted" style="margin-top:3px">Data isi device par save hai. Google login kar lo to naam/photo app mein dikhega aur dobara khulne par seedha app khulegi.</div>'
     +'<div style="margin-top:12px">'+googleAreaHtml("gBtnAccount")+'</div></div>';
 }
-function initGoogle(elId){
-  if(!GOOGLE_CLIENT_ID||googleProfile)return;
-  function renderBtn(){
-    var el=document.getElementById(elId);if(!el||!window.google||!google.accounts)return;
-    if(!googleReady){google.accounts.id.initialize({client_id:GOOGLE_CLIENT_ID,callback:onGoogleCredential});googleReady=true;}
-    el.innerHTML="";
-    google.accounts.id.renderButton(el,{theme:"outline",size:"large",text:"signin_with",shape:"pill",width:280});
-  }
-  if(window.google&&google.accounts)return renderBtn();
+var googleTokenClient=null,googleAccessToken=null;
+function loadGoogleScript(cb){
+  if(window.google&&google.accounts&&google.accounts.oauth2)return cb(true);
   if(googleLoading)return;
   googleLoading=true;
   var sc=document.createElement("script");sc.src="https://accounts.google.com/gsi/client";sc.async=true;
-  sc.onload=function(){googleLoading=false;renderBtn();};
-  sc.onerror=function(){googleLoading=false;var el=document.getElementById(elId);if(el)el.innerHTML='<button class="btn block" disabled>Login with Google</button><div class="login-note">Google login load nahi hua — internet ke sath app ko localhost ya website par kholo (file double-click par login nahi chalta), ya baghair login chalao.</div>';};
+  sc.onload=function(){googleLoading=false;cb(true);};
+  sc.onerror=function(){googleLoading=false;cb(false);};
   document.head.appendChild(sc);
 }
-function onGoogleCredential(resp){
-  try{
-    var b64=resp.credential.split(".")[1].replace(/-/g,"+").replace(/_/g,"/");
-    while(b64.length%4)b64+="=";
-    var bin=atob(b64),bytes=new Uint8Array(bin.length);
-    for(var i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
-    var payload=JSON.parse(new TextDecoder("utf-8").decode(bytes));
-    googleProfile={name:payload.name||"",email:payload.email||"",picture:payload.picture||""};
-    localStorage.setItem("retalio-google-profile",JSON.stringify(googleProfile));
-    guestEntered=false;
-    if(!state.ownerName&&googleProfile.name){state.ownerName=googleProfile.name;save();}
-    toast("Google login ho gaya — "+googleProfile.name);
-    render();
-  }catch(e){toast("Google login mein masla aya, dobara koshish karo");}
+function initGoogle(elId){ /* button pehle se hai; script peeche load kar lo taake click foran chale */
+  if(!GOOGLE_CLIENT_ID||googleProfile)return;
+  loadGoogleScript(function(){});
+}
+function startGoogleLogin(){
+  if(!GOOGLE_CLIENT_ID){toast("Google Client ID nahi laga");return;}
+  loadGoogleScript(function(ok){
+    if(!ok||!window.google||!google.accounts||!google.accounts.oauth2){toast("Google login load nahi hua — internet on karke dobara koshish karo");return;}
+    if(!googleTokenClient){
+      googleTokenClient=google.accounts.oauth2.initTokenClient({
+        client_id:GOOGLE_CLIENT_ID,
+        scope:"openid email profile",
+        prompt:"select_account",
+        callback:onGoogleToken,
+        error_callback:function(err){
+          if(err&&err.type==="popup_closed")toast("Login band kar diya — dobara koshish ke liye button dabao");
+          else if(err&&err.type==="popup_failed_to_open")toast("Google ki window nahi khuli — browser mein popup allow karke dobara koshish karo");
+          else toast("Google login mein masla aya — dobara koshish karo");
+        }
+      });
+    }
+    googleTokenClient.requestAccessToken({prompt:"select_account"});
+  });
+}
+function onGoogleToken(resp){
+  if(!resp||resp.error||!resp.access_token){toast("Google login nahi hua — dobara koshish karo");return;}
+  googleAccessToken=resp.access_token;
+  fetch("https://www.googleapis.com/oauth2/v3/userinfo",{headers:{Authorization:"Bearer "+resp.access_token}})
+    .then(function(r){if(!r.ok)throw new Error(r.status);return r.json();})
+    .then(function(u){
+      googleProfile={name:u.name||"",email:u.email||"",picture:u.picture||""};
+      localStorage.setItem("retalio-google-profile",JSON.stringify(googleProfile));
+      guestEntered=false;
+      if(!state.ownerName&&googleProfile.name){state.ownerName=googleProfile.name;save();}
+      toast("Google login ho gaya — "+googleProfile.name);
+      render();
+    })
+    .catch(function(){toast("Google profile nahi mila — internet check karke dobara login karo");});
 }
 function googleSignOut(){
   googleProfile=null;guestEntered=false;sellScreen=false;openCustomerId=null;
   localStorage.removeItem("retalio-google-profile");
-  if(window.google&&google.accounts)google.accounts.id.disableAutoSelect();
+  if(googleAccessToken&&window.google&&google.accounts&&google.accounts.oauth2)google.accounts.oauth2.revoke(googleAccessToken,function(){});
+  googleAccessToken=null;
+  if(window.google&&google.accounts&&google.accounts.id)google.accounts.id.disableAutoSelect();
   closeModal();toast("Sign out ho gaya");render();
 }
 function renderAccount(){
