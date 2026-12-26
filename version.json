@@ -1,8 +1,7 @@
 {
-  "app": "Retalio",
-  "latestVersion": "1.2.0",
-  "versionCode": 11,
+  "latestVersion": "1.2.1",
+  "versionCode": 12,
   "apkUrl": "https://retalio.top/download/retalio.apk",
   "webAppUrl": "https://retalio.top/app/",
-  "notes": "Sale button fix, shop photo lagana, aur SaaS-ready data structure."
+  "notes": "Google login fix: popup block ho to Google page wala rasta."
 }
