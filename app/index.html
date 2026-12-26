@@ -882,6 +882,26 @@ function render(){
   else renderAccount();
 }
 function goTab(t){tab=t;sellScreen=false;openCustomerId=null;if(t==="products")stockFilter="all";render();}
+/* Android/browser back: sirf homepage par app band ho, baqi har jagah pehle pichli screen */
+function retalioBack(){
+  var mb=document.getElementById("modalBg");
+  if(mb&&mb.classList.contains("open")){closeModal();return true;}
+  if(!googleProfile&&!guestEntered)return false;
+  if(!state.shopType)return false;
+  if(!customShopName()){state.shopType=null;save();render();return true;}
+  if(sellScreen){
+    if(cart&&cart.step==="customer"){cart.step="items";renderSell();window.scrollTo(0,0);return true;}
+    closeSell();return true;
+  }
+  if(openCustomerId){openCustomerId=null;render();return true;}
+  if(tab!=="home"){goTab("home");return true;}
+  return false;
+}
+window.retalioBack=retalioBack;
+try{history.pushState({retalio:1},"");window.addEventListener("popstate",function(){
+  if(retalioBack()){history.pushState({retalio:1},"");}
+  else{history.back();}
+});}catch(e){}
 function goProductsLow(){tab="products";sellScreen=false;openCustomerId=null;stockFilter="low";catSel="All";searchQ="";render();}
 /* ---------- Shop picker ---------- */
 function shopCardsHTML(){
@@ -1377,7 +1397,7 @@ function renderReport(){
    Login ho jaye to naam/email/photo isi device par save rehte hain, dobara khulne par seedha app.
    Note: data hamesha isi device par rehta hai, Google login se cloud sync nahi hota. */
 var GOOGLE_CLIENT_ID = "556072862840-gqe3q1484agouue2dk6cdbmf791dit44.apps.googleusercontent.com";
-var APP_VERSION="1.2.3";var VERSION_URL="https://retalio.top/version.json";var APK_URL="https://retalio.top/download/retalio.apk";var WEB_APP_URL="https://retalio.top/app/"; // Retalio project (arsalgpt66@gmail.com), origins: http://localhost, http://127.0.0.1
+var APP_VERSION="1.2.4";var VERSION_URL="https://retalio.top/version.json";var APK_URL="https://retalio.top/download/retalio.apk";var WEB_APP_URL="https://retalio.top/app/"; // Retalio project (arsalgpt66@gmail.com), origins: http://localhost, http://127.0.0.1
 var googleProfile=null,guestEntered=false,googleLoading=false,googleReady=false;
 try{googleProfile=JSON.parse(localStorage.getItem("retalio-google-profile")||"null");}catch(e){}
 if(googleProfile&&!googleProfile.email)googleProfile=null;
