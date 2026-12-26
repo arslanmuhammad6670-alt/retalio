@@ -473,7 +473,7 @@ function inferCat(name,type){
   if(/perfume|spray|after shave|attar|deodorant|body mist/.test(n))return"Perfume & Spray";
   return"Skin Care";
 }
-function seedProducts(type){return CATALOG[type].map(function(p){return{id:uid(),name:p[0],company:p[1],qty:0,price:0,purchasePrice:0,category:inferCat(p[0],type)};});}
+function seedProducts(type){if(!CATALOG[type])return[];return CATALOG[type].map(function(p){return{id:uid(),name:p[0],company:p[1],qty:0,price:0,purchasePrice:0,category:inferCat(p[0],type)};});}
 var CATALOG_V1_COUNTS={mobile:49,medical:49,kiryana:53,spare:50,cosmetics:48};
 /* ===== SaaS-ready data layer =====
    Saara data ek hi jagah (DB) se save/load hota hai. Abhi storage device par hai
@@ -494,7 +494,7 @@ function migrate(st){
   if(!Array.isArray(st.customers))st.customers=[];
   if(typeof st.ownerName!=="string")st.ownerName="";
   st.lowThreshold=Math.min(50,Math.max(1,parseInt(st.lowThreshold,10)||3));
-  if(!SHOP_TYPES.some(function(x){return x.id===st.shopType;}))st.shopType=null;
+  if(!(st.shopType&&st.shops[st.shopType]&&typeof st.shops[st.shopType]==="object"))st.shopType=null;
   var mergeNew=(st.catalogVersion||1)<2;
   SHOP_TYPES.forEach(function(s){
     var sh=st.shops[s.id];
@@ -539,6 +539,38 @@ function migrate(st){
     });
     sh.saleSeq=seq;
   });
+  Object.keys(st.shops).forEach(function(k){
+    if(SHOP_TYPES.some(function(x){return x.id===k;}))return;
+    var sh=st.shops[k];
+    if(!sh||typeof sh!=="object"){delete st.shops[k];return;}
+    if(!sh.id)sh.id="shop_"+k;
+    sh.ownerId=st.userId;sh.type=k;
+    if(typeof sh.typeName!=="string"||!sh.typeName.trim())sh.typeName="Custom Shop";
+    sh.typeName=sh.typeName.trim().slice(0,60);
+    if(typeof sh.photo!=="string"||sh.photo.indexOf("data:image/")!==0)sh.photo="";
+    if(!sh.createdAt)sh.createdAt=new Date().toISOString();
+    sh.name=typeof sh.name==="string"?sh.name.trim():"";
+    if(!Array.isArray(sh.products))sh.products=[];
+    if(!Array.isArray(sh.sales))sh.sales=[];
+    sh.products=sh.products.filter(function(x){return x&&typeof x==="object"&&x.name;}).map(function(x){
+      x.id=safeId(x.id);x.company=typeof x.company==="string"?x.company:"";
+      x.qty=Math.max(0,parseInt(x.qty,10)||0);x.price=num0(x.price);x.purchasePrice=num0(x.purchasePrice);
+      if(!x.category)x.category="General";
+      if(typeof x.image!=="string"||!(x.image.indexOf("data:image/")===0||x.image.indexOf("images/")===0))x.image="";
+      return x;
+    });
+    var seq=parseInt(sh.saleSeq,10)||0;
+    sh.sales=sh.sales.filter(function(x){return x&&typeof x==="object";});
+    sh.sales.forEach(function(sale){
+      sale.id=safeId(sale.id);sale.amount=num0(sale.amount);
+      if(!Array.isArray(sale.items)||!sale.items.length)
+        sale.items=[{productId:sale.productId,productName:sale.productName||"Product",company:sale.company||"",qty:sale.qty||1,price:sale.price||0,amount:sale.amount,purchasePrice:0}];
+      sale.items.forEach(function(it){it.qty=Math.max(1,parseInt(it.qty,10)||1);it.price=num0(it.price);it.amount=num0(it.amount);it.productName=it.productName||"Product";it.company=it.company||"";});
+      if(sale.type!=="udhaar")sale.type="cash";
+      if(!sale.saleNo)sale.saleNo=++seq; else seq=Math.max(seq,sale.saleNo);
+    });
+    sh.saleSeq=seq;
+  });
   st.customers=st.customers.filter(function(c){return c&&typeof c==="object"&&c.name;}).map(function(c){
     c.id=safeId(c.id);if(typeof c.dueDate!=="string")c.dueDate="";
     if(!c.shopId||typeof c.shopId!=="string")c.shopId="";
@@ -556,7 +588,7 @@ function migrate(st){
 }
 var DB={
   load:function(){try{var raw=localStorage.getItem(KEY);if(!raw)return blankState();return migrate(JSON.parse(raw));}catch(e){return blankState();}},
-  save:function(st){st.updatedAt=new Date().toISOString();if(st.shopType&&st.shops[st.shopType])st.shops[st.shopType].updatedAt=st.updatedAt;try{localStorage.setItem(KEY,JSON.stringify(st));}catch(e){toast("Data save nahi ho saka — phone ki jagah full ho sakti hai");}},
+  save:function(st){st.updatedAt=new Date().toISOString();if(st.shopType&&st.shops[st.shopType])st.shops[st.shopType].updatedAt=st.updatedAt;try{localStorage.setItem(KEY,JSON.stringify(st));}catch(e){toast("Data save nahi ho saka — phone ki jagah full ho sakti hai");}try{if(window.__retalioCloudSchedule)window.__retalioCloudSchedule();}catch(e){}},
   exportData:function(st){return JSON.stringify(st,null,2);},
   importData:function(text){return migrate(JSON.parse(text));}
 };
@@ -567,7 +599,7 @@ function shopCustomers(){return state.customers.filter(function(c){return !c.sho
 var tab="home",searchQ="",histQ="",catSel="All",openCustomerId=null,udhaarTab="all",reportTab="daily",sellScreen=false,stockFilter="all";
 var cart=null;
 function shop(){return state.shops[state.shopType];}
-function shopObj(){return SHOP_TYPES.filter(function(x){return x.id===state.shopType;})[0];}
+function shopObj(){var f=SHOP_TYPES.filter(function(x){return x.id===state.shopType;})[0];if(f)return f;var sh=state.shopType?state.shops[state.shopType]:null;return sh?{id:state.shopType,name:sh.typeName||"Custom Shop",icon:"store",ur:"Apni banayi hui shop"}:null;}
 function shopTypeName(){var s=shopObj();return s?s.name:"";}
 function customShopName(){var sh=state.shopType?state.shops[state.shopType]:null;return sh&&sh.name?sh.name:"";}
 function shopName(){return customShopName()||shopTypeName();}
@@ -904,11 +936,32 @@ try{history.pushState({retalio:1},"");window.addEventListener("popstate",functio
 });}catch(e){}
 function goProductsLow(){tab="products";sellScreen=false;openCustomerId=null;stockFilter="low";catSel="All";searchQ="";render();}
 /* ---------- Shop picker ---------- */
+function customShopIds(){return Object.keys(state.shops||{}).filter(function(k){return !SHOP_TYPES.some(function(x){return x.id===k;});});}
 function shopCardsHTML(){
-  return '<div class="shopgrid">'+SHOP_TYPES.map(function(s){
+  var cards=SHOP_TYPES.map(function(s){
     var cur=s.id===state.shopType;
     return '<button class="shopcard'+(cur?' current':'')+'" onclick="pickShop(\''+s.id+'\')"><span class="s-ic">'+icon(s.icon,25)+'</span><span class="s-name">'+esc(s.name)+'</span><small>'+esc(s.ur)+'</small><span class="s-count">'+(state.shops[s.id]&&state.shops[s.id].name?esc(state.shops[s.id].name):(cur?"Abhi ye shop hai":CATALOG[s.id].length+" products ready"))+'</span></button>';
-  }).join("")+'</div>';
+  }).join("");
+  cards+=customShopIds().map(function(k){
+    var sh=state.shops[k],cur=k===state.shopType;
+    return '<button class="shopcard'+(cur?' current':'')+'" onclick="pickShop(\''+k+'\')"><span class="s-ic">'+icon("store",25)+'</span><span class="s-name">'+esc(sh.typeName||"Custom Shop")+'</span><small>Apni banayi hui shop</small><span class="s-count">'+(sh.name?esc(sh.name):(sh.products.length+" products"))+'</span></button>';
+  }).join("");
+  cards+='<button class="shopcard" onclick="addCustomShopModal()" style="border-style:dashed"><span class="s-ic">'+icon("plus",25)+'</span><span class="s-name">Add Custom Shop</span><small>Apni marzi ki shop type banao</small><span class="s-count">Naam likho, product khud add karo</span></button>';
+  return '<div class="shopgrid">'+cards+'</div>';
+}
+function addCustomShopModal(){
+  openModal('<h3>Add Custom Shop</h3><p class="muted" style="margin-top:6px">Apni shop type ka naam likho — masalan: Bakery, Hardware, Stationery, Shoes. Product list khaali milegi, apne products khud add karna.</p><label>Shop type ka naam</label><input id="customShopType" placeholder="Masalan: Bakery" maxlength="60" autocomplete="off" onkeydown="if(event.key===\'Enter\')createCustomShop()"><div id="customShopErr" style="color:#B3261E;font-size:13px;font-weight:600;margin-top:8px;display:none">Shop type ka naam likhna lazmi hai.</div><button class="btn block" style="margin-top:18px" onclick="createCustomShop()">Shop Banao</button><button class="btn secondary block" style="margin-top:10px" onclick="closeModal()">Baad Mein</button>');
+  var n=document.getElementById("customShopType");if(n)n.focus();
+}
+function createCustomShop(){
+  var n=document.getElementById("customShopType");
+  var v=n?n.value.trim():"";
+  if(!v){var e=document.getElementById("customShopErr");if(e)e.style.display="block";if(n)n.focus();toast("Shop type ka naam likho pehle");return;}
+  var id="custom_"+uid();
+  var sh=blankShop(id,state.userId);sh.typeName=v;sh.products=[];
+  state.shops[id]=sh;
+  save();closeModal();pickShop(id);
+  toast(v+" shop ban gayi — ab shop ka naam likho");
 }
 function renderPicker(){
   app.innerHTML='<h2 style="font-size:19px;font-weight:800;margin:4px 2px">Apni shop select karo</h2><p class="muted" style="margin:0 2px 16px">Us type ke products pehle se listed milenge — aap sirf apni quantity aur price likhna. Baqi shop types batch by batch add hoti jayengi.</p>'+shopCardsHTML();
@@ -1397,7 +1450,7 @@ function renderReport(){
    Login ho jaye to naam/email/photo isi device par save rehte hain, dobara khulne par seedha app.
    Note: data hamesha isi device par rehta hai, Google login se cloud sync nahi hota. */
 var GOOGLE_CLIENT_ID = "556072862840-gqe3q1484agouue2dk6cdbmf791dit44.apps.googleusercontent.com";
-var APP_VERSION="1.2.4";var VERSION_URL="https://retalio.top/version.json";var APK_URL="https://retalio.top/download/retalio.apk";var WEB_APP_URL="https://retalio.top/app/"; // Retalio project (arsalgpt66@gmail.com), origins: http://localhost, http://127.0.0.1
+var APP_VERSION="1.3.0";var VERSION_URL="https://retalio.top/version.json";var APK_URL="https://retalio.top/download/retalio.apk";var WEB_APP_URL="https://retalio.top/app/"; // Retalio project (arsalgpt66@gmail.com), origins: http://localhost, http://127.0.0.1
 var googleProfile=null,guestEntered=false,googleLoading=false,googleReady=false;
 try{googleProfile=JSON.parse(localStorage.getItem("retalio-google-profile")||"null");}catch(e){}
 if(googleProfile&&!googleProfile.email)googleProfile=null;
@@ -1426,7 +1479,7 @@ function googleAreaHtml(id){
     +'<div class="login-note">App ke andar Google login nahi chalta, is liye login phone ke browser mein retalio.top par hoga aur phir app mein wapas aa jayega. Data app ke andar hi rahega.</div>';
   return '<button class="btn block" id="'+id+'" onclick="startGoogleLogin()">'+icon("user",19)+'Login with Google</button>'
     +'<div class="login-wait" id="loginWait">Google dair laga raha hai… internet slow ho sakta hai. Thora intezar karo, ya neeche "Baghair login chalao" se app abhi chala lo — data mehfooz rahega.</div>'
-    +'<div class="login-note">Button dabane par mobile ki saari Gmail accounts show hongi, apna account chuno. Login sirf pehchan ke liye hai — data isi device par rehta hai, cloud sync nahi hota.</div>';
+    +'<div class="login-note">Button dabane par mobile ki saari Gmail accounts show hongi, apna account chuno. Login karne se aap ki shop aur sara data Google account ke sath cloud par save hoga — kisi bhi mobile mein login karo, data wapas aa jayega.</div>';
 }
 function renderLogin(){
   app.innerHTML='<div class="login"><div class="login-card">'
@@ -1437,7 +1490,7 @@ function renderLogin(){
     +googleAreaHtml("gBtnLogin")
     +'<div class="or">ya</div>'
     +'<button class="btn outline block" id="guestBtn" onclick="enterGuest()">Baghair login chalao</button>'
-    +'<div class="login-note">Baghair login bhi saara data isi phone/browser mein save rehta hai. Google login kar lo to dobara khulne par seedha app khulegi.</div>'
+    +'<div class="login-note">Baghair login data sirf isi phone mein rahega. Google login kar lo to data cloud par bhi save hoga aur naye mobile par login karte hi wapas aa jayega.</div>'
     +'</div></div>';
   initGoogle("gBtnLogin");
 }
@@ -1445,14 +1498,15 @@ function googleBtnHtml(){
   if(googleProfile){
     return '<div style="display:flex;align-items:center;gap:12px;margin-top:14px">'
       +(googleProfile.picture?'<img src="'+esc(googleProfile.picture)+'" alt="" style="width:44px;height:44px;border-radius:50%;object-fit:cover">':'<div class="avatar">'+icon("user",21)+'</div>')
-      +'<div style="flex:1;min-width:0"><b>'+esc(googleProfile.name||"")+'</b><div class="muted" style="font-size:12px">'+esc(googleProfile.email||"")+'</div><div class="muted" style="font-size:12px">Google login hai — dobara khulne par seedha app khulegi.</div></div></div>'
+      +'<div style="flex:1;min-width:0"><b>'+esc(googleProfile.name||"")+'</b><div class="muted" style="font-size:12px">'+esc(googleProfile.email||"")+'</div><div class="muted" style="font-size:12px">Google login hai — data cloud par save ho raha hai.</div></div></div>'
       +'<button class="btn outline block" style="margin-top:12px" onclick="googleSignOut()">Google se Sign Out</button>';
   }
   return '<div style="margin-top:14px"><b>Baghair login chal raha hai</b>'
-    +'<div class="muted" style="margin-top:3px">Data isi device par save hai. Google login kar lo to naam/photo app mein dikhega aur dobara khulne par seedha app khulegi.</div>'
+    +'<div class="muted" style="margin-top:3px">Data abhi sirf isi device par hai. Google login kar lo to shop, stock aur udhaar cloud par save hoga — naye mobile par bhi wapas milega.</div>'
     +'<div style="margin-top:12px">'+googleAreaHtml("gBtnAccount")+'</div></div>';
 }
 var googleTokenClient=null,googleAccessToken=null;
+  try{firebaseSignOutLocal();}catch(e){}
 var googleWaiters=[];
 function loadGoogleScript(cb){
   if(window.google&&google.accounts&&google.accounts.oauth2)return cb(true);
@@ -1560,6 +1614,7 @@ function onGoogleToken(resp){
       if(!state.ownerName&&googleProfile.name){state.ownerName=googleProfile.name;save();}
       toast("Google login ho gaya — "+googleProfile.name);
       render();
+      try{firebaseLoginWithGoogleToken(resp.access_token);}catch(e){}
       try{if(sessionStorage.getItem("retalio-apklogin")==="1"){sessionStorage.removeItem("retalio-apklogin");apkReturnModal();}}catch(e){}
     })
     .catch(function(){toast("Google profile nahi mila — internet check karke dobara login karo");});
@@ -1589,7 +1644,7 @@ function renderAccount(){
     +'<button onclick="helpModal()">'+icon("help",21)+'Help &amp; Support<span class="chev">'+icon("chevR",18)+'</span></button>'
     +'<button onclick="checkUpdate()">'+icon("download",21)+'Update Check Karo<span class="muted" style="margin-left:auto;font-size:12px">v'+APP_VERSION+'</span><span class="chev">'+icon("chevR",18)+'</span></button>'
     +'</div>'
-    +'<div class="card"><b>Data aapke paas rehta hai</b><div class="muted" style="margin-top:4px">Saara data isi phone/browser mein save hota hai. Backup file download karke apne paas rakho, naye phone par restore kar do.</div>'
+    +'<div class="card"><b>Cloud Sync</b><div class="muted" id="cloudStatus" style="margin-top:4px">'+esc(cloudStatusText())+'</div><div class="muted" style="margin-top:4px">Google login ho to shop, stock, sale aur udhaar cloud par save hota hai. Naye mobile mein usi Gmail se login karo, sara data wapas aa jayega. Baghair login data sirf isi device par rehta hai.</div>'
     +googleBtnHtml()+'</div>'
     +'<button class="btn danger block" onclick="resetAll()">'+icon("trash",18)+'Saara Data Delete Karo</button>';
   app.innerHTML=h;initGoogle("gBtnAccount");
@@ -1621,7 +1676,7 @@ function saveSettings(){
   save();closeModal();render();toast("Settings save ho gayin");
 }
 function aboutModal(){
-  openModal('<h3>About Retalio</h3><p class="muted" style="margin-top:6px">Retalio — Smart Shop Management for Smart Business.<br><br>Stock, sale aur udhaar book ek hi app mein, Roman Urdu mein. Apni dukaan ko banayein smart!<br><br>Data isi device mein save rehta hai, internet ki zaroorat nahi.<br><br>Version v'+APP_VERSION+'</p><button class="btn block" style="margin-top:18px" onclick="closeModal()">Theek Hai</button>');
+  openModal('<h3>About Retalio</h3><p class="muted" style="margin-top:6px">Retalio — Smart Shop Management for Smart Business.<br><br>Stock, sale aur udhaar book ek hi app mein, Roman Urdu mein. Apni dukaan ko banayein smart!<br><br>Google login par data cloud par bhi save hota hai, baghair login sirf isi device par. App offline bhi chalti hai, net ate hi sync ho jata hai.<br><br>Version v'+APP_VERSION+'</p><button class="btn block" style="margin-top:18px" onclick="closeModal()">Theek Hai</button>');
 }
 function helpModal(){
   openModal('<h3>Help &amp; Support</h3><p class="muted" style="margin-top:6px">1. Stock mein har product ki quantity aur price likho.<br>2. Sale karein se cart mein items add karo. Naqdi Sale dabate hi sale ho jayegi. Udhaar Sale par pehle Existing ya New Customer chuno/add karo, phir Product Sale Karo dabao — sale khate mein bhi likh jayegi aur stock khud kam hoga.<br>3. Udhaar Book mein customer ka khata aur wapas payment likho.<br>4. Account se waqt par backup download karte raho.</p><button class="btn block" style="margin-top:18px" onclick="closeModal()">Theek Hai</button>');
@@ -1652,6 +1707,179 @@ function resetAll(){
   if(!confirm("Pakka? Ye wapas nahi ayega. Pehle backup download kar lena behtar hai."))return;
   state=blankState();save();tab="home";sellScreen=false;openCustomerId=null;render();toast("Data delete ho gaya");
 }
+
+/* ===== Firebase Cloud Sync (v1.3.0) =====
+   Google login par data Firestore mein users/{uid} document mein save hota hai.
+   Har user sirf apna data parh/likh sakta hai (Firestore rules).
+   Guest mode local hi rehta hai. Net na ho to app local chalti hai, net ate hi sync.
+   Conflict: jis ka updatedAt naya, wahi jeet-ta hai. Har qadam try/catch mein hai —
+   cloud fail ho jaye to bhi app crash nahi hogi, local data mehfooz rahega. */
+var FIREBASE_CONFIG={apiKey:"AIzaSyAXxu0ExV87svEKo1rcWpUCSvL8h7KfWEI",authDomain:"retalio-ec6ff.firebaseapp.com",projectId:"retalio-ec6ff",appId:"1:479351992029:web:d4311aeb4f2eff60b8b534"};
+var fbSession=null,fbSyncTimer=null,fbSyncing=false,fbDirty=false,fbStatus="guest";
+try{fbSession=JSON.parse(localStorage.getItem("retalio-firebase-session")||"null");}catch(e){fbSession=null;}
+if(fbSession&&(!fbSession.uid||!fbSession.refreshToken))fbSession=null;
+try{fbDirty=localStorage.getItem("retalio-cloud-dirty")==="1";}catch(e){}
+function cloudStatusText(){
+  if(!googleProfile)return "Baghair login — data sirf isi device par hai.";
+  if(fbStatus==="synced")return "✅ Cloud par save hai — naye mobile par login karne se data wapas aa jayega.";
+  if(fbStatus==="syncing")return "☁️ Cloud par save ho raha hai…";
+  if(fbStatus==="offline")return "📴 Internet nahi hai — data isi device par mehfooz hai, net ate hi cloud par save ho jayega.";
+  if(fbStatus==="error")return "⚠️ Cloud sync abhi nahi ho saka — data isi device par mehfooz hai, thodi dair mein khud dobara koshish hogi.";
+  return "☁️ Cloud sync tayyar ho raha hai…";
+}
+function setCloudStatus(v){fbStatus=v;try{var el=document.getElementById("cloudStatus");if(el)el.textContent=cloudStatusText();}catch(e){}}
+function fbFetch(url,opts,ms){
+  opts=opts||{};ms=ms||15000;
+  return new Promise(function(resolve,reject){
+    var done=false;
+    var ctl=null;try{ctl=new AbortController();opts.signal=ctl.signal;}catch(e){}
+    var t=setTimeout(function(){if(done)return;done=true;try{if(ctl)ctl.abort();}catch(e){}reject(new Error("timeout"));},ms);
+    fetch(url,opts).then(function(r){if(done)return;done=true;clearTimeout(t);resolve(r);})
+      .catch(function(e){if(done)return;done=true;clearTimeout(t);reject(e);});
+  });
+}
+function fbSaveSession(){try{if(fbSession)localStorage.setItem("retalio-firebase-session",JSON.stringify(fbSession));else localStorage.removeItem("retalio-firebase-session");}catch(e){}}
+function fbSetDirty(v){fbDirty=v;try{if(v)localStorage.setItem("retalio-cloud-dirty","1");else localStorage.removeItem("retalio-cloud-dirty");}catch(e){}}
+function hasRealData(st){
+  try{
+    if(!st)return false;
+    if(st.shopType)return true;
+    if(st.customers&&st.customers.length)return true;
+    var types=Object.keys(st.shops||{});
+    for(var i=0;i<types.length;i++){var sh=st.shops[types[i]];
+      if(sh.name)return true;
+      if(sh.sales&&sh.sales.length)return true;
+      var ps=sh.products||[];
+      for(var j=0;j<ps.length;j++){if((ps[j].qty||0)>0||(ps[j].price||0)>0)return true;}
+    }
+  }catch(e){}
+  return false;
+}
+function firebaseLoginWithGoogleToken(accessToken){
+  if(!accessToken)return;
+  setCloudStatus("syncing");
+  var body="access_token="+encodeURIComponent(accessToken)+"&providerId=google.com";
+  fbFetch("https://identitytoolkit.googleapis.com/v1/accounts:signInWithIdp?key="+FIREBASE_CONFIG.apiKey,{
+    method:"POST",headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({postBody:body,requestUri:location.origin+location.pathname,returnIdpCredential:true,returnSecureToken:true})
+  }).then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error((j&&j.error&&j.error.message)||r.status);return j;});})
+  .then(function(j){
+    if(!j.localId||!j.idToken||!j.refreshToken)throw new Error("bad-auth");
+    fbSession={uid:j.localId,idToken:j.idToken,refreshToken:j.refreshToken,exp:Date.now()+((parseInt(j.expiresIn,10)||3600)-120)*1000,email:j.email||(googleProfile&&googleProfile.email)||""};
+    fbSaveSession();
+    return cloudPullThenSync(true);
+  }).catch(function(){setCloudStatus(navigator.onLine?"error":"offline");});
+}
+function fbRefreshToken(){
+  if(!fbSession||!fbSession.refreshToken)return Promise.reject(new Error("no-session"));
+  if(fbSession.idToken&&fbSession.exp&&Date.now()<fbSession.exp)return Promise.resolve(fbSession.idToken);
+  return fbFetch("https://securetoken.googleapis.com/v1/token?key="+FIREBASE_CONFIG.apiKey,{
+    method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},
+    body:"grant_type=refresh_token&refresh_token="+encodeURIComponent(fbSession.refreshToken)
+  }).then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error((j&&j.error&&j.error.message)||r.status);return j;});})
+  .then(function(j){
+    if(!j.id_token)throw new Error("bad-refresh");
+    fbSession.idToken=j.id_token;if(j.refresh_token)fbSession.refreshToken=j.refresh_token;
+    fbSession.exp=Date.now()+((parseInt(j.expires_in,10)||3600)-120)*1000;
+    fbSaveSession();return fbSession.idToken;
+  });
+}
+function fbDocUrl(){return "https://firestore.googleapis.com/v1/projects/"+FIREBASE_CONFIG.projectId+"/databases/(default)/documents/users/"+encodeURIComponent(fbSession.uid);}
+function cloudPullThenSync(fromLogin){
+  if(!fbSession)return Promise.resolve();
+  if(!navigator.onLine){setCloudStatus("offline");return Promise.resolve();}
+  setCloudStatus("syncing");
+  return fbRefreshToken().then(function(idToken){
+    return fbFetch(fbDocUrl(),{headers:{Authorization:"Bearer "+idToken}});
+  }).then(function(r){
+    if(r.status===404)return null;
+    return r.json().then(function(j){if(!r.ok)throw new Error((j&&j.error&&j.error.message)||r.status);return j;});
+  }).then(function(doc){
+    var cloud=null,cloudUpdated="";
+    try{
+      if(doc&&doc.fields&&doc.fields.data&&doc.fields.data.stringValue){
+        cloud=migrate(JSON.parse(doc.fields.data.stringValue));
+        cloudUpdated=(doc.fields.updatedAt&&doc.fields.updatedAt.stringValue)||cloud.updatedAt||"";
+      }
+    }catch(e){cloud=null;}
+    if(!cloud||!hasRealData(cloud)){
+      /* Cloud khaali hai — purana local data upload karo, ghayab nahi hoga */
+      return cloudPush();
+    }
+    if(!hasRealData(state)){
+      /* Is device par data nahi, cloud wala lao */
+      applyCloudState(cloud);
+      setCloudStatus("synced");
+      toast("Cloud se aap ki shop aur data wapas aa gaya ✅");
+      return;
+    }
+    var localUpdated=state.updatedAt||"";
+    if(cloudUpdated>localUpdated){
+      try{localStorage.setItem("retalio-precloud-backup",JSON.stringify(state));}catch(e){}
+      applyCloudState(cloud);
+      setCloudStatus("synced");
+      toast("Cloud wala naya data aa gaya ✅");
+    }else{
+      return cloudPush();
+    }
+  }).catch(function(){setCloudStatus(navigator.onLine?"error":"offline");});
+}
+function applyCloudState(cloud){
+  try{
+    state=cloud;
+    try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}
+    fbSetDirty(false);
+    tab="home";sellScreen=false;openCustomerId=null;
+    render();
+  }catch(e){}
+}
+function cloudPush(){
+  if(!fbSession)return Promise.resolve();
+  if(!navigator.onLine){fbSetDirty(true);setCloudStatus("offline");return Promise.resolve();}
+  setCloudStatus("syncing");
+  var payload;
+  try{
+    var json=JSON.stringify(state);
+    if(json.length>900000){
+      /* Firestore document limit 1MB — bari shop photos hata kar bhejo, baqi data poora */
+      var copy=JSON.parse(json);
+      Object.keys(copy.shops||{}).forEach(function(k){if(copy.shops[k])copy.shops[k].photo="";});
+      json=JSON.stringify(copy);
+    }
+    payload={fields:{
+      data:{stringValue:json},
+      updatedAt:{stringValue:state.updatedAt||new Date().toISOString()},
+      email:{stringValue:(googleProfile&&googleProfile.email)||fbSession.email||""},
+      appVersion:{stringValue:APP_VERSION}
+    }};
+  }catch(e){setCloudStatus("error");return Promise.resolve();}
+  return fbRefreshToken().then(function(idToken){
+    return fbFetch(fbDocUrl(),{method:"PATCH",headers:{Authorization:"Bearer "+idToken,"Content-Type":"application/json"},body:JSON.stringify(payload)});
+  }).then(function(r){
+    if(!r.ok)throw new Error(r.status);
+    fbSetDirty(false);setCloudStatus("synced");
+  }).catch(function(){fbSetDirty(true);setCloudStatus(navigator.onLine?"error":"offline");});
+}
+window.__retalioCloudSchedule=function(){
+  if(!fbSession||!googleProfile)return;
+  fbSetDirty(true);
+  clearTimeout(fbSyncTimer);
+  fbSyncTimer=setTimeout(function(){try{cloudPush();}catch(e){}},2000);
+};
+function firebaseSignOutLocal(){
+  fbSession=null;fbSaveSession();fbSetDirty(false);setCloudStatus("guest");
+}
+window.addEventListener("online",function(){try{if(fbSession&&googleProfile){if(fbDirty)cloudPush();else cloudPullThenSync(false);}}catch(e){}});
+window.addEventListener("offline",function(){try{if(fbSession)setCloudStatus("offline");}catch(e){}});
+/* App khulne par: login hai aur session hai to cloud se taza data lao / pending save bhejo */
+setTimeout(function(){
+  try{
+    if(fbSession&&googleProfile){
+      if(fbDirty)cloudPush();else cloudPullThenSync(false);
+    }
+  }catch(e){}
+},800);
+
 render();
 </script>
 </body>
