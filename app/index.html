@@ -8,6 +8,9 @@
 <link rel="icon" type="image/png" sizes="192x192" href="logo-192.png">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <title>Retalio — Smart Shop Management</title>
+<link rel="preconnect" href="https://accounts.google.com">
+<link rel="preconnect" href="https://www.googleapis.com">
+<script src="https://accounts.google.com/gsi/client" async></script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 :root{--em:#065F46;--em2:#054C38;--em3:#077A57;--lime:#A3E635;--lime2:#65A30D;--bg:#F7F9F7;--card:#fff;--tx:#12211A;--mut:#64766C;--red:#D92D20;--redbg:#FDECEA;--amber:#B54708;--border:#E3EBE5;--shadow:0 2px 10px rgba(6,60,44,.06),0 1px 3px rgba(6,60,44,.05);--r:18px}
@@ -188,6 +191,13 @@ label{display:block;font-size:12.5px;font-weight:700;margin:13px 0 6px;color:#2C
 .login .gwrap{margin-top:20px;display:flex;flex-direction:column;justify-content:center;min-height:44px;align-items:center;width:100%}
 .login .or{display:flex;align-items:center;gap:12px;color:#9DB3A6;font-size:12px;font-weight:700;margin:18px 0 14px}
 .login .or:before,.login .or:after{content:"";flex:1;border-top:1px solid var(--border)}
+*{transition:none!important;animation:none!important;scroll-behavior:auto!important}
+.spin{width:19px;height:19px;border:2.5px solid rgba(255,255,255,.35);border-top-color:#fff;border-radius:50%;animation:retalio-spin .7s linear infinite!important;flex:none}
+@keyframes retalio-spin{to{transform:rotate(360deg)}}
+.btn.loading{opacity:.85;pointer-events:none}
+.guest-hot{border-color:var(--lime2)!important;background:#F2FBE4!important;color:#2F5D1E!important;box-shadow:0 0 0 3px rgba(163,230,53,.35)}
+.login-wait{color:var(--amber);font-size:12.5px;font-weight:700;line-height:1.55;margin-top:12px;display:none}
+.login-wait.show{display:block}
 </style>
 </head>
 <body>
@@ -706,7 +716,7 @@ function prodArt(p,size){
   size=size||80;
   if(p&&p.image&&p.image.indexOf("data:image/")===0)return '<img src="'+esc(p.image)+'" alt="" style="width:100%;height:100%;object-fit:cover;display:block">';
   var k=artKind(p||{});
-  return '<img src="images/'+k+'.jpg" alt="'+esc(p?p.name:"product")+'" data-kind="'+k+'" data-name="'+esc(p?p.name:"")+'" data-size="'+size+'" onerror="imgFallback(this)" style="width:100%;height:100%;object-fit:cover;display:block">';
+  return '<img loading="lazy" decoding="async" src="images/'+k+'.jpg" alt="'+esc(p?p.name:"product")+'" data-kind="'+k+'" data-name="'+esc(p?p.name:"")+'" data-size="'+size+'" onerror="imgFallback(this)" style="width:100%;height:100%;object-fit:cover;display:block">';
 }
 var pendingPhoto=null;
 function photoPicked(input){
@@ -761,6 +771,7 @@ function renderHeader(){
 }
 function focusSearch(){var n=app.querySelector(".search");if(n){n.focus();n.scrollIntoView({behavior:"smooth",block:"center"});}}
 function render(){
+  app.innerHTML="";hdr.innerHTML="";window.scrollTo(0,0);
   if(!googleProfile&&!guestEntered){
     document.getElementById("tabbar").style.display="none";
     hdr.innerHTML="";renderLogin();return;
@@ -776,8 +787,8 @@ function render(){
   else if(tab==="report")renderReport();
   else renderAccount();
 }
-function goTab(t){tab=t;sellScreen=false;openCustomerId=null;if(t==="products")stockFilter="all";render();window.scrollTo(0,0);}
-function goProductsLow(){tab="products";sellScreen=false;openCustomerId=null;stockFilter="low";catSel="All";searchQ="";render();window.scrollTo(0,0);}
+function goTab(t){tab=t;sellScreen=false;openCustomerId=null;if(t==="products")stockFilter="all";render();}
+function goProductsLow(){tab="products";sellScreen=false;openCustomerId=null;stockFilter="low";catSel="All";searchQ="";render();}
 /* ---------- Shop picker ---------- */
 function shopCardsHTML(){
   return '<div class="shopgrid">'+SHOP_TYPES.map(function(s){
@@ -909,7 +920,7 @@ function openSell(productId){
     if(!p.price){toast("Pehle is product ki price likho");editProduct(productId);return;}
     cart.items[productId]=1;
   }
-  sellScreen=true;render();window.scrollTo(0,0);
+  sellScreen=true;render();
 }
 function closeSell(){sellScreen=false;cart=null;render();}
 function cartCount(){return Object.keys(cart.items).reduce(function(s,k){return s+cart.items[k];},0);}
@@ -1067,7 +1078,7 @@ function saveCustomer(){
   if(amt>0)c.entries.push({id:uid(),date:new Date().toISOString(),type:"udhaar",amount:amt,note:"Shuru ka udhaar"});
   state.customers.push(c);save();closeModal();render();toast("Customer add ho gaya");
 }
-function openCustomer(id){openCustomerId=id;render();window.scrollTo(0,0);}
+function openCustomer(id){openCustomerId=id;render();}
 function renderCustomer(){
   var c=state.customers.filter(function(x){return x.id===openCustomerId;})[0];
   if(!c){openCustomerId=null;return renderUdhaar();}
@@ -1175,7 +1186,7 @@ function renderReport(){
    Login ho jaye to naam/email/photo isi device par save rehte hain, dobara khulne par seedha app.
    Note: data hamesha isi device par rehta hai, Google login se cloud sync nahi hota. */
 var GOOGLE_CLIENT_ID = "556072862840-gqe3q1484agouue2dk6cdbmf791dit44.apps.googleusercontent.com";
-var APP_VERSION="1.1.1";var VERSION_URL="https://arslanmuhammad6670-alt.github.io/retalio/version.json";var APK_URL="https://arslanmuhammad6670-alt.github.io/retalio/retalio.apk";var WEB_APP_URL="https://arslanmuhammad6670-alt.github.io/retalio/app/"; // Retalio project (arsalgpt66@gmail.com), origins: http://localhost, http://127.0.0.1
+var APP_VERSION="1.1.2";var VERSION_URL="https://arslanmuhammad6670-alt.github.io/retalio/version.json";var APK_URL="https://arslanmuhammad6670-alt.github.io/retalio/retalio.apk";var WEB_APP_URL="https://arslanmuhammad6670-alt.github.io/retalio/app/"; // Retalio project (arsalgpt66@gmail.com), origins: http://localhost, http://127.0.0.1
 var googleProfile=null,guestEntered=false,googleLoading=false,googleReady=false;
 try{googleProfile=JSON.parse(localStorage.getItem("retalio-google-profile")||"null");}catch(e){}
 if(googleProfile&&!googleProfile.email)googleProfile=null;
@@ -1186,6 +1197,7 @@ function googleAreaHtml(id){
       +'<div class="login-note">Asal Google login ke liye Google Cloud se apna Client ID bana kar index.html mein dalna hoga (README mein step-by-step hai). Tab tak baghair login app poori chalegi, data isi device par save hoga.</div>';
   }
   return '<button class="btn block" id="'+id+'" onclick="startGoogleLogin()">'+icon("user",19)+'Login with Google</button>'
+    +'<div class="login-wait" id="loginWait">Google dair laga raha hai… internet slow ho sakta hai. Thora intezar karo, ya neeche "Baghair login chalao" se app abhi chala lo — data mehfooz rahega.</div>'
     +'<div class="login-note">Button dabane par mobile ki saari Gmail accounts show hongi, apna account chuno. Login sirf pehchan ke liye hai — data isi device par rehta hai, cloud sync nahi hota.</div>';
 }
 function renderLogin(){
@@ -1196,7 +1208,7 @@ function renderLogin(){
     +'<div class="login-feats"><span>Stock</span><span>Sale</span><span>Udhaar Book</span><span>Reports</span></div>'
     +googleAreaHtml("gBtnLogin")
     +'<div class="or">ya</div>'
-    +'<button class="btn outline block" onclick="enterGuest()">Baghair login chalao</button>'
+    +'<button class="btn outline block" id="guestBtn" onclick="enterGuest()">Baghair login chalao</button>'
     +'<div class="login-note">Baghair login bhi saara data isi phone/browser mein save rehta hai. Google login kar lo to dobara khulne par seedha app khulegi.</div>'
     +'</div></div>';
   initGoogle("gBtnLogin");
@@ -1213,41 +1225,69 @@ function googleBtnHtml(){
     +'<div style="margin-top:12px">'+googleAreaHtml("gBtnAccount")+'</div></div>';
 }
 var googleTokenClient=null,googleAccessToken=null;
+var googleWaiters=[];
 function loadGoogleScript(cb){
   if(window.google&&google.accounts&&google.accounts.oauth2)return cb(true);
+  googleWaiters.push(cb);
   if(googleLoading)return;
   googleLoading=true;
+  var done=function(ok){googleLoading=false;var w=googleWaiters;googleWaiters=[];w.forEach(function(f){f(ok);});};
+  var existing=document.querySelector('script[src="https://accounts.google.com/gsi/client"]');
+  if(existing){existing.addEventListener("load",function(){done(true);});existing.addEventListener("error",function(){done(false);});
+    setTimeout(function(){if(googleLoading)done(!!(window.google&&google.accounts&&google.accounts.oauth2));},8000);return;}
   var sc=document.createElement("script");sc.src="https://accounts.google.com/gsi/client";sc.async=true;
-  sc.onload=function(){googleLoading=false;cb(true);};
-  sc.onerror=function(){googleLoading=false;cb(false);};
+  sc.onload=function(){done(true);};
+  sc.onerror=function(){done(false);};
   document.head.appendChild(sc);
 }
-function initGoogle(elId){ /* button pehle se hai; script peeche load kar lo taake click foran chale */
+function initGoogle(elId){ /* script preload + token client pehle tayyar, click par foran chooser khule */
   if(!GOOGLE_CLIENT_ID||googleProfile)return;
-  loadGoogleScript(function(){});
+  loadGoogleScript(function(ok){if(ok)ensureTokenClient();});
+}
+function ensureTokenClient(){
+  if(googleTokenClient||!window.google||!google.accounts||!google.accounts.oauth2)return googleTokenClient;
+  googleTokenClient=google.accounts.oauth2.initTokenClient({
+    client_id:GOOGLE_CLIENT_ID,
+    scope:"openid email profile",
+    prompt:"select_account",
+    callback:onGoogleToken,
+    error_callback:function(err){
+      stopLoginWait();
+      if(err&&err.type==="popup_closed")toast("Login band kar diya — dobara koshish ke liye button dabao");
+      else if(err&&err.type==="popup_failed_to_open")toast("Google ki window nahi khuli — browser mein popup allow karke dobara koshish karo");
+      else toast("Google login mein masla aya — dobara koshish karo");
+    }
+  });
+  return googleTokenClient;
+}
+var loginWaitTimer=null;
+function startLoginWait(){
+  var b=document.getElementById("gBtnLogin")||document.getElementById("gBtnAccount");
+  if(b){b.classList.add("loading");b.disabled=true;b.innerHTML='<span class="spin"></span>Google khul raha hai…';}
+  clearTimeout(loginWaitTimer);
+  loginWaitTimer=setTimeout(function(){
+    var w=document.getElementById("loginWait");if(w)w.classList.add("show");
+    var g=document.getElementById("guestBtn");if(g)g.classList.add("guest-hot");
+    var bb=document.getElementById("gBtnLogin")||document.getElementById("gBtnAccount");
+    if(bb){bb.classList.remove("loading");bb.disabled=false;bb.innerHTML='Login with Google — dobara koshish karo';}
+  },15000);
+}
+function stopLoginWait(){
+  clearTimeout(loginWaitTimer);
+  var b=document.getElementById("gBtnLogin")||document.getElementById("gBtnAccount");
+  if(b){b.classList.remove("loading");b.disabled=false;}
 }
 function startGoogleLogin(){
   if(!GOOGLE_CLIENT_ID){toast("Google Client ID nahi laga");return;}
+  startLoginWait();
   loadGoogleScript(function(ok){
-    if(!ok||!window.google||!google.accounts||!google.accounts.oauth2){toast("Google login load nahi hua — internet on karke dobara koshish karo");return;}
-    if(!googleTokenClient){
-      googleTokenClient=google.accounts.oauth2.initTokenClient({
-        client_id:GOOGLE_CLIENT_ID,
-        scope:"openid email profile",
-        prompt:"select_account",
-        callback:onGoogleToken,
-        error_callback:function(err){
-          if(err&&err.type==="popup_closed")toast("Login band kar diya — dobara koshish ke liye button dabao");
-          else if(err&&err.type==="popup_failed_to_open")toast("Google ki window nahi khuli — browser mein popup allow karke dobara koshish karo");
-          else toast("Google login mein masla aya — dobara koshish karo");
-        }
-      });
-    }
+    if(!ok||!ensureTokenClient()){stopLoginWait();toast("Google login load nahi hua — internet on karke dobara koshish karo");return;}
     googleTokenClient.requestAccessToken({prompt:"select_account"});
   });
 }
 function onGoogleToken(resp){
-  if(!resp||resp.error||!resp.access_token){toast("Google login nahi hua — dobara koshish karo");return;}
+  stopLoginWait();
+  if(!resp||resp.error||!resp.access_token){toast("Google login nahi hua — dobara koshish karo");render();return;}
   googleAccessToken=resp.access_token;
   fetch("https://www.googleapis.com/oauth2/v3/userinfo",{headers:{Authorization:"Bearer "+resp.access_token}})
     .then(function(r){if(!r.ok)throw new Error(r.status);return r.json();})
