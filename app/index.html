@@ -35,6 +35,8 @@ main{max-width:560px;margin:0 auto;padding:14px 15px 10px}
 .shopdrop{max-width:100%}
 .shopdrop small{display:block;font-size:11.5px;font-weight:600;color:#5B6B62;letter-spacing:0}
 .shopdrop .ic{color:var(--em)}
+.shopphoto{width:40px;height:40px;border-radius:12px;object-fit:cover;flex:none;border:1px solid var(--border)}
+.acct-shop-photo{width:96px;height:96px;border-radius:20px;object-fit:cover;border:1px solid var(--border)}
 .datepill{margin-left:auto;background:#E4F5D8;color:#2F5D1E;font-size:11.5px;font-weight:700;padding:6px 10px;border-radius:10px;display:flex;gap:6px;align-items:center;white-space:nowrap}
 /* Green appbar (inner screens) */
 .appbar{background:linear-gradient(160deg,var(--em3),var(--em) 60%,var(--em2));color:#fff;padding:14px 15px 16px;position:sticky;top:0;z-index:20;border-radius:0 0 20px 20px;box-shadow:0 4px 16px rgba(5,60,44,.22)}
@@ -473,12 +475,22 @@ function inferCat(name,type){
 }
 function seedProducts(type){return CATALOG[type].map(function(p){return{id:uid(),name:p[0],company:p[1],qty:0,price:0,purchasePrice:0,category:inferCat(p[0],type)};});}
 var CATALOG_V1_COUNTS={mobile:49,medical:49,kiryana:53,spare:50,cosmetics:48};
-function blankState(){var shops={};SHOP_TYPES.forEach(function(s){shops[s.id]={name:"",products:seedProducts(s.id),sales:[],saleSeq:0};});return{shopType:null,shops:shops,customers:[],ownerName:"",lowThreshold:3,catalogVersion:2};}
+/* ===== SaaS-ready data layer =====
+   Saara data ek hi jagah (DB) se save/load hota hai. Abhi storage device par hai
+   (localStorage) — cloud sync NAHI hai. Aagay SaaS banane par sirf DB.save/DB.load
+   ko server API (fetch) se badalna hoga, baqi app waisi hi rahegi.
+   Har user ka userId, har shop ki apni id/ownerId/photo, customers par shopId hai. */
+var SCHEMA_VERSION=3;
+function blankShop(type,ownerId){return{id:"shop_"+type+"_"+uid(),ownerId:ownerId||"",type:type,name:"",photo:"",products:seedProducts(type),sales:[],saleSeq:0,createdAt:new Date().toISOString(),updatedAt:new Date().toISOString()};}
+function blankState(){var userId="user_"+uid();var shops={};SHOP_TYPES.forEach(function(s){shops[s.id]=blankShop(s.id,userId);});return{schemaVersion:SCHEMA_VERSION,userId:userId,shopType:null,shops:shops,customers:[],ownerName:"",lowThreshold:3,catalogVersion:2,createdAt:new Date().toISOString(),updatedAt:new Date().toISOString()};}
 function safeId(id){return /^[A-Za-z0-9_-]+$/.test(id||"")?id:uid();}
 function num0(v){v=parseFloat(v);return isFinite(v)&&v>0?v:0;}
 function migrate(st){
   if(!st||typeof st!=="object")return blankState();
   if(!st.shops||typeof st.shops!=="object")st.shops={};
+  st.schemaVersion=SCHEMA_VERSION;
+  if(!st.userId||typeof st.userId!=="string")st.userId="user_"+uid();
+  if(!st.createdAt)st.createdAt=new Date().toISOString();
   if(!Array.isArray(st.customers))st.customers=[];
   if(typeof st.ownerName!=="string")st.ownerName="";
   st.lowThreshold=Math.min(50,Math.max(1,parseInt(st.lowThreshold,10)||3));
@@ -486,7 +498,11 @@ function migrate(st){
   var mergeNew=(st.catalogVersion||1)<2;
   SHOP_TYPES.forEach(function(s){
     var sh=st.shops[s.id];
-    if(!sh||typeof sh!=="object")sh=st.shops[s.id]={name:"",products:seedProducts(s.id),sales:[],saleSeq:0};
+    if(!sh||typeof sh!=="object")sh=st.shops[s.id]=blankShop(s.id,st.userId);
+    if(!sh.id)sh.id="shop_"+s.id+"_"+uid();
+    sh.ownerId=st.userId;sh.type=s.id;
+    if(typeof sh.photo!=="string"||sh.photo.indexOf("data:image/")!==0)sh.photo="";
+    if(!sh.createdAt)sh.createdAt=new Date().toISOString();
     sh.name=typeof sh.name==="string"?sh.name.trim():"";
     if(!Array.isArray(sh.products))sh.products=seedProducts(s.id);
     if(!Array.isArray(sh.sales))sh.sales=[];
@@ -525,6 +541,8 @@ function migrate(st){
   });
   st.customers=st.customers.filter(function(c){return c&&typeof c==="object"&&c.name;}).map(function(c){
     c.id=safeId(c.id);if(typeof c.dueDate!=="string")c.dueDate="";
+    if(!c.shopId||typeof c.shopId!=="string")c.shopId="";
+    c.ownerId=st.userId;
     if(!Array.isArray(c.entries))c.entries=[];
     c.entries=c.entries.filter(function(e){return e&&typeof e==="object";}).map(function(e){
       e.id=safeId(e.id);e.type=e.type==="payment"?"payment":"udhaar";e.amount=num0(e.amount);
@@ -536,10 +554,16 @@ function migrate(st){
   st.catalogVersion=2;
   return st;
 }
-function load(){try{var raw=localStorage.getItem(KEY);if(!raw)return blankState();return migrate(JSON.parse(raw));}catch(e){return blankState();}}
-var state=load();
-function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}}
+var DB={
+  load:function(){try{var raw=localStorage.getItem(KEY);if(!raw)return blankState();return migrate(JSON.parse(raw));}catch(e){return blankState();}},
+  save:function(st){st.updatedAt=new Date().toISOString();if(st.shopType&&st.shops[st.shopType])st.shops[st.shopType].updatedAt=st.updatedAt;try{localStorage.setItem(KEY,JSON.stringify(st));}catch(e){toast("Data save nahi ho saka — phone ki jagah full ho sakti hai");}},
+  exportData:function(st){return JSON.stringify(st,null,2);},
+  importData:function(text){return migrate(JSON.parse(text));}
+};
+var state=DB.load();
+function save(){DB.save(state);}
 save();
+function shopCustomers(){return state.customers.filter(function(c){return !c.shopId||c.shopId===state.shopType;});}
 var tab="home",searchQ="",histQ="",catSel="All",openCustomerId=null,udhaarTab="all",reportTab="daily",sellScreen=false,stockFilter="all";
 var cart=null;
 function shop(){return state.shops[state.shopType];}
@@ -559,7 +583,7 @@ function entryDetail(e){if(e.items&&e.items.length)return e.items.map(function(x
 function toast(m){var t=document.getElementById("toast");t.textContent=m;t.style.display="block";clearTimeout(t._h);t._h=setTimeout(function(){t.style.display="none";},2600);}
 function custBalance(c){return c.entries.reduce(function(s,e){return s+(e.type==="udhaar"?e.amount:-e.amount);},0);}
 function custPaid(c){return c.entries.filter(function(e){return e.type==="payment";}).reduce(function(s,e){return s+e.amount;},0);}
-function totalUdhaar(){return state.customers.reduce(function(s,c){return s+Math.max(0,custBalance(c));},0);}
+function totalUdhaar(){return shopCustomers().reduce(function(s,c){return s+Math.max(0,custBalance(c));},0);}
 function salesOn(ds){return shop().sales.filter(function(s){return todayStr(new Date(s.date))===ds;});}
 function lowList(){return shop().products.filter(function(p){return p.qty>0&&p.qty<=state.lowThreshold;});}
 function prodIcon(p){
@@ -790,6 +814,20 @@ function photoPicked(input){
   img.onerror=function(){URL.revokeObjectURL(url);toast("Ye photo nahi khuli");};
   img.src=url;
 }
+function shopPhotoPicked(input){
+  var f=input.files&&input.files[0];if(!f)return;
+  var img=new Image(),url=URL.createObjectURL(f);
+  img.onload=function(){
+    var max=512,scale=Math.min(1,max/Math.max(img.width,img.height));
+    var cv=document.createElement("canvas");cv.width=Math.max(1,Math.round(img.width*scale));cv.height=Math.max(1,Math.round(img.height*scale));
+    cv.getContext("2d").drawImage(img,0,0,cv.width,cv.height);
+    URL.revokeObjectURL(url);
+    shop().photo=cv.toDataURL("image/jpeg",0.82);save();render();toast("Shop photo lag gayi");
+  };
+  img.onerror=function(){URL.revokeObjectURL(url);toast("Photo nahi khuli — dusri photo chuno");};
+  img.src=url;input.value="";
+}
+function removeShopPhoto(){shop().photo="";save();render();toast("Shop photo hata di");}
 function removePhoto(){
   pendingPhoto="";
   var pa=document.getElementById("photoArea");
@@ -813,7 +851,7 @@ function renderHeader(){
       +'<div class="hicons"><button class="hicon" onclick="goProductsLow()" aria-label="Low stock alerts">'+icon("bell",25)+(low?'<span class="bdg">'+low+'</span>':'')+'</button>'
       +'<button class="hicon" onclick="settingsModal()" aria-label="Settings">'+icon("gear",25)+'</button></div></div>'
       +'<div class="greetrow"><div><div class="greet">Assalam-o-Alaikum</div>'
-      +'<button class="shopdrop" onclick="shopSwitchModal()">'+icon("store",20)+'<span>'+esc(shopName())+'<small>'+esc(shopTypeName())+'</small></span>'+icon("chevD",16)+'</button></div>'
+       +'<button class="shopdrop" onclick="shopSwitchModal()">'+(shop().photo?'<img class="shopphoto" src="'+shop().photo+'" alt="Shop photo">':icon("store",20))+'<span>'+esc(shopName())+'<small>'+esc(shopTypeName())+'</small></span>'+icon("chevD",16)+'</button></div>'
       +'<div class="datepill">'+icon("cal",16)+datePill()+'</div></div></div>';
     return;
   }
@@ -1064,7 +1102,7 @@ function addNewCustomer(){
   var name=(nc?nc.value:cart.newCustomer||"").trim();
   if(!name){toast("Naye customer ka naam likho");if(nc)nc.focus();return;}
   var customer=state.customers.filter(function(c){return c.name.toLowerCase()===name.toLowerCase();})[0];
-  if(!customer){customer={id:uid(),name:name,dueDate:"",entries:[]};state.customers.push(customer);save();}
+  if(!customer){customer={id:uid(),ownerId:state.userId,shopId:state.shopType,name:name,dueDate:"",entries:[]};state.customers.push(customer);save();}
   cart.customerId=customer.id;cart.newCustomer="";
   toast(customer.name+" add ho gaya — ab Product Sale Karo dabao");
   renderSell();
@@ -1119,8 +1157,8 @@ function renderSellCustomer(){
     +'<div class="saletype"><button class="'+(cart.custMode==="existing"?"sel":"")+'" onclick="custModeSet(\'existing\')">'+icon("users",26)+'Existing Customer<small>List se chuno</small></button>'
     +'<button class="'+(cart.custMode==="new"?"sel":"")+'" onclick="custModeSet(\'new\')">'+icon("plus",26)+'New Customer<small>Naam likh kar add karo</small></button></div>';
   if(cart.custMode==="existing"){
-    if(!state.customers.length)h+='<div class="card empty">Abhi koi customer nahi hai — New Customer se pehla customer add karo.</div>';
-    h+=state.customers.slice().sort(function(a,b){return custBalance(b)-custBalance(a);}).map(function(c){
+    if(!shopCustomers().length)h+='<div class="card empty">Abhi koi customer nahi hai — New Customer se pehla customer add karo.</div>';
+    h+=shopCustomers().slice().sort(function(a,b){return custBalance(b)-custBalance(a);}).map(function(c){
       var bal=custBalance(c);
       return '<button class="custrow'+(cart.customerId===c.id?' sel':'')+'" onclick="pickCustomer(\''+c.id+'\')"><span class="radio">'+(cart.customerId===c.id?icon("check",14):"")+'</span><span style="flex:1;min-width:0">'+esc(c.name)+'<br><small class="muted" style="font-weight:600">'+(bal>0?"Baqi udhaar "+rs(bal):"Koi baqi nahi")+'</small></span></button>';
     }).join("");
@@ -1151,12 +1189,12 @@ function undoSale(id){
 /* ---------- Udhaar Book ---------- */
 function renderUdhaar(){
   if(openCustomerId)return renderCustomer();
-  var list=state.customers.slice().sort(function(a,b){return custBalance(b)-custBalance(a);})
+  var list=shopCustomers().slice().sort(function(a,b){return custBalance(b)-custBalance(a);})
     .filter(function(c){var b=custBalance(c);return udhaarTab==="all"||(udhaarTab==="due"?b>0:b<=0);});
   var h='<div class="tabs">'+[["all","All"],["due","Due"],["paid","Paid"]].map(function(t){return '<button class="'+(udhaarTab===t[0]?'sel':'')+'" onclick="udhaarTab=\''+t[0]+'\';render()">'+t[1]+'</button>';}).join("")+'</div>'
     +'<div class="duo"><div class="minicard"><span class="mic">'+icon("wallet",24)+'</span><span><span class="ml">Kul udhaar baqi</span><br><span class="mv">'+rs(totalUdhaar())+'</span></span></div>'
-    +'<div class="minicard"><span class="mic">'+icon("users",24)+'</span><span><span class="ml">Customers</span><br><span class="mv">'+state.customers.length+'</span></span></div></div>';
-  if(!list.length)h+='<div class="card empty">'+(state.customers.length?"Is tab mein koi customer nahi.":"Abhi koi customer nahi. Udhaar sale par customer khud ban jata hai.")+'</div>';
+    +'<div class="minicard"><span class="mic">'+icon("users",24)+'</span><span><span class="ml">Customers</span><br><span class="mv">'+shopCustomers().length+'</span></span></div></div>';
+  if(!list.length)h+='<div class="card empty">'+(shopCustomers().length?"Is tab mein koi customer nahi.":"Abhi koi customer nahi. Udhaar sale par customer khud ban jata hai.")+'</div>';
   h+=list.map(function(c){
     var bal=custBalance(c);
     return '<div class="crow"><div class="avatar" onclick="openCustomer(\''+c.id+'\')">'+esc((c.name||"?").charAt(0).toUpperCase())+'</div>'
@@ -1165,7 +1203,7 @@ function renderUdhaar(){
       +(bal>0?'<button class="paybtn" onclick="payModal(\''+c.id+'\')">Pay</button>':'<span class="badge ok" style="margin:0">Paid</span>')+'</div>';
   }).join("");
   var hist=[];
-  state.customers.forEach(function(c){c.entries.forEach(function(e){hist.push({c:c,e:e});});});
+  shopCustomers().forEach(function(c){c.entries.forEach(function(e){hist.push({c:c,e:e});});});
   hist.sort(function(a,b){return new Date(b.e.date)-new Date(a.e.date);});
   var hq=histQ.toLowerCase();
   if(hq)hist=hist.filter(function(x){return (x.c.name+" "+(x.e.note||"")+" "+(x.e.items?x.e.items.map(function(i){return i.productName+" "+i.company;}).join(" "):"")).toLowerCase().indexOf(hq)>=0;});
@@ -1197,7 +1235,7 @@ function saveCustomer(){
   var due=document.getElementById("custDue").value;
   if(!name){toast("Customer ka naam likho");return;}
   if(state.customers.some(function(x){return x.name.toLowerCase()===name.toLowerCase();})){toast("Ye customer pehle se hai");return;}
-  var c={id:uid(),name:name,dueDate:due||"",entries:[]};
+  var c={id:uid(),ownerId:state.userId,shopId:state.shopType,name:name,dueDate:due||"",entries:[]};
   if(amt>0)c.entries.push({id:uid(),date:new Date().toISOString(),type:"udhaar",amount:amt,note:"Shuru ka udhaar"});
   state.customers.push(c);save();closeModal();render();toast("Customer add ho gaya");
 }
@@ -1309,7 +1347,7 @@ function renderReport(){
    Login ho jaye to naam/email/photo isi device par save rehte hain, dobara khulne par seedha app.
    Note: data hamesha isi device par rehta hai, Google login se cloud sync nahi hota. */
 var GOOGLE_CLIENT_ID = "556072862840-gqe3q1484agouue2dk6cdbmf791dit44.apps.googleusercontent.com";
-var APP_VERSION="1.1.8";var VERSION_URL="https://arslanmuhammad6670-alt.github.io/retalio/version.json";var APK_URL="https://arslanmuhammad6670-alt.github.io/retalio/retalio.apk";var WEB_APP_URL="https://arslanmuhammad6670-alt.github.io/retalio/app/"; // Retalio project (arsalgpt66@gmail.com), origins: http://localhost, http://127.0.0.1
+var APP_VERSION="1.2.0";var VERSION_URL="https://arslanmuhammad6670-alt.github.io/retalio/version.json";var APK_URL="https://arslanmuhammad6670-alt.github.io/retalio/retalio.apk";var WEB_APP_URL="https://arslanmuhammad6670-alt.github.io/retalio/app/"; // Retalio project (arsalgpt66@gmail.com), origins: http://localhost, http://127.0.0.1
 var googleProfile=null,guestEntered=false,googleLoading=false,googleReady=false;
 try{googleProfile=JSON.parse(localStorage.getItem("retalio-google-profile")||"null");}catch(e){}
 if(googleProfile&&!googleProfile.email)googleProfile=null;
@@ -1438,6 +1476,10 @@ function renderAccount(){
   var h='<div style="text-align:center;padding:6px 0 16px">'
     +(googleProfile&&googleProfile.picture?'<img src="'+esc(googleProfile.picture)+'" alt="" style="width:68px;height:68px;border-radius:50%;object-fit:cover">':'<div class="avatar big">'+icon("user",34)+'</div>')
     +'<h2 style="font-size:18px;font-weight:800;margin-top:9px">'+esc(state.ownerName||(googleProfile&&googleProfile.name)||"Shop Owner")+'</h2><div class="muted">Shop Owner · '+esc(shopName())+(customShopName()?' ('+esc(shopTypeName())+')':'')+(googleProfile&&googleProfile.email?'<br>'+esc(googleProfile.email):'')+'</div></div>'
+    +'<div class="card" style="text-align:center"><b>'+esc(shopName())+' ki photo</b><div style="margin:12px 0">'+(shop().photo?'<img class="acct-shop-photo" src="'+shop().photo+'" alt="Shop photo">':'<div class="muted">Abhi shop ki photo nahi lagi</div>')+'</div>'
+    +'<label class="btn block" style="cursor:pointer">'+icon("camera",19)+(shop().photo?'Shop Photo Badlo':'Shop Photo Lagao')+'<input type="file" accept="image/*" style="display:none" onchange="shopPhotoPicked(this)"></label>'
+    +(shop().photo?'<button class="btn danger block" style="margin-top:10px" onclick="removeShopPhoto()">Photo Hatao</button>':'')
+    +'<div class="muted" style="margin-top:10px">Photo isi device par save hogi, homepage par shop ke naam ke sath dikhegi.</div></div>'
     +'<div class="menu">'
     +'<button onclick="shopSwitchModal()">'+icon("store",21)+'My Shops<span class="chev">'+icon("chevR",18)+'</span></button>'
     +'<button onclick="exportBackup()">'+icon("download",21)+'Backup Data<span class="chev">'+icon("chevR",18)+'</span></button>'
@@ -1485,7 +1527,7 @@ function helpModal(){
   openModal('<h3>Help &amp; Support</h3><p class="muted" style="margin-top:6px">1. Stock mein har product ki quantity aur price likho.<br>2. Sale karein se cart mein items add karo. Naqdi Sale dabate hi sale ho jayegi. Udhaar Sale par pehle Existing ya New Customer chuno/add karo, phir Product Sale Karo dabao — sale khate mein bhi likh jayegi aur stock khud kam hoga.<br>3. Udhaar Book mein customer ka khata aur wapas payment likho.<br>4. Account se waqt par backup download karte raho.</p><button class="btn block" style="margin-top:18px" onclick="closeModal()">Theek Hai</button>');
 }
 function exportBackup(){
-  var blob=new Blob([JSON.stringify(state,null,2)],{type:"application/json"});
+  var blob=new Blob([DB.exportData(state)],{type:"application/json"});
   var a=document.createElement("a");a.href=URL.createObjectURL(blob);
   a.download="retalio-backup-"+todayStr()+".json";
   document.body.appendChild(a);a.click();a.remove();
