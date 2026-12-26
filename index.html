@@ -20,8 +20,6 @@
   .hero p{margin-top:16px;font-size:17px;color:#3d5547;max-width:640px}
   .badge{display:inline-block;margin-top:22px;background:#065F46;color:#fff;font-weight:700;font-size:14px;padding:10px 18px;border-radius:999px}
   .badge b{color:#A3E635}
-  .cta{display:inline-block;margin-top:22px;margin-left:12px;background:#A3E635;color:#065F46;font-weight:800;font-size:15px;padding:12px 26px;border-radius:999px;text-decoration:none;box-shadow:0 4px 16px rgba(163,230,53,.45)}
-  .cta:hover{background:#bef264}
   .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;padding:12px 0 40px}
   .card{background:#fff;border-radius:18px;padding:22px;box-shadow:0 2px 14px rgba(6,95,70,.07)}
   .card .ic{width:42px;height:42px;border-radius:12px;background:#ecfccb;display:flex;align-items:center;justify-content:center;margin-bottom:12px}
@@ -34,6 +32,13 @@
   footer{border-top:1px solid #dde8de;padding:24px 0 36px;font-size:14px;color:#4b6557;display:flex;flex-wrap:wrap;gap:10px 26px;align-items:center}
   footer a{color:#065F46;font-weight:600;text-decoration:none}
   footer a:hover{text-decoration:underline}
+  .dl{display:flex;flex-wrap:wrap;gap:14px;margin-top:26px}
+  .dl a{display:inline-flex;flex-direction:column;gap:2px;text-decoration:none;border-radius:16px;padding:15px 22px;font-weight:800;font-size:16px}
+  .dl a small{font-weight:600;font-size:12.5px;opacity:.85}
+  .dl .web{background:#A3E635;color:#12351f}
+  .dl .and{background:#065F46;color:#fff}
+  .dl .win{background:#fff;color:#065F46;border:2px solid #065F46}
+  .steps{margin-top:16px;font-size:14px;color:#3d5547;max-width:680px}
 </style>
 </head>
 <body>
@@ -47,7 +52,12 @@
     <h1>Smart Shop Management<br>for <em>Smart Business</em></h1>
     <p>Retalio chhoti dukaanon ke liye asaan shop management app hai. Products pehle se listed miltay hain — shopkeeper sirf quantity aur price likhta hai, sale par stock khud kam ho jata hai, aur udhaar ka khata khud sambhal jata hai. No heavy accounting, no mushkil setup.</p>
     <span class="badge">Apni Dukaan Ko Banayein <b>Smart!</b></span>
-    <a class="cta" href="app/">App Kholein &rarr;</a>
+    <div class="dl">
+      <a class="web" href="app/">App Kholein →<small>Browser mein, Google login ke sath</small></a>
+      <a class="and" href="download/retalio.apk" download>Download for Android<small>Version 1.1.1 · 1.7 MB · APK</small></a>
+      <a class="win" href="download/Retalio-Windows-Setup.bat" download>Download for Windows<small>Version 1.0.0 · Setup file, app khud download hogi (88 MB)</small></a>
+    </div>
+    <p class="steps"><b>Android:</b> APK download karke install karein, phone "unknown apps allow" mange to Allow kar dein. <b>Windows:</b> Setup file download karke double-click karein — app khud download hokar khul jayegi. Windows warning aye to "More info" phir "Run anyway" dabayein.</p>
   </section>
 
   <section class="grid">
