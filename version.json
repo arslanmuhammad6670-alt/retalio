@@ -1,8 +1,8 @@
 {
   "app": "Retalio",
-  "latestVersion": "1.1.3",
-  "versionCode": 5,
+  "latestVersion": "1.1.4",
+  "versionCode": 6,
   "apkUrl": "https://arslanmuhammad6670-alt.github.io/retalio/retalio.apk",
   "webAppUrl": "https://arslanmuhammad6670-alt.github.io/retalio/app/",
-  "notes": "Sale flow asan: Naqdi Sale dabate hi sale ho jati hai aur 'Sale ho gayi' confirmation ata hai. Udhaar Sale par pehle Existing ya New Customer chuno/add karo, phir Product Sale Karo dabao."
+  "notes": "Ab shop select karne ke baad apni shop ka naam likhna hai — yehi naam homepage par bara dikhega. Har shop ka alag naam save hota hai, Settings se badal bhi sakte hain."
 }
