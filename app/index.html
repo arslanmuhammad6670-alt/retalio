@@ -30,7 +30,10 @@ main{max-width:560px;margin:0 auto;padding:14px 15px 10px}
 .hicon .bdg{position:absolute;top:-4px;right:-6px;background:var(--red);color:#fff;font-size:10.5px;font-weight:800;min-width:18px;height:18px;border-radius:999px;display:flex;align-items:center;justify-content:center;padding:0 4px}
 .greetrow{max-width:560px;margin:12px auto 0;display:flex;align-items:flex-start;gap:10px}
 .greet{font-size:17px;font-weight:800;letter-spacing:-.3px;line-height:1.25}
-.shopdrop{display:flex;align-items:center;gap:6px;color:#2C4237;font-size:13.5px;font-weight:600;margin-top:3px;padding:2px 0}
+.shopdrop{display:flex;align-items:center;gap:6px;color:#123528;font-size:15.5px;font-weight:800;letter-spacing:-.2px;margin-top:3px;padding:2px 0;text-align:left}
+.greetrow>div:first-child{flex:1;min-width:0}
+.shopdrop{max-width:100%}
+.shopdrop small{display:block;font-size:11.5px;font-weight:600;color:#5B6B62;letter-spacing:0}
 .shopdrop .ic{color:var(--em)}
 .datepill{margin-left:auto;background:#E4F5D8;color:#2F5D1E;font-size:11.5px;font-weight:700;padding:6px 10px;border-radius:10px;display:flex;gap:6px;align-items:center;white-space:nowrap}
 /* Green appbar (inner screens) */
@@ -423,7 +426,7 @@ function inferCat(name,type){
 }
 function seedProducts(type){return CATALOG[type].map(function(p){return{id:uid(),name:p[0],company:p[1],qty:0,price:0,purchasePrice:0,category:inferCat(p[0],type)};});}
 var CATALOG_V1_COUNTS={mobile:49,medical:49,kiryana:53,spare:50,cosmetics:48};
-function blankState(){var shops={};SHOP_TYPES.forEach(function(s){shops[s.id]={products:seedProducts(s.id),sales:[],saleSeq:0};});return{shopType:null,shops:shops,customers:[],ownerName:"",lowThreshold:3,catalogVersion:2};}
+function blankState(){var shops={};SHOP_TYPES.forEach(function(s){shops[s.id]={name:"",products:seedProducts(s.id),sales:[],saleSeq:0};});return{shopType:null,shops:shops,customers:[],ownerName:"",lowThreshold:3,catalogVersion:2};}
 function safeId(id){return /^[A-Za-z0-9_-]+$/.test(id||"")?id:uid();}
 function num0(v){v=parseFloat(v);return isFinite(v)&&v>0?v:0;}
 function migrate(st){
@@ -436,7 +439,8 @@ function migrate(st){
   var mergeNew=(st.catalogVersion||1)<2;
   SHOP_TYPES.forEach(function(s){
     var sh=st.shops[s.id];
-    if(!sh||typeof sh!=="object")sh=st.shops[s.id]={products:seedProducts(s.id),sales:[],saleSeq:0};
+    if(!sh||typeof sh!=="object")sh=st.shops[s.id]={name:"",products:seedProducts(s.id),sales:[],saleSeq:0};
+    sh.name=typeof sh.name==="string"?sh.name.trim():"";
     if(!Array.isArray(sh.products))sh.products=seedProducts(s.id);
     if(!Array.isArray(sh.sales))sh.sales=[];
     var idMap={};
@@ -493,7 +497,9 @@ var tab="home",searchQ="",histQ="",catSel="All",openCustomerId=null,udhaarTab="a
 var cart=null;
 function shop(){return state.shops[state.shopType];}
 function shopObj(){return SHOP_TYPES.filter(function(x){return x.id===state.shopType;})[0];}
-function shopName(){var s=shopObj();return s?s.name:"";}
+function shopTypeName(){var s=shopObj();return s?s.name:"";}
+function customShopName(){var sh=state.shopType?state.shops[state.shopType]:null;return sh&&sh.name?sh.name:"";}
+function shopName(){return customShopName()||shopTypeName();}
 function rs(n){return "Rs "+Number(n||0).toLocaleString("en-PK",{maximumFractionDigits:2});}
 function jsStr(v){return "'"+String(v==null?"":v).replace(/\\/g,"\\\\").replace(/'/g,"\\'").replace(/"/g,"\\x22").replace(/</g,"\\x3c")+"'";}
 function balLabel(bal){return bal<0?"Advance: "+rs(-bal):rs(bal);}
@@ -750,7 +756,7 @@ var TABS=[{id:"home",label:"Home",icon:"home"},{id:"products",label:"Stock",icon
 document.getElementById("navin").innerHTML=TABS.map(function(t){return '<button data-tab="'+t.id+'" onclick="goTab(\''+t.id+'\')">'+icon(t.icon,23)+'<span>'+t.label+'</span></button>';}).join("");
 function datePill(){return new Date().toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short",year:"numeric"});}
 function renderHeader(){
-  if(!state.shopType){
+  if(!state.shopType||!customShopName()){
     hdr.innerHTML='<div class="hhead"><div class="wrap"><div><div class="brandrow"><img class="brandlogo" src="logo.png" alt="Retalio logo"><div class="wordmark">Retalio<i>.</i></div></div><div class="muted" style="margin-top:4px">Smart Shop Management for Smart Business</div></div></div></div>';
     return;
   }
@@ -760,7 +766,7 @@ function renderHeader(){
       +'<div class="hicons"><button class="hicon" onclick="goProductsLow()" aria-label="Low stock alerts">'+icon("bell",25)+(low?'<span class="bdg">'+low+'</span>':'')+'</button>'
       +'<button class="hicon" onclick="settingsModal()" aria-label="Settings">'+icon("gear",25)+'</button></div></div>'
       +'<div class="greetrow"><div><div class="greet">Assalam-o-Alaikum</div>'
-      +'<button class="shopdrop" onclick="shopSwitchModal()">'+icon("store",18)+esc(shopName())+icon("chevD",16)+'</button></div>'
+      +'<button class="shopdrop" onclick="shopSwitchModal()">'+icon("store",20)+'<span>'+esc(shopName())+'<small>'+esc(shopTypeName())+'</small></span>'+icon("chevD",16)+'</button></div>'
       +'<div class="datepill">'+icon("cal",16)+datePill()+'</div></div></div>';
     return;
   }
@@ -777,10 +783,11 @@ function render(){
     document.getElementById("tabbar").style.display="none";
     hdr.innerHTML="";renderLogin();return;
   }
-  document.getElementById("tabbar").style.display=state.shopType?"flex":"none";
+  document.getElementById("tabbar").style.display=(state.shopType&&customShopName())?"flex":"none";
   document.querySelectorAll("#navin button").forEach(function(b){b.classList.toggle("active",b.getAttribute("data-tab")===tab&&!sellScreen);});
   renderHeader();
   if(!state.shopType)return renderPicker();
+  if(!customShopName())return renderShopName();
   if(sellScreen)return renderSell();
   if(tab==="home")renderHome();
   else if(tab==="products")renderProducts();
@@ -794,13 +801,32 @@ function goProductsLow(){tab="products";sellScreen=false;openCustomerId=null;sto
 function shopCardsHTML(){
   return '<div class="shopgrid">'+SHOP_TYPES.map(function(s){
     var cur=s.id===state.shopType;
-    return '<button class="shopcard'+(cur?' current':'')+'" onclick="pickShop(\''+s.id+'\')"><span class="s-ic">'+icon(s.icon,25)+'</span><span class="s-name">'+esc(s.name)+'</span><small>'+esc(s.ur)+'</small><span class="s-count">'+(cur?"Abhi ye shop hai":CATALOG[s.id].length+" products ready")+'</span></button>';
+    return '<button class="shopcard'+(cur?' current':'')+'" onclick="pickShop(\''+s.id+'\')"><span class="s-ic">'+icon(s.icon,25)+'</span><span class="s-name">'+esc(s.name)+'</span><small>'+esc(s.ur)+'</small><span class="s-count">'+(state.shops[s.id]&&state.shops[s.id].name?esc(state.shops[s.id].name):(cur?"Abhi ye shop hai":CATALOG[s.id].length+" products ready"))+'</span></button>';
   }).join("")+'</div>';
 }
 function renderPicker(){
   app.innerHTML='<h2 style="font-size:19px;font-weight:800;margin:4px 2px">Apni shop select karo</h2><p class="muted" style="margin:0 2px 16px">Us type ke products pehle se listed milenge — aap sirf apni quantity aur price likhna. Baqi shop types batch by batch add hoti jayengi.</p>'+shopCardsHTML();
 }
-function pickShop(id){state.shopType=id;catSel="All";searchQ="";save();closeModal();tab="home";sellScreen=false;render();toast(shopName()+" select ho gayi");}
+function pickShop(id){state.shopType=id;catSel="All";searchQ="";save();closeModal();tab="home";sellScreen=false;openCustomerId=null;render();if(customShopName())toast(shopName()+" select ho gayi");}
+function renderShopName(){
+  app.innerHTML='<div class="login"><div class="login-card">'
+    +'<img class="login-logo" src="logo.png" alt="Retalio logo">'
+    +'<h2 style="font-size:19px;font-weight:800;margin:6px 0 4px">Apni shop ka naam likhein</h2>'
+    +'<p class="muted" style="margin:0 0 18px">'+esc(shopTypeName())+' select ho gayi hai. Ab apni dukaan ka naam likho — yehi naam homepage par dikhega.</p>'
+    +'<label style="text-align:left">Shop ka naam</label>'
+    +'<input id="shopNameInput" placeholder="Masalan: Arslan Mobile Shop" maxlength="60" autocomplete="off" onkeydown="if(event.key===\'Enter\')saveShopName()">'
+    +'<div id="shopNameErr" style="color:#B3261E;font-size:13px;font-weight:600;margin-top:8px;display:none">Shop ka naam likhna lazmi hai — naam likh kar Agay Barhein dabao.</div>'
+    +'<button class="btn block" style="margin-top:18px" onclick="saveShopName()">Agay Barhein'+icon("chevR",18)+'</button>'
+    +'<button class="btn secondary block" style="margin-top:10px" onclick="state.shopType=null;save();render()">Wapas — Shop Type Badlo</button>'
+    +'</div></div>';
+  var n=document.getElementById("shopNameInput");if(n)n.focus();
+}
+function saveShopName(){
+  var n=document.getElementById("shopNameInput");
+  var v=n?n.value.trim():"";
+  if(!v){var e=document.getElementById("shopNameErr");if(e)e.style.display="block";if(n)n.focus();toast("Shop ka naam likho pehle");return;}
+  shop().name=v;save();tab="home";sellScreen=false;render();toast("Khush amdeed — "+v);
+}
 function shopSwitchModal(){openModal('<h3>Shop badlo</h3><p class="muted" style="margin-bottom:15px">Shop badalne se kisi shop ka data delete nahi hota.</p>'+shopCardsHTML());}
 /* ---------- Home ---------- */
 function heroBars(){
@@ -1236,7 +1262,7 @@ function renderReport(){
    Login ho jaye to naam/email/photo isi device par save rehte hain, dobara khulne par seedha app.
    Note: data hamesha isi device par rehta hai, Google login se cloud sync nahi hota. */
 var GOOGLE_CLIENT_ID = "556072862840-gqe3q1484agouue2dk6cdbmf791dit44.apps.googleusercontent.com";
-var APP_VERSION="1.1.3";var VERSION_URL="https://arslanmuhammad6670-alt.github.io/retalio/version.json";var APK_URL="https://arslanmuhammad6670-alt.github.io/retalio/retalio.apk";var WEB_APP_URL="https://arslanmuhammad6670-alt.github.io/retalio/app/"; // Retalio project (arsalgpt66@gmail.com), origins: http://localhost, http://127.0.0.1
+var APP_VERSION="1.1.4";var VERSION_URL="https://arslanmuhammad6670-alt.github.io/retalio/version.json";var APK_URL="https://arslanmuhammad6670-alt.github.io/retalio/retalio.apk";var WEB_APP_URL="https://arslanmuhammad6670-alt.github.io/retalio/app/"; // Retalio project (arsalgpt66@gmail.com), origins: http://localhost, http://127.0.0.1
 var googleProfile=null,guestEntered=false,googleLoading=false,googleReady=false;
 try{googleProfile=JSON.parse(localStorage.getItem("retalio-google-profile")||"null");}catch(e){}
 if(googleProfile&&!googleProfile.email)googleProfile=null;
@@ -1362,7 +1388,7 @@ function googleSignOut(){
 function renderAccount(){
   var h='<div style="text-align:center;padding:6px 0 16px">'
     +(googleProfile&&googleProfile.picture?'<img src="'+esc(googleProfile.picture)+'" alt="" style="width:68px;height:68px;border-radius:50%;object-fit:cover">':'<div class="avatar big">'+icon("user",34)+'</div>')
-    +'<h2 style="font-size:18px;font-weight:800;margin-top:9px">'+esc(state.ownerName||(googleProfile&&googleProfile.name)||"Shop Owner")+'</h2><div class="muted">Shop Owner · '+esc(shopName())+(googleProfile&&googleProfile.email?'<br>'+esc(googleProfile.email):'')+'</div></div>'
+    +'<h2 style="font-size:18px;font-weight:800;margin-top:9px">'+esc(state.ownerName||(googleProfile&&googleProfile.name)||"Shop Owner")+'</h2><div class="muted">Shop Owner · '+esc(shopName())+(customShopName()?' ('+esc(shopTypeName())+')':'')+(googleProfile&&googleProfile.email?'<br>'+esc(googleProfile.email):'')+'</div></div>'
     +'<div class="menu">'
     +'<button onclick="shopSwitchModal()">'+icon("store",21)+'My Shops<span class="chev">'+icon("chevR",18)+'</span></button>'
     +'<button onclick="exportBackup()">'+icon("download",21)+'Backup Data<span class="chev">'+icon("chevR",18)+'</span></button>'
@@ -1390,12 +1416,15 @@ function checkUpdate(){
   }).catch(function(){openModal('<h3>App Update</h3><p class="muted" style="margin-top:6px">Update check nahi ho saka — internet check karke dobara koshish karo.</p><button class="btn block" style="margin-top:18px" onclick="closeModal()">Theek Hai</button>');});
 }
 function settingsModal(){
-  openModal('<h3>App Settings</h3><label>Owner ka naam</label><input id="setOwner" value="'+esc(state.ownerName||"")+'" placeholder="Masalan: apna naam likho">'
+  openModal('<h3>App Settings</h3><label>Shop ka naam ('+esc(shopTypeName())+')</label><input id="setShopName" value="'+esc(customShopName())+'" placeholder="Masalan: Arslan Mobile Shop" maxlength="60">'
+    +'<label>Owner ka naam</label><input id="setOwner" value="'+esc(state.ownerName||"")+'" placeholder="Masalan: apna naam likho">'
     +'<label>Low-stock alert (qty is se kam ho to)</label><input id="setLow" type="number" min="1" max="50" inputmode="numeric" value="'+state.lowThreshold+'">'
     +'<button class="btn block" style="margin-top:20px" onclick="saveSettings()">'+icon("check",19)+'Save Karo</button>'
     +'<button class="btn secondary block" style="margin-top:10px" onclick="closeModal()">Band Karo</button>');
 }
 function saveSettings(){
+  var sn=document.getElementById("setShopName");
+  if(sn&&state.shopType){var v=sn.value.trim();if(!v){toast("Shop ka naam khaali nahi ho sakta");sn.focus();return;}shop().name=v;}
   state.ownerName=document.getElementById("setOwner").value.trim();
   state.lowThreshold=Math.min(50,Math.max(1,parseInt(document.getElementById("setLow").value,10)||3));
   save();closeModal();render();toast("Settings save ho gayin");
