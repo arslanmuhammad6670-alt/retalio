@@ -1347,17 +1347,33 @@ function renderReport(){
    Login ho jaye to naam/email/photo isi device par save rehte hain, dobara khulne par seedha app.
    Note: data hamesha isi device par rehta hai, Google login se cloud sync nahi hota. */
 var GOOGLE_CLIENT_ID = "556072862840-gqe3q1484agouue2dk6cdbmf791dit44.apps.googleusercontent.com";
-var APP_VERSION="1.2.1";var VERSION_URL="https://retalio.top/version.json";var APK_URL="https://retalio.top/download/retalio.apk";var WEB_APP_URL="https://retalio.top/app/"; // Retalio project (arsalgpt66@gmail.com), origins: http://localhost, http://127.0.0.1
+var APP_VERSION="1.2.2";var VERSION_URL="https://retalio.top/version.json";var APK_URL="https://retalio.top/download/retalio.apk";var WEB_APP_URL="https://retalio.top/app/"; // Retalio project (arsalgpt66@gmail.com), origins: http://localhost, http://127.0.0.1
 var googleProfile=null,guestEntered=false,googleLoading=false,googleReady=false;
 try{googleProfile=JSON.parse(localStorage.getItem("retalio-google-profile")||"null");}catch(e){}
 if(googleProfile&&!googleProfile.email)googleProfile=null;
 window.addEventListener("load",function(){setTimeout(handleGoogleRedirectReturn,50);});
+/* APK ke andar app file:// se chalti hai — Google file:// origin kabhi allow nahi karta
+   (Error 400 invalid_request, origin=file://). Is liye APK mein login browser ke zariye
+   https://retalio.top/app/ par hota hai aur profile deep link se wapas app mein ati hai.
+   Data (localStorage) APK ke andar hi rehta hai — origin nahi badla, purana data mehfooz. */
+function isApkFile(){return location.protocol==="file:"||!!window.RetalioAndroid;}
+function apkBrowserLogin(){
+  openModal('<h3>Google Login Browser Mein Hoga</h3><p class="muted" style="margin-top:6px">App ke andar Google login nahi chalta (Google ki pabandi hai). Neeche wala button dabao — phone ke browser mein <b>retalio.top</b> khulega, wahan Google login karo, phir <b>"App Mein Wapas Jao"</b> dabana, login app mein aa jayega. Aap ka shop data app ke andar hi rahega, kuch ghayab nahi hoga.</p><a class="btn block" style="margin-top:16px;text-decoration:none" href="'+WEB_APP_URL+'?apklogin=1">Browser Mein Login Karo</a><button class="btn outline block" style="margin-top:10px" onclick="closeModal()">Baad Mein</button>');
+}
+function apkReturnModal(){
+  if(!googleAccessToken)return;
+  openModal('<h3>Login Ho Gaya ✅</h3><p class="muted" style="margin-top:6px">Ab neeche wala button dabao, Retalio app mein wapas chale jaoge aur wahan bhi login ho jayega.</p><a class="btn block" style="margin-top:16px;text-decoration:none" href="retalio://login#access_token='+encodeURIComponent(googleAccessToken)+'">App Mein Wapas Jao</a><button class="btn outline block" style="margin-top:10px" onclick="closeModal()">Yahin Browser Mein Chalao</button>');
+}
+/* APK deep link se token aye to profile verify karke set karo (MainActivity bulata hai) */
+window.retalioLoginToken=function(t){if(t)onGoogleToken({access_token:t});};
 function enterGuest(){guestEntered=true;render();}
 function googleAreaHtml(id){
   if(!GOOGLE_CLIENT_ID){
     return '<button class="btn block" disabled>Login with Google — Client ID chahiye</button>'
       +'<div class="login-note">Asal Google login ke liye Google Cloud se apna Client ID bana kar index.html mein dalna hoga (README mein step-by-step hai). Tab tak baghair login app poori chalegi, data isi device par save hoga.</div>';
   }
+  if(isApkFile())return '<button class="btn block" id="'+id+'" onclick="startGoogleLogin()">'+icon("user",19)+'Login with Google (browser mein khulega)</button>'
+    +'<div class="login-note">App ke andar Google login nahi chalta, is liye login phone ke browser mein retalio.top par hoga aur phir app mein wapas aa jayega. Data app ke andar hi rahega.</div>';
   return '<button class="btn block" id="'+id+'" onclick="startGoogleLogin()">'+icon("user",19)+'Login with Google</button>'
     +'<div class="login-wait" id="loginWait">Google dair laga raha hai… internet slow ho sakta hai. Thora intezar karo, ya neeche "Baghair login chalao" se app abhi chala lo — data mehfooz rahega.</div>'
     +'<div class="login-note">Button dabane par mobile ki saari Gmail accounts show hongi, apna account chuno. Login sirf pehchan ke liye hai — data isi device par rehta hai, cloud sync nahi hota.</div>';
@@ -1435,6 +1451,7 @@ function loginPopupBlocked(){
   openModal('<h3>Google window nahi khuli</h3><p class="muted" style="margin-top:6px">Browser ne Google ki chhoti window rok di hai. Neeche wala button dabao — ye aap ko seedha Google ke page par le jayega, login ke baad khud app mein wapas aa jaoge.</p><button class="btn block" style="margin-top:16px" onclick="googleRedirectLogin()">Google Page Par Login Karo</button><button class="btn outline block" style="margin-top:10px" onclick="closeModal()">Baad Mein</button>');
 }
 function googleRedirectLogin(){
+  if(isApkFile()){apkBrowserLogin();return;}
   var redirect=location.origin+location.pathname;
   var url="https://accounts.google.com/o/oauth2/v2/auth?client_id="+encodeURIComponent(GOOGLE_CLIENT_ID)
     +"&redirect_uri="+encodeURIComponent(redirect)
@@ -1444,6 +1461,9 @@ function googleRedirectLogin(){
   location.href=url;
 }
 function handleGoogleRedirectReturn(){
+  try{if(location.search.indexOf("apklogin=1")>=0)sessionStorage.setItem("retalio-apklogin","1");}catch(e){}
+  /* APK se aye hain aur hash mein token nahi — login khud shuru karo (popup roka gaya to redirect wala rasta khulega) */
+  if(location.search.indexOf("apklogin=1")>=0&&(!location.hash||location.hash.indexOf("access_token=")<0)){setTimeout(startGoogleLogin,600);return;}
   if(!location.hash||location.hash.indexOf("access_token=")<0)return;
   var h={};location.hash.slice(1).split("&").forEach(function(kv){var i=kv.indexOf("=");if(i>0)h[kv.slice(0,i)]=decodeURIComponent(kv.slice(i+1));});
   history.replaceState(null,"",location.pathname+location.search);
@@ -1468,6 +1488,7 @@ function stopLoginWait(){
 }
 function startGoogleLogin(){
   if(!GOOGLE_CLIENT_ID){toast("Google Client ID nahi laga");return;}
+  if(isApkFile()){apkBrowserLogin();return;}
   /* Client tayyar ho to usi click mein popup kholo — der hui to mobile Chrome popup rok deta hai */
   if(ensureTokenClient()){startLoginWait();googleTokenClient.requestAccessToken({prompt:"select_account"});return;}
   startLoginWait();
@@ -1489,6 +1510,7 @@ function onGoogleToken(resp){
       if(!state.ownerName&&googleProfile.name){state.ownerName=googleProfile.name;save();}
       toast("Google login ho gaya — "+googleProfile.name);
       render();
+      try{if(sessionStorage.getItem("retalio-apklogin")==="1"){sessionStorage.removeItem("retalio-apklogin");apkReturnModal();}}catch(e){}
     })
     .catch(function(){toast("Google profile nahi mila — internet check karke dobara login karo");});
 }
