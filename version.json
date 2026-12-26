@@ -1,8 +1,8 @@
 {
   "app": "Retalio",
-  "latestVersion": "1.1.8",
-  "versionCode": 10,
+  "latestVersion": "1.2.0",
+  "versionCode": 11,
   "apkUrl": "https://arslanmuhammad6670-alt.github.io/retalio/download/retalio.apk",
   "webAppUrl": "https://arslanmuhammad6670-alt.github.io/retalio/app/",
-  "notes": "Sell screen par Naqdi/Udhaar button ab hamesha dikhenge — sale button ghayab wala bug fix."
+  "notes": "Sale button fix, shop photo lagana, aur SaaS-ready data structure."
 }
