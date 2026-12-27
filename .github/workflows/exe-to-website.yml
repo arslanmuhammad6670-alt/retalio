@@ -1,0 +1,20 @@
+name: Put EXE on website
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  copy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download EXE from release and commit to download folder
+        run: |
+          mkdir -p download
+          curl -L -o download/Retalio-Windows.exe https://github.com/arslanmuhammad6670-alt/retalio/releases/download/desktop-v1.3.6/Retalio-Windows.exe
+          ls -la download/Retalio-Windows.exe
+          git config user.name "Retalio"
+          git config user.email "hello@retalio.top"
+          git add download/Retalio-Windows.exe
+          git commit -m "Windows EXE v1.3.6 on website download folder" || echo "nothing to commit"
+          git push
