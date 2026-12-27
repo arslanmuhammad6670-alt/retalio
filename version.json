@@ -1,8 +1,8 @@
 {
   "app": "Retalio",
-  "latestVersion": "1.3.3",
-  "versionCode": 19,
+  "latestVersion": "1.3.4",
+  "versionCode": 20,
   "apkUrl": "https://retalio.top/download/retalio.apk",
   "webAppUrl": "https://retalio.top/app/",
-  "notes": "Login ke baad pehle cloud se shop aur data check hoga \u2014 uninstall ke baad bhi wohi Gmail login karne se shop khud wapas aa jayegi, dobara banani nahi paregi."
+  "notes": "Guest mode mein ab Home par wazeh warning banner hai — data sirf isi phone mein hai, Google login karo taake data cloud par mehfooz rahe. Account mein Backup Data bhi wazeh kar diya hai."
 }
