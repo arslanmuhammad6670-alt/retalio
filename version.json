@@ -1,7 +1,8 @@
 {
-  "latestVersion": "1.3.2",
-  "versionCode": 18,
+  "app": "Retalio",
+  "latestVersion": "1.3.3",
+  "versionCode": 19,
   "apkUrl": "https://retalio.top/download/retalio.apk",
   "webAppUrl": "https://retalio.top/app/",
-  "notes": "Data mehfooz update: app update par purana data kabhi nahi jayega."
+  "notes": "Login ke baad pehle cloud se shop aur data check hoga \u2014 uninstall ke baad bhi wohi Gmail login karne se shop khud wapas aa jayegi, dobara banani nahi paregi."
 }
