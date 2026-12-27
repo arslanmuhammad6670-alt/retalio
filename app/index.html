@@ -189,6 +189,13 @@ label{display:block;font-size:12.5px;font-weight:700;margin:13px 0 6px;color:#2C
 .guest-banner .gb-btn{flex:none;background:var(--em);color:#fff;font-weight:800;font-size:14px;padding:0 18px;min-height:46px;border-radius:12px;box-shadow:0 4px 14px rgba(6,95,70,.25)}
 .guest-banner .gb-btn:active{background:var(--em2)}
 @media(max-width:420px){.guest-banner{flex-wrap:wrap}.guest-banner .gb-btn{width:100%}}
+/* Auto update banner (Home) — naya version aya ho to wazeh dikhe */
+.update-banner{position:relative;background:#E7F6EC;border:1.5px solid var(--em);border-radius:var(--r);padding:13px 14px;margin-bottom:14px;display:flex;gap:11px;align-items:center;box-shadow:var(--shadow)}
+.update-banner .ub-ic{width:40px;height:40px;border-radius:50%;background:var(--em);color:#fff;display:flex;align-items:center;justify-content:center;flex:none}
+.update-banner .ub-tx{flex:1;min-width:0;color:#0B3D2A;font-size:13.5px;font-weight:650;line-height:1.5}
+.update-banner .ub-btn{flex:none;background:var(--em);color:#fff;font-weight:800;font-size:14px;padding:0 18px;min-height:46px;border-radius:12px;display:inline-flex;align-items:center;text-decoration:none;box-shadow:0 4px 14px rgba(6,95,70,.25)}
+.update-banner .ub-x{position:absolute;top:6px;right:8px;background:none;border:none;color:#0B3D2A;font-size:18px;font-weight:800;padding:6px;cursor:pointer}
+@media(max-width:420px){.update-banner{flex-wrap:wrap}.update-banner .ub-btn{width:100%;justify-content:center}}
 .thumb svg,.thumb img{width:100%;height:100%;object-fit:cover;display:block}.pvis{overflow:hidden}.pvis svg{height:100%;width:auto}.photoarea{overflow:hidden}.photoarea svg{height:100%;width:auto}
 @media(min-width:640px){.modal-bg{align-items:center;padding:20px}.modal{border-radius:24px}.pgrid{grid-template-columns:repeat(3,1fr)}}
 
@@ -1045,7 +1052,7 @@ function renderHome(){
   var low=lowList(),unset=shop().products.filter(function(p){return !p.qty&&!p.price;}).length;
   var stockItems=shop().products.reduce(function(s,p){return s+(p.qty||0);},0);
   var recent=shop().sales.slice().sort(function(a,b){return new Date(b.date)-new Date(a.date);}).slice(0,5);
-  var h=guestBannerHtml()+'<div class="hero"><div class="lbl">Aaj ki sale</div><div class="val">'+rs(total)+'</div>'+heroBars()+'<hr><div class="hero-split">'
+  var h=updateBannerHtml()+guestBannerHtml()+'<div class="hero"><div class="lbl">Aaj ki sale</div><div class="val">'+rs(total)+'</div>'+heroBars()+'<hr><div class="hero-split">'
     +'<div>'+icon("cash",26)+'<div><div class="cl">Naqdi</div><div class="cv">'+rs(cash)+'</div></div></div>'
     +'<div>'+icon("users",26)+'<div><div class="cl">Udhaar</div><div class="cv">'+rs(total-cash)+'</div></div></div></div></div>'
     +'<div class="duo"><button class="minicard" onclick="goTab(\'udhaar\')"><span class="mic">'+icon("wallet",24)+'</span><span><span class="ml">Udhaar baqi</span><br><span class="mv">'+rs(totalUdhaar())+'</span></span><span class="chev">'+icon("chevR",15)+'</span></button>'
@@ -1489,7 +1496,7 @@ function renderReport(){
    Login ho jaye to naam/email/photo isi device par save rehte hain, dobara khulne par seedha app.
    Note: data hamesha isi device par rehta hai, Google login se cloud sync nahi hota. */
 var GOOGLE_CLIENT_ID = "556072862840-gqe3q1484agouue2dk6cdbmf791dit44.apps.googleusercontent.com";
-var APP_VERSION="1.3.4";var VERSION_URL="https://retalio.top/version.json";var APK_URL="https://retalio.top/download/retalio.apk";var WEB_APP_URL="https://retalio.top/app/"; // Retalio project (arsalgpt66@gmail.com), origins: http://localhost, http://127.0.0.1
+var APP_VERSION="1.3.5";var VERSION_URL="https://retalio.top/version.json";var APK_URL="https://retalio.top/download/retalio.apk";var WEB_APP_URL="https://retalio.top/app/"; // Retalio project (arsalgpt66@gmail.com), origins: http://localhost, http://127.0.0.1
 var googleProfile=null,guestEntered=false,googleLoading=false,googleReady=false;
 var fbGate=null,fbCloudChecked=false,fbLastError=""; /* login ke baad cloud check gate: shop select sirf cloud khaali confirm hone par */
 try{googleProfile=JSON.parse(localStorage.getItem("retalio-google-profile")||"null");}catch(e){}
@@ -1701,6 +1708,43 @@ function renderAccount(){
   app.innerHTML=h;initGoogle("gBtnAccount");
 }
 function cmpVer(a,b){var x=String(a).split(".").map(Number),y=String(b).split(".").map(Number);for(var i=0;i<3;i++){if((x[i]||0)>(y[i]||0))return 1;if((x[i]||0)<(y[i]||0))return -1;}return 0;}
+/* ---------- Auto update check ----------
+   Sideload APK peeche se khud install NAHI ho sakti — Android har install par
+   user ki permission lazmi mangta hai (Play Store ke baghair silent update
+   mumkin nahi). Is liye app khulne par khud check hota hai aur naya version
+   ho to Home par wazeh banner + "Update Karo" button ata hai; button APK
+   download karta hai, install ki permission user deta hai. Web version
+   hamesha latest hoti hai (refresh par naya version aa jata hai). */
+var updateInfo=null;
+function updateBannerHtml(){
+  if(!updateInfo)return "";
+  try{
+    var dis=JSON.parse(localStorage.getItem("retalio-update-dismissed")||"null");
+    if(dis&&dis.version===updateInfo.latestVersion&&dis.date===todayStr())return "";
+  }catch(e){}
+  var btn=isApkFile()
+    ?'<a class="ub-btn" href="'+esc(updateInfo.apkUrl||APK_URL)+'">Update Karo</a>'
+    :'<button class="ub-btn" onclick="location.reload()">Update Karo</button>';
+  return '<div class="update-banner" role="alert"><span class="ub-ic">'+icon("download",22)+'</span>'
+    +'<div class="ub-tx">Naya update aya hai — <b>v'+esc(updateInfo.latestVersion)+'</b> tayyar hai (aap ke paas v'+APP_VERSION+' hai). Data mehfooz rahega.</div>'
+    +btn+'<button class="ub-x" aria-label="Baad mein" onclick="dismissUpdate()">✕</button></div>';
+}
+function dismissUpdate(){
+  try{localStorage.setItem("retalio-update-dismissed",JSON.stringify({version:updateInfo?updateInfo.latestVersion:"",date:todayStr()}));}catch(e){}
+  render();
+}
+function autoUpdateCheck(){
+  if(!navigator.onLine)return;
+  fetch(VERSION_URL+"?t="+Date.now()).then(function(r){if(!r.ok)throw new Error(r.status);return r.json();}).then(function(v){
+    if(v&&v.latestVersion&&cmpVer(v.latestVersion,APP_VERSION)>0){
+      updateInfo=v;
+      var mb=document.getElementById("modalBg");
+      if(tab==="home"&&!sellScreen&&!(mb&&mb.classList.contains("open"))&&state.shopType&&customShopName())render();
+    }
+  }).catch(function(){});
+}
+window.addEventListener("online",function(){setTimeout(autoUpdateCheck,600);});
+setTimeout(autoUpdateCheck,1200);
 function checkUpdate(){
   openModal('<h3>App Update</h3><p class="muted" style="margin-top:6px">Mojooda version: <b>v'+APP_VERSION+'</b><br>Update check ho raha hai…</p>');
   if(!navigator.onLine){openModal('<h3>App Update</h3><p class="muted" style="margin-top:6px">Internet nahi hai — update check karne ke liye internet on karo, phir dobara koshish karo.</p><button class="btn block" style="margin-top:18px" onclick="closeModal()">Theek Hai</button>');return;}
