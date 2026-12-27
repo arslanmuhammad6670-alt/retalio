@@ -1,7 +1,7 @@
 Unicode True
 !include "MUI2.nsh"
 Name "Retalio"
-OutFile "Retalio-Windows.exe"
+OutFile "..\Retalio-Windows.exe"
 InstallDir "$LOCALAPPDATA\Programs\Retalio"
 InstallDirRegKey HKCU "Software\Retalio" "InstallDir"
 RequestExecutionLevel user
@@ -12,8 +12,8 @@ VIAddVersionKey "FileDescription" "Retalio Setup — Smart Shop Management"
 VIAddVersionKey "CompanyName" "Muhammad Arslan"
 VIAddVersionKey "FileVersion" "1.3.7"
 
-!define MUI_ICON "desktop-build\icon.ico"
-!define MUI_UNICON "desktop-build\icon.ico"
+!define MUI_ICON "icon.ico"
+!define MUI_UNICON "icon.ico"
 !define MUI_ABORTWARNING
 
 !insertmacro MUI_PAGE_WELCOME
@@ -28,8 +28,8 @@ VIAddVersionKey "FileVersion" "1.3.7"
 
 Section "Retalio" SecMain
   SetOutPath "$INSTDIR"
-  File /r "dist-exe\win-unpacked\*.*"
-  File "desktop-build\icon.ico"
+  File /r "..\dist-exe\win-unpacked\*.*"
+  File "icon.ico"
   WriteUninstaller "$INSTDIR\Uninstall.exe"
   WriteRegStr HKCU "Software\Retalio" "InstallDir" "$INSTDIR"
   WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\Retalio" "DisplayName" "Retalio"
