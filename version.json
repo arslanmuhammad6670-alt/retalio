@@ -1,8 +1,8 @@
 {
   "app": "Retalio",
-  "latestVersion": "1.3.4",
-  "versionCode": 20,
+  "latestVersion": "1.3.5",
+  "versionCode": 21,
   "apkUrl": "https://retalio.top/download/retalio.apk",
   "webAppUrl": "https://retalio.top/app/",
-  "notes": "Guest mode mein ab Home par wazeh warning banner hai — data sirf isi phone mein hai, Google login karo taake data cloud par mehfooz rahe. Account mein Backup Data bhi wazeh kar diya hai."
+  "notes": "Ab app khulne par khud update check hota hai — naya version ho to Home par banner aur Update Karo button aa jata hai."
 }
