@@ -1201,7 +1201,7 @@ function doSale(type,customer){
     customerId:customer?customer.id:null,customerName:customer?customer.name:null};
   shop().sales.push(sale);
   if(customer)customer.entries.push({id:uid(),date:sale.date,type:"udhaar",amount:v.total,items:v.items,note:v.items.map(function(x){return x.productName+" × "+x.qty;}).join(", "),saleId:sale.id,saleNo:sale.saleNo});
-  save();sellScreen=false;cart=null;tab="home";render();
+  save();try{if(window.__retalioCloudFlush)window.__retalioCloudFlush();}catch(e){}sellScreen=false;cart=null;tab="home";render();
   var lines=v.items.map(function(x){return '<div class="done-line"><span>'+esc(x.productName)+(x.company?' <span class="muted">('+esc(x.company)+')</span>':'')+' × '+x.qty+'</span><b>'+rs(x.amount)+'</b></div>';}).join("");
   openModal('<div class="done-ic">'+icon("check",38)+'</div>'
     +'<h3 style="text-align:center;font-size:21px">Sale ho gayi! ✅</h3>'
@@ -1499,7 +1499,7 @@ function renderReport(){
    Login ho jaye to naam/email/photo isi device par save rehte hain, dobara khulne par seedha app.
    Note: data hamesha isi device par rehta hai, Google login se cloud sync nahi hota. */
 var GOOGLE_CLIENT_ID = "556072862840-gqe3q1484agouue2dk6cdbmf791dit44.apps.googleusercontent.com";
-var APP_VERSION="1.3.6";var VERSION_URL="https://retalio.top/version.json";var APK_URL="https://retalio.top/download/retalio.apk";var WEB_APP_URL="https://retalio.top/app/"; // Retalio project (arsalgpt66@gmail.com), origins: http://localhost, http://127.0.0.1
+var APP_VERSION="1.3.7";var VERSION_URL="https://retalio.top/version.json";var APK_URL="https://retalio.top/download/retalio.apk";var WEB_APP_URL="https://retalio.top/app/"; // Retalio project (arsalgpt66@gmail.com), origins: http://localhost, http://127.0.0.1
 var googleProfile=null,guestEntered=false,googleLoading=false,googleReady=false;
 var fbGate=null,fbCloudChecked=false,fbLastError=""; /* login ke baad cloud check gate: shop select sirf cloud khaali confirm hone par */
 try{googleProfile=JSON.parse(localStorage.getItem("retalio-google-profile")||"null");}catch(e){}
@@ -1565,7 +1565,6 @@ function googleBtnHtml(){
   return '<div style="margin-top:12px">'+googleAreaHtml("gBtnAccount")+'</div>';
 }
 var googleTokenClient=null,googleAccessToken=null;
-  try{firebaseSignOutLocal();}catch(e){}
 var googleWaiters=[];
 function loadGoogleScript(cb){
   if(window.google&&google.accounts&&google.accounts.oauth2)return cb(true);
@@ -1681,6 +1680,7 @@ function onGoogleToken(resp){
     .catch(function(){toast("Google profile nahi mila — internet check karke dobara login karo");});
 }
 function googleSignOut(){
+  try{firebaseSignOutLocal();}catch(e){}
   googleProfile=null;guestEntered=false;fbGate=null;fbCloudChecked=false;sellScreen=false;openCustomerId=null;
   localStorage.removeItem("retalio-google-profile");
   if(googleAccessToken&&window.google&&google.accounts&&google.accounts.oauth2)google.accounts.oauth2.revoke(googleAccessToken,function(){});
@@ -1706,6 +1706,7 @@ function renderAccount(){
     +'<button onclick="checkUpdate()">'+icon("download",21)+'Update Check Karo<span class="muted" style="margin-left:auto;font-size:12px">v'+APP_VERSION+'</span><span class="chev">'+icon("chevR",18)+'</span></button>'
     +'</div>'
     +'<div class="card"><b>Cloud Sync</b><div class="muted" id="cloudStatus" style="margin-top:4px">'+esc(cloudStatusText())+'</div>'
+    +(googleProfile?'<button class="btn secondary block" style="margin-top:12px" onclick="cloudRefresh(true)">🔄 Cloud Se Taza Data Lao</button>':'')
     +googleBtnHtml()+'</div>'
     +'<button class="btn danger block" onclick="resetAll()">'+icon("trash",18)+'Saara Data Delete Karo</button>';
   app.innerHTML=h;initGoogle("gBtnAccount");
@@ -1813,16 +1814,19 @@ function resetAll(){
    Conflict: jis ka updatedAt naya, wahi jeet-ta hai. Har qadam try/catch mein hai —
    cloud fail ho jaye to bhi app crash nahi hogi, local data mehfooz rahega. */
 var FIREBASE_CONFIG={apiKey:"AIzaSyAXxu0ExV87svEKo1rcWpUCSvL8h7KfWEI",authDomain:"retalio-ec6ff.firebaseapp.com",projectId:"retalio-ec6ff",appId:"1:479351992029:web:d4311aeb4f2eff60b8b534"};
-var fbSession=null,fbSyncTimer=null,fbSyncing=false,fbDirty=false,fbStatus="guest",fbRetryTimer=null,fbRetryCount=0,fbLastToken=null;
+var fbSession=null,fbSyncTimer=null,fbSyncing=false,fbDirty=false,fbStatus="guest",fbRetryTimer=null,fbRetryCount=0,fbLastToken=null,fbLastSyncAt="";
+try{fbLastSyncAt=localStorage.getItem("retalio-last-sync")||"";}catch(e){}
 try{fbSession=JSON.parse(localStorage.getItem("retalio-firebase-session")||"null");}catch(e){fbSession=null;}
 if(fbSession&&(!fbSession.uid||!fbSession.refreshToken))fbSession=null;
 try{fbDirty=localStorage.getItem("retalio-cloud-dirty")==="1";}catch(e){}
 function cloudStatusText(){
   if(!googleProfile)return "Guest mode — data sirf isi phone mein hai";
-  if(fbStatus==="synced")return "✅ Cloud par save hai";
+  if(typeof fbSession!=="undefined"&&!fbSession)return "⚠️ Cloud sync band hai — dobara Google login karo, data is device mein mehfooz hai";
+  if(fbStatus==="login")return "⚠️ Login expire ho gaya — dobara Google login karo, data is device mein mehfooz hai";
+  if(fbStatus==="synced")return "✅ Cloud par save hai"+(fbLastSyncAt?" · Aakhri sync: "+fmtDT(fbLastSyncAt):"");
   if(fbStatus==="syncing")return "☁️ Cloud par save ho raha hai…";
   if(fbStatus==="offline")return "📴 Internet nahi hai — net ate hi cloud par save ho jayega";
-  if(fbStatus==="error")return "☁️ Internet slow hai — data cloud par save ho raha hai…";
+  if(fbStatus==="error")return "⚠️ Cloud par save nahi ho saka — khud dobara koshish hogi, data is device mein mehfooz hai";
   return "☁️ Cloud par save ho raha hai…";
 }
 function setCloudStatus(v){fbStatus=v;try{var el=document.getElementById("cloudStatus");if(el)el.textContent=cloudStatusText();}catch(e){}}
@@ -1838,17 +1842,21 @@ function fbFetch(url,opts,ms){
 }
 function fbSaveSession(){try{if(fbSession)localStorage.setItem("retalio-firebase-session",JSON.stringify(fbSession));else localStorage.removeItem("retalio-firebase-session");}catch(e){}}
 function fbSetDirty(v){fbDirty=v;try{if(v)localStorage.setItem("retalio-cloud-dirty","1");else localStorage.removeItem("retalio-cloud-dirty");}catch(e){}}
+function fbMarkSynced(){fbLastSyncAt=new Date().toISOString();try{localStorage.setItem("retalio-last-sync",fbLastSyncAt);}catch(e){}setCloudStatus("synced");}
 function hasRealData(st){
   try{
     if(!st)return false;
-    if(st.shopType)return true;
+    /* v1.3.7: sirf shop select karna ya shop ka naam likhna real data NAHI hai.
+       Guest mein shop select karke login karne par khaali local cloud ko
+       overwrite nahi karega — cloud wala asal data apply hoga. */
     if(st.customers&&st.customers.length)return true;
     var types=Object.keys(st.shops||{});
     for(var i=0;i<types.length;i++){var sh=st.shops[types[i]];
-      if(sh.name)return true;
       if(sh.sales&&sh.sales.length)return true;
       var ps=sh.products||[];
-      for(var j=0;j<ps.length;j++){if((ps[j].qty||0)>0||(ps[j].price||0)>0)return true;}
+      var isCustomType=!SHOP_TYPES.some(function(x){return x.id===types[i];});
+      if(isCustomType&&ps.length)return true;
+      for(var j=0;j<ps.length;j++){if((ps[j].qty||0)>0||(ps[j].price||0)>0||(ps[j].purchasePrice||0)>0)return true;}
     }
   }catch(e){}
   return false;
@@ -1886,7 +1894,7 @@ function fbRefreshToken(){
   return fbFetch("https://securetoken.googleapis.com/v1/token?key="+FIREBASE_CONFIG.apiKey,{
     method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},
     body:"grant_type=refresh_token&refresh_token="+encodeURIComponent(fbSession.refreshToken)
-  }).then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error((j&&j.error&&j.error.message)||r.status);return j;});})
+  },15000).then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error((j&&j.error&&j.error.message)||r.status);return j;});})
   .then(function(j){
     if(!j.id_token)throw new Error("bad-refresh");
     fbSession.idToken=j.id_token;if(j.refresh_token)fbSession.refreshToken=j.refresh_token;
@@ -1900,7 +1908,7 @@ function cloudPullThenSync(fromLogin){
   if(!navigator.onLine){setCloudStatus("offline");return Promise.resolve();}
   setCloudStatus("syncing");
   return fbRefreshToken().then(function(idToken){
-    return fbFetch(fbDocUrl(),{headers:{Authorization:"Bearer "+idToken}});
+    return fbFetch(fbDocUrl(),{headers:{Authorization:"Bearer "+idToken}},15000);
   }).then(function(r){
     if(r.status===404)return null;
     return r.json().then(function(j){if(!r.ok)throw new Error((j&&j.error&&j.error.message)||r.status);return j;});
@@ -1932,6 +1940,9 @@ function cloudPullThenSync(fromLogin){
       applyCloudState(cloud);
       fbRetryCount=0;setCloudStatus("synced");
       toast("Cloud wala naya data aa gaya ✅");
+    }else if(cloudUpdated===localUpdated){
+      /* Dono barabar — kuch nahi karna (periodic pull par bekaar push nahi) */
+      fbRetryCount=0;fbMarkSynced();return;
     }else{
       try{localStorage.setItem("retalio-precloud-backup",JSON.stringify(cloud));}catch(e){}
       return cloudPush();
@@ -1942,12 +1953,12 @@ function applyCloudState(cloud){
   try{
     state=cloud;
     try{localStorage.setItem(KEY,JSON.stringify(state));localStorage.setItem("retalio-auto-backup",JSON.stringify(state));}catch(e){}
-    fbSetDirty(false);
+    fbSetDirty(false);fbMarkSynced();
     tab="home";sellScreen=false;openCustomerId=null;
     render();
   }catch(e){}
 }
-function cloudPush(){
+function cloudPush(isRetry){
   if(!fbSession)return Promise.resolve();
   /* DATA GUARD: khaali/blank data cloud par push karke purana cloud data
      mitana SAKHT MANA hai. Local khaali hai to pehle cloud se lao. */
@@ -1975,13 +1986,21 @@ function cloudPush(){
   }catch(e){fbSyncing=false;setCloudStatus("error");fbScheduleRetry();return Promise.resolve();}
   var pushUpdated=state.updatedAt||"";
   return fbRefreshToken().then(function(idToken){
-    return fbFetch(fbDocUrl(),{method:"PATCH",headers:{Authorization:"Bearer "+idToken,"Content-Type":"application/json"},body:JSON.stringify(payload)});
+    return fbFetch(fbDocUrl(),{method:"PATCH",headers:{Authorization:"Bearer "+idToken,"Content-Type":"application/json"},body:JSON.stringify(payload)},15000);
   }).then(function(r){
+    if(r.status===401&&!isRetry){fbSyncing=false;if(fbSession)fbSession.exp=0;return cloudPush(true);}
     if(!r.ok)throw new Error(r.status);
     fbSyncing=false;fbRetryCount=0;
     if((state.updatedAt||"")!==pushUpdated){fbSetDirty(true);cloudPush();}
-    else{fbSetDirty(false);setCloudStatus("synced");}
-  }).catch(function(){fbSyncing=false;fbSetDirty(true);setCloudStatus(navigator.onLine?"error":"offline");fbScheduleRetry();});
+    else{fbSetDirty(false);fbMarkSynced();}
+  }).catch(function(e){
+    fbSyncing=false;fbSetDirty(true);
+    var msg=String(e&&e.message||e);
+    fbLastError=msg;
+    if(/INVALID_REFRESH_TOKEN|TOKEN_EXPIRED|USER_DISABLED|400/.test(msg)&&navigator.onLine)setCloudStatus("login");
+    else setCloudStatus(navigator.onLine?"error":"offline");
+    fbScheduleRetry();
+  });
 }
 window.__retalioCloudSchedule=function(){
   if(!fbSession||!googleProfile)return;
@@ -1989,13 +2008,48 @@ window.__retalioCloudSchedule=function(){
   clearTimeout(fbSyncTimer);
   fbSyncTimer=setTimeout(function(){try{cloudPush();}catch(e){}},800);
 };
+/* v1.3.7 SYNC FIX: sale foran cloud par (debounce bypass), app band hote
+   waqt keepalive flush, aur khuli app mein waqfay se pull taake doosre
+   device ki sale khud nazar aye. Dirty local kabhi overwrite nahi hota:
+   pull se pehle dirty ho to pehle push. */
+window.__retalioCloudFlush=function(){
+  if(!fbSession||!googleProfile)return;
+  fbSetDirty(true);
+  clearTimeout(fbSyncTimer);
+  try{cloudPush();}catch(e){}
+};
+function cloudFlushKeepalive(){
+  try{
+    if(!fbSession||!googleProfile||!fbDirty)return;
+    if(!hasRealData(state))return;
+    if(!fbSession.idToken||!fbSession.exp||Date.now()>=fbSession.exp)return; /* token expire: dirty flag mehfooz, agli dafa push */
+    var json=JSON.stringify(state);
+    if(json.length>900000){
+      var copy=JSON.parse(json);
+      Object.keys(copy.shops||{}).forEach(function(k){if(copy.shops[k])copy.shops[k].photo="";});
+      json=JSON.stringify(copy);
+    }
+    var payload={fields:{data:{stringValue:json},updatedAt:{stringValue:state.updatedAt||new Date().toISOString()},email:{stringValue:(googleProfile&&googleProfile.email)||fbSession.email||""},appVersion:{stringValue:APP_VERSION}}};
+    fetch(fbDocUrl(),{method:"PATCH",keepalive:true,headers:{Authorization:"Bearer "+fbSession.idToken,"Content-Type":"application/json"},body:JSON.stringify(payload)}).catch(function(){});
+  }catch(e){}
+}
+function cloudRefresh(manual){
+  try{
+    if(!fbSession||!googleProfile){if(manual)toast("Pehle Google login karo — phir data cloud se ayega");return;}
+    if(!navigator.onLine){setCloudStatus("offline");if(manual)toast("Internet nahi hai — net ate hi sync ho jayega");return;}
+    if(fbDirty){cloudPush().then(function(){if(!fbDirty)cloudPullThenSync(false);});}
+    else cloudPullThenSync(false);
+    if(manual)toast("Cloud se taza data mangwa raha hoon…");
+  }catch(e){}
+}
 function firebaseSignOutLocal(){
   fbSession=null;fbSaveSession();fbSetDirty(false);setCloudStatus("guest");
 }
 window.addEventListener("online",function(){try{fbRetryCount=0;if(fbSession&&googleProfile){cloudPullThenSync(false);}}catch(e){}});
 window.addEventListener("offline",function(){try{if(fbSession)setCloudStatus("offline");}catch(e){}});
-document.addEventListener("visibilitychange",function(){try{if(!document.hidden&&fbSession&&googleProfile&&fbDirty)cloudPush();}catch(e){}});
-setInterval(function(){try{if(fbSession&&googleProfile&&fbDirty&&navigator.onLine)cloudPush();}catch(e){}},45000);
+document.addEventListener("visibilitychange",function(){try{if(document.hidden){cloudFlushKeepalive();}else if(fbSession&&googleProfile){cloudRefresh(false);}}catch(e){}});
+window.addEventListener("pagehide",function(){try{cloudFlushKeepalive();}catch(e){}});
+setInterval(function(){try{if(fbSession&&googleProfile&&navigator.onLine&&!document.hidden)cloudRefresh(false);}catch(e){}},45000);
 /* App khulne par: login hai aur session hai to cloud se taza data lao / pending save bhejo */
 setTimeout(function(){
   try{
