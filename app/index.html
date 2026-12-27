@@ -182,6 +182,13 @@ label{display:block;font-size:12.5px;font-weight:700;margin:13px 0 6px;color:#2C
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:96px;background:#10241B;color:#fff;padding:11px 18px;border-radius:999px;font-size:13.5px;font-weight:650;z-index:70;display:none;max-width:92vw;text-align:center;box-shadow:0 10px 28px rgba(0,0,0,.3)}
 .alert{background:#FFF8EC;border:1px solid #F3DFB4;border-radius:var(--r);padding:11px 13px;font-size:13px;line-height:1.5;margin-bottom:13px;display:flex;gap:10px}
 .alert .ic{color:#F79009;margin-top:1px}
+/* Guest warning banner (Home) — data sirf isi phone mein hai, wazeh dikhna chahiye */
+.guest-banner{background:#FFF4E0;border:1.5px solid #F79009;border-radius:var(--r);padding:13px 14px;margin-bottom:14px;display:flex;gap:11px;align-items:center;box-shadow:var(--shadow)}
+.guest-banner .gb-ic{width:40px;height:40px;border-radius:50%;background:#F79009;color:#fff;display:flex;align-items:center;justify-content:center;flex:none}
+.guest-banner .gb-tx{flex:1;min-width:0;color:#7A2E0E;font-size:13.5px;font-weight:650;line-height:1.5}
+.guest-banner .gb-btn{flex:none;background:var(--em);color:#fff;font-weight:800;font-size:14px;padding:0 18px;min-height:46px;border-radius:12px;box-shadow:0 4px 14px rgba(6,95,70,.25)}
+.guest-banner .gb-btn:active{background:var(--em2)}
+@media(max-width:420px){.guest-banner{flex-wrap:wrap}.guest-banner .gb-btn{width:100%}}
 .thumb svg,.thumb img{width:100%;height:100%;object-fit:cover;display:block}.pvis{overflow:hidden}.pvis svg{height:100%;width:auto}.photoarea{overflow:hidden}.photoarea svg{height:100%;width:auto}
 @media(min-width:640px){.modal-bg{align-items:center;padding:20px}.modal{border-radius:24px}.pgrid{grid-template-columns:repeat(3,1fr)}}
 
@@ -1021,6 +1028,16 @@ function saleRow(s){
   var names=s.items.map(function(it){return it.productName+" × "+it.qty;}).join(", ");
   return '<div class="lrow"><div class="thumb cart-ic">'+icon("cart",22)+'</div><div class="info" onclick="goTab(\'report\')" style="cursor:pointer"><div class="nm" style="font-size:13.5px;white-space:normal">Sale #'+s.saleNo+' · '+fmtDT(s.date)+'</div><div class="sub">'+(s.type==="cash"?"Naqdi Sale":"Udhaar"+(s.customerName?" — "+esc(s.customerName):""))+' · '+esc(names)+'</div><button class="undo-btn" onclick="undoSale(\''+s.id+'\')">'+icon("undo",13)+'Undo</button></div><div class="amt">'+rs(s.amount)+'</div>'+icon("chevR",18)+'</div>';
 }
+/* Guest banner ka Login button: login screen par le jao. Data localStorage mein
+   waisa hi rehta hai — login ke baad cloud sync usi data ko mehfooz karega,
+   aur "Explore as Guest" dabane par wapas isi data ke sath Home khulega. */
+function goLoginFromGuest(){guestEntered=false;tab="home";sellScreen=false;openCustomerId=null;render();}
+function guestBannerHtml(){
+  if(typeof googleProfile!=="undefined"&&googleProfile)return "";
+  return '<div class="guest-banner" role="alert"><span class="gb-ic">'+icon("alert",22)+'</span>'
+    +'<div class="gb-tx">Guest mode — data sirf isi phone mein hai. Google login karo taake data cloud par mehfooz rahe</div>'
+    +'<button class="gb-btn" onclick="goLoginFromGuest()">Login</button></div>';
+}
 function renderHome(){
   var sales=salesOn(todayStr());
   var total=sales.reduce(function(s,x){return s+x.amount;},0);
@@ -1028,7 +1045,7 @@ function renderHome(){
   var low=lowList(),unset=shop().products.filter(function(p){return !p.qty&&!p.price;}).length;
   var stockItems=shop().products.reduce(function(s,p){return s+(p.qty||0);},0);
   var recent=shop().sales.slice().sort(function(a,b){return new Date(b.date)-new Date(a.date);}).slice(0,5);
-  var h='<div class="hero"><div class="lbl">Aaj ki sale</div><div class="val">'+rs(total)+'</div>'+heroBars()+'<hr><div class="hero-split">'
+  var h=guestBannerHtml()+'<div class="hero"><div class="lbl">Aaj ki sale</div><div class="val">'+rs(total)+'</div>'+heroBars()+'<hr><div class="hero-split">'
     +'<div>'+icon("cash",26)+'<div><div class="cl">Naqdi</div><div class="cv">'+rs(cash)+'</div></div></div>'
     +'<div>'+icon("users",26)+'<div><div class="cl">Udhaar</div><div class="cv">'+rs(total-cash)+'</div></div></div></div></div>'
     +'<div class="duo"><button class="minicard" onclick="goTab(\'udhaar\')"><span class="mic">'+icon("wallet",24)+'</span><span><span class="ml">Udhaar baqi</span><br><span class="mv">'+rs(totalUdhaar())+'</span></span><span class="chev">'+icon("chevR",15)+'</span></button>'
@@ -1472,7 +1489,7 @@ function renderReport(){
    Login ho jaye to naam/email/photo isi device par save rehte hain, dobara khulne par seedha app.
    Note: data hamesha isi device par rehta hai, Google login se cloud sync nahi hota. */
 var GOOGLE_CLIENT_ID = "556072862840-gqe3q1484agouue2dk6cdbmf791dit44.apps.googleusercontent.com";
-var APP_VERSION="1.3.3";var VERSION_URL="https://retalio.top/version.json";var APK_URL="https://retalio.top/download/retalio.apk";var WEB_APP_URL="https://retalio.top/app/"; // Retalio project (arsalgpt66@gmail.com), origins: http://localhost, http://127.0.0.1
+var APP_VERSION="1.3.4";var VERSION_URL="https://retalio.top/version.json";var APK_URL="https://retalio.top/download/retalio.apk";var WEB_APP_URL="https://retalio.top/app/"; // Retalio project (arsalgpt66@gmail.com), origins: http://localhost, http://127.0.0.1
 var googleProfile=null,guestEntered=false,googleLoading=false,googleReady=false;
 var fbGate=null,fbCloudChecked=false,fbLastError=""; /* login ke baad cloud check gate: shop select sirf cloud khaali confirm hone par */
 try{googleProfile=JSON.parse(localStorage.getItem("retalio-google-profile")||"null");}catch(e){}
@@ -1671,7 +1688,7 @@ function renderAccount(){
     +'</div>'
     +'<div class="menu">'
     +'<button onclick="shopSwitchModal()">'+icon("store",21)+'My Shops<span class="chev">'+icon("chevR",18)+'</span></button>'
-    +'<button onclick="exportBackup()">'+icon("download",21)+'Backup Data<span class="chev">'+icon("chevR",18)+'</span></button>'
+    +'<button onclick="exportBackup()">'+icon("download",21)+'<span style="flex:1"><b>Backup Data</b><br><small class="muted">Apne data ki file download karo — phone badlo to Restore se wapas aa jayega</small></span><span class="chev">'+icon("chevR",18)+'</span></button>'
     +'<div class="mrow">'+icon("copy",21)+'<span style="flex:1">Restore Data<input type="file" id="importFile" accept=".json,application/json" onchange="importBackup(this)" style="margin-top:8px;padding:9px;font-size:13px"></span></div>'
     +'<button onclick="settingsModal()">'+icon("gear",21)+'App Settings<span class="chev">'+icon("chevR",18)+'</span></button>'
     +'<button onclick="aboutModal()">'+icon("info",21)+'About Retalio<span class="chev">'+icon("chevR",18)+'</span></button>'
