@@ -1,6 +1,9 @@
 <!DOCTYPE html>
 <html lang="ur">
 <head>
+<!-- Google Analytics (Firebase) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-TL1NM1CC72"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-TL1NM1CC72');</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#065F46">
@@ -1496,7 +1499,7 @@ function renderReport(){
    Login ho jaye to naam/email/photo isi device par save rehte hain, dobara khulne par seedha app.
    Note: data hamesha isi device par rehta hai, Google login se cloud sync nahi hota. */
 var GOOGLE_CLIENT_ID = "556072862840-gqe3q1484agouue2dk6cdbmf791dit44.apps.googleusercontent.com";
-var APP_VERSION="1.3.5";var VERSION_URL="https://retalio.top/version.json";var APK_URL="https://retalio.top/download/retalio.apk";var WEB_APP_URL="https://retalio.top/app/"; // Retalio project (arsalgpt66@gmail.com), origins: http://localhost, http://127.0.0.1
+var APP_VERSION="1.3.6";var VERSION_URL="https://retalio.top/version.json";var APK_URL="https://retalio.top/download/retalio.apk";var WEB_APP_URL="https://retalio.top/app/"; // Retalio project (arsalgpt66@gmail.com), origins: http://localhost, http://127.0.0.1
 var googleProfile=null,guestEntered=false,googleLoading=false,googleReady=false;
 var fbGate=null,fbCloudChecked=false,fbLastError=""; /* login ke baad cloud check gate: shop select sirf cloud khaali confirm hone par */
 try{googleProfile=JSON.parse(localStorage.getItem("retalio-google-profile")||"null");}catch(e){}
