@@ -1,0 +1,46 @@
+name: Build Desktop Installer
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Assemble desktop app
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force desktop-app | Out-Null
+          Copy-Item -Recurse app\* desktop-app\
+          Copy-Item desktop-build\main.js desktop-app\main.js
+          Copy-Item desktop-build\app-package.json desktop-app\package.json
+          python desktop-build\patch.py
+          Copy-Item desktop-build\build-package.json package.json
+      - name: Build win-unpacked
+        shell: pwsh
+        run: |
+          npm install --no-audit --no-fund
+          npx electron-builder --win dir --x64
+      - name: Make NSIS installer
+        shell: pwsh
+        run: |
+          choco install nsis -y --no-progress
+          & "C:\Program Files (x86)\NSIS\makensis.exe" desktop-build\installer.nsi
+          Get-Item Retalio-Windows.exe | Select-Object Name,Length
+      - name: Release + website copy
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create desktop-v1.3.7 Retalio-Windows.exe --title "Retalio Desktop v1.3.7 (Windows Installer)" --notes "Proper installer: Desktop + Start Menu shortcut, uninstaller. Sync fix v1.3.7." 2>$null
+          if ($LASTEXITCODE -ne 0) { gh release upload desktop-v1.3.7 Retalio-Windows.exe --clobber }
+          Copy-Item Retalio-Windows.exe download\Retalio-Windows.exe -Force
+          git config user.name "Retalio"
+          git config user.email "hello@retalio.top"
+          git add download/Retalio-Windows.exe
+          git commit -m "Windows installer v1.3.7 on website download folder"
+          git push
