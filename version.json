@@ -1,8 +1,8 @@
 {
   "app": "Retalio",
-  "latestVersion": "1.3.0",
-  "versionCode": 16,
+  "latestVersion": "1.3.1",
+  "versionCode": 17,
   "apkUrl": "https://retalio.top/download/retalio.apk",
   "webAppUrl": "https://retalio.top/app/",
-  "notes": "Cloud sync: Google login par shop, stock, sale aur udhaar cloud par save hoga — kisi bhi mobile mein login karo, sara data wapas aa jayega. Add Custom Shop: apni marzi ki shop type bhi bana sakte ho. App offline bhi chalti hai, net ate hi sync ho jata hai."
+  "notes": "Login saaf: sirf Login with Google ya Explore as Guest. Google account chunte hi seedha app mein wapas. Cloud sync fix — data net ate hi cloud par save hoga."
 }
