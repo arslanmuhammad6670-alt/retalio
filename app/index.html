@@ -587,14 +587,35 @@ function migrate(st){
   return st;
 }
 var DB={
-  load:function(){try{var raw=localStorage.getItem(KEY);if(!raw)return blankState();return migrate(JSON.parse(raw));}catch(e){return blankState();}},
-  save:function(st){st.updatedAt=new Date().toISOString();if(st.shopType&&st.shops[st.shopType])st.shops[st.shopType].updatedAt=st.updatedAt;try{localStorage.setItem(KEY,JSON.stringify(st));}catch(e){toast("Data save nahi ho saka — phone ki jagah full ho sakti hai");}try{if(window.__retalioCloudSchedule)window.__retalioCloudSchedule();}catch(e){}},
+  load:function(){
+    /* DATA GUARD: purana data kabhi overwrite nahi hoga. Parse fail ho to raw
+       backup mein mehfooz, phir auto/precloud backup se recovery ki koshish. */
+    try{
+      var raw=localStorage.getItem(KEY);
+      if(raw){try{return migrate(JSON.parse(raw));}catch(e1){
+        try{localStorage.setItem("retalio-corrupt-backup",raw);}catch(e2){}
+      }}
+      var keys=["retalio-auto-backup","retalio-precloud-backup"];
+      for(var i=0;i<keys.length;i++){
+        try{var b=localStorage.getItem(keys[i]);if(b){var st=migrate(JSON.parse(b));if(st&&(st.shopType||(st.customers&&st.customers.length)))return st;}}catch(e3){}
+      }
+      return blankState();
+    }catch(e){return blankState();}
+  },
+  save:function(st,preserveUpdated){if(!preserveUpdated)st.updatedAt=new Date().toISOString();if(st.shopType&&st.shops[st.shopType])st.shops[st.shopType].updatedAt=st.updatedAt;try{localStorage.setItem(KEY,JSON.stringify(st));}catch(e){toast("Data save nahi ho saka — phone ki jagah full ho sakti hai");}try{if(window.__retalioCloudSchedule)window.__retalioCloudSchedule();}catch(e){}},
   exportData:function(st){return JSON.stringify(st,null,2);},
   importData:function(text){return migrate(JSON.parse(text));}
 };
 var state=DB.load();
 function save(){DB.save(state);}
-save();
+/* Boot par updatedAt NAHI badlega (warna khaali/purana local cloud se "naya" ban
+   kar asal cloud data mita deta tha). Sirf migrated shakal mehfooz karo aur
+   asal data ka auto-backup rakho — update par data wapas lane ka rasta. */
+try{DB.save(state,true);}catch(e){}
+try{
+  var _hasData=state.shopType||(state.customers&&state.customers.length);
+  if(_hasData)localStorage.setItem("retalio-auto-backup",JSON.stringify(state));
+}catch(e){}
 function shopCustomers(){return state.customers.filter(function(c){return !c.shopId||c.shopId===state.shopType;});}
 var tab="home",searchQ="",histQ="",catSel="All",openCustomerId=null,udhaarTab="all",reportTab="daily",sellScreen=false,stockFilter="all";
 var cart=null;
@@ -1450,7 +1471,7 @@ function renderReport(){
    Login ho jaye to naam/email/photo isi device par save rehte hain, dobara khulne par seedha app.
    Note: data hamesha isi device par rehta hai, Google login se cloud sync nahi hota. */
 var GOOGLE_CLIENT_ID = "556072862840-gqe3q1484agouue2dk6cdbmf791dit44.apps.googleusercontent.com";
-var APP_VERSION="1.3.1";var VERSION_URL="https://retalio.top/version.json";var APK_URL="https://retalio.top/download/retalio.apk";var WEB_APP_URL="https://retalio.top/app/"; // Retalio project (arsalgpt66@gmail.com), origins: http://localhost, http://127.0.0.1
+var APP_VERSION="1.3.2";var VERSION_URL="https://retalio.top/version.json";var APK_URL="https://retalio.top/download/retalio.apk";var WEB_APP_URL="https://retalio.top/app/"; // Retalio project (arsalgpt66@gmail.com), origins: http://localhost, http://127.0.0.1
 var googleProfile=null,guestEntered=false,googleLoading=false,googleReady=false;
 try{googleProfile=JSON.parse(localStorage.getItem("retalio-google-profile")||"null");}catch(e){}
 if(googleProfile&&!googleProfile.email)googleProfile=null;
@@ -1811,8 +1832,10 @@ function cloudPullThenSync(fromLogin){
       }
     }catch(e){cloud=null;}
     if(!cloud||!hasRealData(cloud)){
-      /* Cloud khaali hai — purana local data upload karo, ghayab nahi hoga */
-      return cloudPush();
+      /* Cloud khaali hai — purana local data upload karo, ghayab nahi hoga.
+         Dono khaali hon to kuch nahi (push/pull loop nahi banega). */
+      if(hasRealData(state))return cloudPush();
+      fbRetryCount=0;setCloudStatus("synced");return;
     }
     if(!hasRealData(state)){
       /* Is device par data nahi, cloud wala lao */
@@ -1828,6 +1851,7 @@ function cloudPullThenSync(fromLogin){
       fbRetryCount=0;setCloudStatus("synced");
       toast("Cloud wala naya data aa gaya ✅");
     }else{
+      try{localStorage.setItem("retalio-precloud-backup",JSON.stringify(cloud));}catch(e){}
       return cloudPush();
     }
   }).catch(function(){setCloudStatus(navigator.onLine?"error":"offline");fbScheduleRetry();});
@@ -1835,7 +1859,7 @@ function cloudPullThenSync(fromLogin){
 function applyCloudState(cloud){
   try{
     state=cloud;
-    try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}
+    try{localStorage.setItem(KEY,JSON.stringify(state));localStorage.setItem("retalio-auto-backup",JSON.stringify(state));}catch(e){}
     fbSetDirty(false);
     tab="home";sellScreen=false;openCustomerId=null;
     render();
@@ -1843,6 +1867,9 @@ function applyCloudState(cloud){
 }
 function cloudPush(){
   if(!fbSession)return Promise.resolve();
+  /* DATA GUARD: khaali/blank data cloud par push karke purana cloud data
+     mitana SAKHT MANA hai. Local khaali hai to pehle cloud se lao. */
+  if(!hasRealData(state)){fbSetDirty(false);return cloudPullThenSync(false);}
   if(fbSyncing){fbSetDirty(true);return Promise.resolve();}
   fbSyncing=true;
   if(!navigator.onLine){fbSyncing=false;fbSetDirty(true);setCloudStatus("offline");return Promise.resolve();}
@@ -1882,7 +1909,7 @@ window.__retalioCloudSchedule=function(){
 function firebaseSignOutLocal(){
   fbSession=null;fbSaveSession();fbSetDirty(false);setCloudStatus("guest");
 }
-window.addEventListener("online",function(){try{fbRetryCount=0;if(fbSession&&googleProfile){if(fbDirty)cloudPush();else cloudPullThenSync(false);}}catch(e){}});
+window.addEventListener("online",function(){try{fbRetryCount=0;if(fbSession&&googleProfile){cloudPullThenSync(false);}}catch(e){}});
 window.addEventListener("offline",function(){try{if(fbSession)setCloudStatus("offline");}catch(e){}});
 document.addEventListener("visibilitychange",function(){try{if(!document.hidden&&fbSession&&googleProfile&&fbDirty)cloudPush();}catch(e){}});
 setInterval(function(){try{if(fbSession&&googleProfile&&fbDirty&&navigator.onLine)cloudPush();}catch(e){}},45000);
@@ -1890,7 +1917,8 @@ setInterval(function(){try{if(fbSession&&googleProfile&&fbDirty&&navigator.onLin
 setTimeout(function(){
   try{
     if(fbSession&&googleProfile){
-      if(fbDirty)cloudPush();else cloudPullThenSync(false);
+      /* Hamesha pehle cloud pull, phir faisla — khaali local cloud ko nahi mitayega */
+      cloudPullThenSync(false);
     }
   }catch(e){}
 },800);
