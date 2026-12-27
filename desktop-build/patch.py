@@ -1,5 +1,5 @@
 import pathlib
-p=pathlib.Path("desktop-app/index.html"); h=p.read_text()
+p=pathlib.Path("desktop-app/index.html"); h=p.read_text(encoding="utf-8")
 old="""function googleRedirectLogin(){
   if(isApkFile()){apkBrowserLogin();return;}"""
 new="""function googleRedirectLogin(){
@@ -16,4 +16,4 @@ function startGoogleLogin(){
   if(isApkFile()){apkBrowserLogin();return;}
   if(isDesktopLocal()&&location.port&&location.port!=="80"){desktopBrowserLogin();return;}"""
 assert old2 in h; h=h.replace(old2,new2)
-p.write_text(h); print("desktop patch ok")
+p.write_text(h,encoding="utf-8"); print("desktop patch ok")
