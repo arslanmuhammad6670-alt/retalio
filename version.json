@@ -1,8 +1,1 @@
-{
-  "app": "Retalio",
-  "latestVersion": "1.3.5",
-  "versionCode": 21,
-  "apkUrl": "https://retalio.top/download/retalio.apk",
-  "webAppUrl": "https://retalio.top/app/",
-  "notes": "Ab app khulne par khud update check hota hai — naya version ho to Home par banner aur Update Karo button aa jata hai."
-}
+{"apkUrl":"https://retalio.top/download/retalio.apk","app":"Retalio","latestVersion":"1.3.6","notes":"Chhota sa update — app waisi ki waisi hai, bas behtari ke liye analytics lagaya hai. Data mehfooz rahega.","versionCode":22,"webAppUrl":"https://retalio.top/app/"}
