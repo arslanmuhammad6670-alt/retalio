@@ -1,8 +1,7 @@
 {
-  "app": "Retalio",
-  "latestVersion": "1.3.1",
-  "versionCode": 17,
+  "latestVersion": "1.3.2",
+  "versionCode": 18,
   "apkUrl": "https://retalio.top/download/retalio.apk",
   "webAppUrl": "https://retalio.top/app/",
-  "notes": "Login saaf: sirf Login with Google ya Explore as Guest. Google account chunte hi seedha app mein wapas. Cloud sync fix — data net ate hi cloud par save hoga."
+  "notes": "Data mehfooz update: app update par purana data kabhi nahi jayega."
 }
