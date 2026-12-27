@@ -6,11 +6,11 @@ InstallDir "$LOCALAPPDATA\Programs\Retalio"
 InstallDirRegKey HKCU "Software\Retalio" "InstallDir"
 RequestExecutionLevel user
 SetCompressor /SOLID lzma
-VIProductVersion "1.3.7.0"
+VIProductVersion "1.3.8.0"
 VIAddVersionKey "ProductName" "Retalio"
 VIAddVersionKey "FileDescription" "Retalio Setup — Smart Shop Management"
 VIAddVersionKey "CompanyName" "Muhammad Arslan"
-VIAddVersionKey "FileVersion" "1.3.7"
+VIAddVersionKey "FileVersion" "1.3.8"
 
 !define MUI_ICON "icon.ico"
 !define MUI_UNICON "icon.ico"
@@ -33,7 +33,7 @@ Section "Retalio" SecMain
   WriteUninstaller "$INSTDIR\Uninstall.exe"
   WriteRegStr HKCU "Software\Retalio" "InstallDir" "$INSTDIR"
   WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\Retalio" "DisplayName" "Retalio"
-  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\Retalio" "DisplayVersion" "1.3.7"
+  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\Retalio" "DisplayVersion" "1.3.8"
   WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\Retalio" "Publisher" "Muhammad Arslan"
   WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\Retalio" "InstallLocation" "$INSTDIR"
   WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\Retalio" "DisplayIcon" "$INSTDIR\icon.ico"
