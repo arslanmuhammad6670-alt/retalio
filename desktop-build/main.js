@@ -68,6 +68,7 @@ async function startServer() {
 
 let mainWindow = null;
 let pendingToken = null;
+let pendingState = null;
 
 function handleDeepLink(url) {
   // retalio://login#access_token=...
@@ -75,15 +76,16 @@ function handleDeepLink(url) {
     const hash = url.split('#')[1] || '';
     const params = new URLSearchParams(hash);
     const token = params.get('access_token');
+    const state = params.get('state') || '';
     if (!token) return;
     if (mainWindow && !mainWindow.isDestroyed()) {
       if (mainWindow.isMinimized()) mainWindow.restore();
       mainWindow.focus();
       mainWindow.webContents.executeJavaScript(
-        'window.retalioLoginToken && window.retalioLoginToken(' + JSON.stringify(token) + ')'
-      ).catch(() => { pendingToken = token; });
+        'window.retalioLoginToken && window.retalioLoginToken(' + JSON.stringify(token) + ',' + JSON.stringify(state) + ')'
+      ).catch(() => { pendingToken = token; pendingState = state; });
     } else {
-      pendingToken = token;
+      pendingToken = token; pendingState = state;
     }
   } catch (e) { /* ignore */ }
 }
@@ -133,9 +135,9 @@ if (!gotLock) {
     mainWindow.loadURL(startUrl);
     mainWindow.webContents.on('did-finish-load', () => {
       if (pendingToken) {
-        const t = pendingToken; pendingToken = null;
+        const t = pendingToken; const st = pendingState || ''; pendingToken = null; pendingState = null;
         mainWindow.webContents.executeJavaScript(
-          'window.retalioLoginToken && window.retalioLoginToken(' + JSON.stringify(t) + ')'
+          'window.retalioLoginToken && window.retalioLoginToken(' + JSON.stringify(t) + ',' + JSON.stringify(st) + ')'
         ).catch(() => {});
       }
     });
