@@ -1456,10 +1456,65 @@ function renderCustomer(){
     +'<div class="duo" style="margin-top:14px"><div class="minicard" style="justify-content:center;text-align:center"><span><span class="ml">Total Paid</span><br><span class="mv" style="color:var(--em)">'+rs(paid)+'</span></span></div>'
     +'<div class="minicard" style="justify-content:center;text-align:center;background:#FFF5F4"><span><span class="ml">Balance</span><br><span class="mv" style="color:'+(bal>0?'var(--red)':'var(--em)')+'">'+balLabel(bal)+'</span></span></div></div>'
     +'<div class="sect"><div class="sect-head"><h3>Poori History — kab, kya, kitna</h3></div>'+(rows||'<div class="empty">Koi entry nahi</div>')+'</div>'
-    +'<button class="btn block" style="min-height:52px" onclick="payModal(\''+c.id+'\')">'+icon("cash",20)+'Paid Mein Transfer Karo</button>'
+    +'<button class="btn block" style="min-height:52px;background:#128C4B" onclick="showKhataReceipt(\''+c.id+'\')">📲 Khata Receipt Share Karo — Yaad Dilao</button>'
+    +'<button class="btn block" style="min-height:52px;margin-top:10px" onclick="payModal(\''+c.id+'\')">'+icon("cash",20)+'Paid Mein Transfer Karo</button>'
     +'<div class="row" style="margin-top:10px"><button class="btn secondary" onclick="entryModal(\'udhaar\',\''+c.id+'\')">'+icon("book",18)+'Udhaar Add</button>'
     +'<button class="btn secondary" onclick="editCustomer(\''+c.id+'\')">'+icon("pencil",18)+'Edit / Due Date</button></div>'
     +'<button class="btn danger block" style="margin-top:10px" onclick="deleteCustomer()">'+icon("trash",18)+'Customer Delete Karo</button>';
+}
+/* v1.4.3 KHATA RECEIPT: udhaar customer ko yaad dilane ke liye poora khata
+   receipt ki surat mein share — items, tareekh, udhaar/payment, kul baqi. */
+function khataReceiptText(c){
+  var bal=custBalance(c);
+  var t=shopName()+"\nKhata Receipt\nCustomer: "+c.name+"\nTareekh: "+fmtDT(new Date().toISOString())+"\n--------------------------\n";
+  c.entries.forEach(function(e){
+    t+=(e.type==="udhaar"?"Udhaar":"Wapas Payment")+(e.saleNo?" (Sale #"+e.saleNo+")":"")+" · "+fmtEntryDT(e.date)+"\n";
+    if(e.items&&e.items.length)e.items.forEach(function(x){t+="  "+x.productName+(x.company?" ("+x.company+")":"")+" x "+x.qty+" = "+rs(x.amount)+"\n";});
+    else if(e.note)t+="  "+e.note+"\n";
+    t+="  Raqam: "+(e.type==="udhaar"?"+":"-")+rs(e.amount)+"\n";
+  });
+  t+="--------------------------\nKul Baqi Balance: "+(bal<0?("Advance "+rs(-bal)):rs(bal));
+  if(bal>0)t+="\n\nBhai, aap ke "+rs(bal)+" baqi hain — meherbani karke ada kar dein. Shukriya!";
+  else t+="\nShukriya! Aap ka khata saaf hai.";
+  return t;
+}
+function khataReceiptHtml(c){
+  var bal=custBalance(c),run=0;
+  var rows=c.entries.map(function(e){
+    run+=(e.type==="udhaar"?e.amount:-e.amount);
+    var det=(e.items&&e.items.length)?e.items.map(function(x){return esc(x.productName)+(x.company?' ('+esc(x.company)+')':'')+' × '+x.qty+' — '+rs(x.amount);}).join("<br>"):(e.note?esc(e.note):"");
+    return '<div class="done-line"><span><b>'+(e.type==="udhaar"?"Udhaar":"Wapas Payment")+'</b>'+(e.saleNo?' · Sale #'+e.saleNo:'')
+      +'<br><small class="muted">'+fmtEntryDT(e.date)+(det?'<br>'+det:'')+'</small></span>'
+      +'<span style="text-align:right"><b style="color:'+(e.type==="udhaar"?'#C0392B':'var(--em)')+'">'+(e.type==="udhaar"?"+":"−")+rs(e.amount)+'</b><br><small class="muted">Baqi: '+balLabel(run)+'</small></span></div>';
+  }).join("");
+  return '<div style="text-align:center"><div style="font-size:20px;font-weight:850;color:#065F46">'+esc(shopName())+'</div>'
+    +'<div class="muted" style="font-size:12.5px">Khata Receipt<br>Customer: '+esc(c.name)+'<br>'+fmtDT(new Date().toISOString())+'</div></div>'
+    +'<div style="margin-top:12px;border-top:2px dashed var(--border)">'+(rows||'<div class="done-line"><span>Koi entry nahi</span></div>')
+    +'<div class="done-line" style="border-bottom:none;font-size:16px"><span><b>Kul Baqi Balance</b></span><b style="color:'+(bal>0?'#C0392B':'var(--em)')+'">'+balLabel(bal)+'</b></div></div>';
+}
+function showKhataReceipt(custId){
+  var c=state.customers.filter(function(x){return x.id===custId;})[0];if(!c)return;
+  openModal(khataReceiptHtml(c)
+    +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px">'
+    +'<button class="btn" style="min-height:52px;background:#128C4B" onclick="shareKhataReceipt(\''+c.id+'\')">📲 Share Karo</button>'
+    +'<button class="btn secondary" style="min-height:52px" onclick="printKhataReceipt(\''+c.id+'\')">🖨 Print</button></div>'
+    +'<button class="btn outline block" style="margin-top:10px;min-height:50px" onclick="closeModal()">Theek Hai</button>');
+}
+function shareKhataReceipt(custId){
+  var c=state.customers.filter(function(x){return x.id===custId;})[0];if(!c)return;
+  var text=khataReceiptText(c);
+  if(navigator.share){navigator.share({title:shopName()+" — Khata Receipt",text:text}).catch(function(){});}
+  else if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(function(){toast("Khata receipt copy ho gayi — WhatsApp par paste kar do");}).catch(function(){toast("Share nahi ho saka");});}
+  else toast("Is device par share nahi chal raha");
+}
+function printKhataReceipt(custId){
+  var c=state.customers.filter(function(x){return x.id===custId;})[0];if(!c)return;
+  var w=window.open("","_blank","width=420,height=640");
+  if(!w){toast("Print window nahi khuli — Share Karo dabao");return;}
+  w.document.write('<html><head><title>Khata Receipt — '+esc(c.name)+'</title><style>body{font-family:Arial,sans-serif;padding:18px;color:#111;max-width:360px;margin:auto}.done-line{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px dashed #bbb;font-size:14px}.muted{color:#555}</style></head><body>'
+    +khataReceiptHtml(c).replace(/var\(--border\)/g,"#bbb").replace(/var\(--em\)/g,"#065F46")
+    +'<script>window.onload=function(){window.print();}<\/script></body></html>');
+  w.document.close();
 }
 function payModal(custId){entryModal("payment",custId);}
 function entryModal(type,custId){
