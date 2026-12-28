@@ -551,7 +551,7 @@ function migrate(st){
         it.qty=Math.max(1,parseInt(it.qty,10)||1);it.price=num0(it.price);it.amount=num0(it.amount);
         it.productName=it.productName||"Product";it.company=it.company||"";
       });
-      if(sale.type!=="udhaar")sale.type="cash";
+      if(sale.type!=="udhaar"&&sale.type!=="partial")sale.type="cash";sale.paidAmount=(typeof sale.paidAmount==="number")?Math.max(0,Math.min(sale.amount,sale.paidAmount)):(sale.type==="cash"?sale.amount:0);sale.dueAmount=Math.max(0,sale.amount-sale.paidAmount);
       if(!sale.saleNo)sale.saleNo=++seq; else seq=Math.max(seq,sale.saleNo);
     });
     sh.saleSeq=seq;
@@ -583,7 +583,7 @@ function migrate(st){
       if(!Array.isArray(sale.items)||!sale.items.length)
         sale.items=[{productId:sale.productId,productName:sale.productName||"Product",company:sale.company||"",qty:sale.qty||1,price:sale.price||0,amount:sale.amount,purchasePrice:0}];
       sale.items.forEach(function(it){it.qty=Math.max(1,parseInt(it.qty,10)||1);it.price=num0(it.price);it.amount=num0(it.amount);it.productName=it.productName||"Product";it.company=it.company||"";});
-      if(sale.type!=="udhaar")sale.type="cash";
+      if(sale.type!=="udhaar"&&sale.type!=="partial")sale.type="cash";sale.paidAmount=(typeof sale.paidAmount==="number")?Math.max(0,Math.min(sale.amount,sale.paidAmount)):(sale.type==="cash"?sale.amount:0);sale.dueAmount=Math.max(0,sale.amount-sale.paidAmount);
       if(!sale.saleNo)sale.saleNo=++seq; else seq=Math.max(seq,sale.saleNo);
     });
     sh.saleSeq=seq;
@@ -1036,7 +1036,7 @@ function heroBars(){
 }
 function saleRow(s){
   var names=s.items.map(function(it){return it.productName+" × "+it.qty;}).join(", ");
-  return '<div class="lrow"><div class="thumb cart-ic">'+icon("cart",22)+'</div><div class="info" onclick="goTab(\'report\')" style="cursor:pointer"><div class="nm" style="font-size:13.5px;white-space:normal">Sale #'+s.saleNo+' · '+fmtDT(s.date)+'</div><div class="sub">'+(s.type==="cash"?"Naqdi Sale":"Udhaar"+(s.customerName?" — "+esc(s.customerName):""))+' · '+esc(names)+'</div><button class="undo-btn" onclick="undoSale(\''+s.id+'\')">'+icon("undo",13)+'Undo</button></div><div class="amt">'+rs(s.amount)+'</div>'+icon("chevR",18)+'</div>';
+  return '<div class="lrow"><div class="thumb cart-ic">'+icon("cart",22)+'</div><div class="info" onclick="goTab(\'report\')" style="cursor:pointer"><div class="nm" style="font-size:13.5px;white-space:normal">Sale #'+s.saleNo+' · '+fmtDT(s.date)+'</div><div class="sub">'+(s.type==="cash"?"Naqdi Sale":s.type==="partial"?"Naqdi "+rs(salePaid(s))+" + Udhaar "+rs(saleDue(s))+(s.customerName?" — "+esc(s.customerName):""):"Udhaar"+(s.customerName?" — "+esc(s.customerName):""))+' · '+esc(names)+'</div><button class="undo-btn" style="background:#E7F2EC;color:var(--em)" onclick="showReceipt(\''+s.id+'\')">Receipt</button> <button class="undo-btn" onclick="undoSale(\''+s.id+'\')">'+icon("undo",13)+'Undo</button></div><div class="amt">'+rs(s.amount)+'</div>'+icon("chevR",18)+'</div>';
 }
 /* Guest banner ka Login button: login screen par le jao. Data localStorage mein
    waisa hi rehta hai — login ke baad cloud sync usi data ko mehfooz karega,
@@ -1051,7 +1051,7 @@ function guestBannerHtml(){
 function renderHome(){
   var sales=salesOn(todayStr());
   var total=sales.reduce(function(s,x){return s+x.amount;},0);
-  var cash=sales.filter(function(x){return x.type==="cash";}).reduce(function(s,x){return s+x.amount;},0);
+  var cash=sales.reduce(function(s,x){return s+salePaid(x);},0);
   var low=lowList(),unset=shop().products.filter(function(p){return !p.qty&&!p.price;}).length;
   var stockItems=shop().products.reduce(function(s,p){return s+(p.qty||0);},0);
   var recent=shop().sales.slice().sort(function(a,b){return new Date(b.date)-new Date(a.date);}).slice(0,5);
@@ -1162,6 +1162,8 @@ function openSell(productId){
 function closeSell(){sellScreen=false;cart=null;render();}
 function cartCount(){return Object.keys(cart.items).reduce(function(s,k){return s+cart.items[k];},0);}
 function cartTotal(){return Object.keys(cart.items).reduce(function(s,id){var p=shop().products.filter(function(x){return x.id===id;})[0];return s+(p?p.price*cart.items[id]:0);},0);}
+function salePaid(s){return (typeof s.paidAmount==="number")?s.paidAmount:(s.type==="cash"?s.amount:0);}
+function saleDue(s){return Math.max(0,s.amount-salePaid(s));}
 function cartAdd(id){
   var p=shop().products.filter(function(x){return x.id===id;})[0];if(!p)return;
   if(p.qty<=0){toast("Stock khatam hai");return;}
@@ -1191,7 +1193,7 @@ function validateCart(){
   }
   return {items:items,total:total};
 }
-function doSale(type,customer){
+function doSale(type,customer,paidAmount){
   var v=validateCart();if(!v)return;
   v.items.forEach(function(it){var p=shop().products.filter(function(x){return x.id===it.productId;})[0];p.qty-=it.qty;});
   shop().saleSeq=(shop().saleSeq||0)+1;
@@ -1199,23 +1201,64 @@ function doSale(type,customer){
     productId:v.items[0].productId,productName:v.items.map(function(x){return x.productName;}).join(", "),company:v.items[0].company,
     qty:v.items.reduce(function(s,x){return s+x.qty;},0),price:v.items[0].price,amount:v.total,type:type,
     customerId:customer?customer.id:null,customerName:customer?customer.name:null};
+  sale.paidAmount=(type==="cash")?v.total:Math.max(0,Math.min(v.total,num0(paidAmount)));
+  sale.dueAmount=v.total-sale.paidAmount;
+  if(sale.dueAmount>0&&sale.paidAmount>0)sale.type="partial";
   shop().sales.push(sale);
-  if(customer)customer.entries.push({id:uid(),date:sale.date,type:"udhaar",amount:v.total,items:v.items,note:v.items.map(function(x){return x.productName+" × "+x.qty;}).join(", "),saleId:sale.id,saleNo:sale.saleNo});
+  if(customer&&sale.dueAmount>0)customer.entries.push({id:uid(),date:sale.date,type:"udhaar",amount:sale.dueAmount,items:v.items,note:v.items.map(function(x){return x.productName+" × "+x.qty;}).join(", "),saleId:sale.id,saleNo:sale.saleNo});
   save();try{if(window.__retalioCloudFlush)window.__retalioCloudFlush();}catch(e){}sellScreen=false;cart=null;tab="home";render();
-  var lines=v.items.map(function(x){return '<div class="done-line"><span>'+esc(x.productName)+(x.company?' <span class="muted">('+esc(x.company)+')</span>':'')+' × '+x.qty+'</span><b>'+rs(x.amount)+'</b></div>';}).join("");
-  openModal('<div class="done-ic">'+icon("check",38)+'</div>'
-    +'<h3 style="text-align:center;font-size:21px">Sale ho gayi! ✅</h3>'
-    +'<p class="muted" style="text-align:center;margin-top:3px">Sale #'+sale.saleNo+' · '+fmtDT(sale.date)+'</p>'
-    +'<div style="margin-top:14px">'+lines
-    +'<div class="done-line" style="border-bottom:none;font-size:16px"><span><b>Kul Raqam</b></span><b>'+rs(v.total)+'</b></div></div>'
-    +'<div class="card" style="margin-top:10px;text-align:center"><b>'+(type==="cash"?"Naqdi Sale — aaj ki sale mein count ho gayi":"Udhaar Sale — "+esc(customer.name)+" ke khate mein likh gayi, aaj ki sale mein bhi count")+'</b></div>'
-    +'<button class="btn block" style="margin-top:16px;min-height:54px;font-size:16px" onclick="closeModal()">Theek Hai</button>'
-    +'<button class="btn secondary block" style="margin-top:10px" onclick="closeModal();openSell()">Aur Sale Karo</button>');
+  showReceipt(sale.id,true);
+}
+function receiptHtml(sale){
+  var lines=sale.items.map(function(x){return '<div class="done-line"><span>'+esc(x.productName)+(x.company?' <span class="muted">('+esc(x.company)+')</span>':'')+'<br><small class="muted">'+x.qty+' × '+rs(x.price)+'</small></span><b>'+rs(x.amount)+'</b></div>';}).join("");
+  return '<div style="text-align:center"><div style="font-size:20px;font-weight:850;color:#065F46">'+esc(shopName())+'</div>'
+    +'<div class="muted" style="font-size:12.5px">Sale Receipt · Sale #'+sale.saleNo+'<br>'+fmtDT(sale.date)+(sale.customerName?'<br>Customer: '+esc(sale.customerName):'')+'</div></div>'
+    +'<div style="margin-top:12px;border-top:2px dashed var(--border)">'+lines
+    +'<div class="done-line" style="font-size:16px"><span><b>Kul Raqam</b></span><b>'+rs(sale.amount)+'</b></div>'
+    +'<div class="done-line"><span>Naqdi diya</span><b style="color:var(--em)">'+rs(salePaid(sale))+'</b></div>'
+    +'<div class="done-line" style="border-bottom:none"><span>Udhaar baqi</span><b style="color:'+(saleDue(sale)>0?'#B45309':'var(--em)')+'">'+rs(saleDue(sale))+'</b></div></div>'
+    +'<p class="muted" style="text-align:center;font-size:12px;margin-top:8px">Shukriya! · Retalio se bani receipt</p>';
+}
+function showReceipt(saleId,justSold){
+  var sale=shop().sales.filter(function(x){return x.id===saleId;})[0];if(!sale)return;
+  openModal((justSold?'<div class="done-ic">'+icon("check",38)+'</div><h3 style="text-align:center;font-size:21px;margin-bottom:10px">Sale ho gayi! ✅</h3>':'')
+    +receiptHtml(sale)
+    +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px">'
+    +'<button class="btn" style="min-height:52px" onclick="printReceipt(\''+sale.id+'\')">🖨 Print</button>'
+    +'<button class="btn secondary" style="min-height:52px" onclick="shareReceipt(\''+sale.id+'\')">Share Karo</button></div>'
+    +'<button class="btn outline block" style="margin-top:10px;min-height:50px" onclick="closeModal()">Theek Hai</button>'
+    +(justSold?'<button class="btn secondary block" style="margin-top:10px" onclick="closeModal();openSell()">Aur Sale Karo</button>':''));
+}
+function receiptText(sale){
+  var t=shopName()+"\nSale Receipt #"+sale.saleNo+" · "+fmtDT(sale.date)+(sale.customerName?"\nCustomer: "+sale.customerName:"")+"\n--------------------------\n";
+  sale.items.forEach(function(x){t+=x.productName+(x.company?" ("+x.company+")":"")+"  "+x.qty+" x "+rs(x.price)+" = "+rs(x.amount)+"\n";});
+  t+="--------------------------\nKul Raqam: "+rs(sale.amount)+"\nNaqdi diya: "+rs(salePaid(sale))+"\nUdhaar baqi: "+rs(saleDue(sale))+"\nShukriya!";
+  return t;
+}
+function printReceipt(saleId){
+  var sale=shop().sales.filter(function(x){return x.id===saleId;})[0];if(!sale)return;
+  var w=window.open("","_blank","width=420,height=640");
+  if(!w){toast("Print window nahi khuli — Share Karo dabao");return;}
+  w.document.write('<html><head><title>Receipt #'+sale.saleNo+'</title><style>body{font-family:Arial,sans-serif;padding:18px;color:#111;max-width:360px;margin:auto}.done-line{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px dashed #bbb;font-size:14px}.muted{color:#555}</style></head><body>'
+    +receiptHtml(sale).replace(/var\(--border\)/g,"#bbb").replace(/var\(--em\)/g,"#065F46")
+    +'<script>window.onload=function(){window.print();}<\/script></body></html>');
+  w.document.close();
+}
+function shareReceipt(saleId){
+  var sale=shop().sales.filter(function(x){return x.id===saleId;})[0];if(!sale)return;
+  var text=receiptText(sale);
+  if(navigator.share){navigator.share({title:"Sale Receipt #"+sale.saleNo,text:text}).catch(function(){});}
+  else if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(function(){toast("Receipt copy ho gayi — WhatsApp par paste kar do");}).catch(function(){toast("Share nahi ho saka");});}
+  else toast("Is device par share nahi chal raha");
 }
 function naqdiSale(){cart.type="cash";doSale("cash",null);}
 function udhaarStart(){
   if(!validateCart())return;
-  cart.type="udhaar";cart.step="customer";renderSell();window.scrollTo(0,0);
+  cart.type="udhaar";cart.partial=false;cart.step="customer";renderSell();window.scrollTo(0,0);
+}
+function partialStart(){
+  if(!validateCart())return;
+  cart.type="udhaar";cart.partial=true;cart.step="customer";renderSell();window.scrollTo(0,0);
 }
 function custModeSet(m){
   var nc=document.getElementById("cartNewCust");if(nc)cart.newCustomer=nc.value;
@@ -1235,7 +1278,22 @@ function addNewCustomer(){
 function udhaarConfirm(){
   var customer=state.customers.filter(function(c){return c.id===cart.customerId;})[0];
   if(!customer){toast("Pehle customer chuno ya naya customer add karo");return;}
-  doSale("udhaar",customer);
+  var paid=0;
+  if(cart.partial){
+    var el=document.getElementById("cartPaid");
+    paid=num0(el?el.value:cart.paidAmount);
+    var total=cartTotal();
+    if(paid<=0){toast("Naqdi diya gaya amount likho — masalan 1500");if(el)el.focus();return;}
+    if(paid>=total){toast("Naqdi kul raqam ke barabar ya zyada hai — Naqdi Sale dabao");return;}
+  }
+  doSale("udhaar",customer,paid);
+}
+function partialDueUpdate(){
+  var el=document.getElementById("cartPaid"),out=document.getElementById("cartDue");
+  if(!el||!out)return;
+  cart.paidAmount=el.value;
+  var due=cartTotal()-num0(el.value);
+  out.textContent=due>0?("Udhaar baqi: "+rs(due)+" — customer ke khate mein likha jayega"):"Naqdi kul raqam se zyada hai";
 }
 function renderSellKeepFocus(){
   var el=app.querySelector(".search"),had=el&&document.activeElement===el,pos=had?el.selectionStart:0;
@@ -1269,13 +1327,14 @@ function renderSell(){
   if(list.length>60)h+='<div class="muted" style="text-align:center;margin:4px 0 10px">Aur '+(list.length-60)+' products hain — upar search karke dhondo.</div>';
   h+='</div><div class="sell-actions"><div class="salebar"><div class="totalrow" style="margin-bottom:10px"><span>Total Amount</span><b>'+rs(cartTotal())+'</b></div>'
     +'<div class="saletype"><button class="sel" onclick="naqdiSale()">'+icon("cash",26)+'Naqdi Sale<small>Dabate hi sale ho jayegi</small></button>'
-    +'<button onclick="udhaarStart()">'+icon("users",26)+'Udhaar Sale<small>Pehle customer chuno / add karo</small></button></div></div></div></div>';
+    +'<button onclick="udhaarStart()">'+icon("users",26)+'Udhaar Sale<small>Pehle customer chuno / add karo</small></button></div>'
+    +'<button class="btn secondary block" style="min-height:50px" onclick="partialStart()">Naqdi + Udhaar — kuch naqdi, baqi udhaar</button></div></div></div></div>';
   app.innerHTML=h;
 }
 function renderSellCustomer(){
   var v=validateCart();
   var items=v?v.items:[],total=v?v.total:cartTotal();
-  var h='<div class="sect-head" style="padding-top:2px"><span class="clock-ic">'+icon("cart",20)+'</span><h3>Udhaar Sale — '+rs(total)+'</h3></div>'
+  var h='<div class="sect-head" style="padding-top:2px"><span class="clock-ic">'+icon("cart",20)+'</span><h3>'+(cart.partial?'Naqdi + Udhaar Sale':'Udhaar Sale')+' — '+rs(total)+'</h3></div>'
     +'<div class="card">'+items.map(function(x){return '<div class="done-line"><span>'+esc(x.productName)+(x.company?' <span class="muted">('+esc(x.company)+')</span>':'')+' × '+x.qty+'</span><b>'+rs(x.amount)+'</b></div>';}).join("")
     +'<div class="done-line" style="border-bottom:none"><span><b>Kul Raqam</b></span><b>'+rs(total)+'</b></div></div>'
     +'<div class="sect-head"><span class="clock-ic">'+icon("user",20)+'</span><h3>Customer kaun hai?</h3></div>'
@@ -1292,6 +1351,11 @@ function renderSellCustomer(){
     h+='<div class="card"><label style="margin-top:0">Naye customer ka naam</label>'
       +'<input id="cartNewCust" placeholder="Masalan: Ahmed Bhai" value="'+esc(cart.newCustomer)+'" oninput="cart.newCustomer=this.value">'
       +'<button class="btn block" style="margin-top:13px;min-height:52px" onclick="addNewCustomer()">'+icon("plus",19)+'Customer Add Karo</button></div>';
+  }
+  if(cart.partial){
+    h+='<div class="card"><label style="margin-top:0">Naqdi kitna diya? (kul '+rs(total)+')</label>'
+      +'<input id="cartPaid" type="number" inputmode="numeric" placeholder="Masalan: 1500" value="'+esc(cart.paidAmount||"")+'" oninput="partialDueUpdate()" style="font-size:17px;font-weight:750">'
+      +'<div id="cartDue" style="margin-top:9px;font-weight:750;color:#B45309">'+(num0(cart.paidAmount)>0&&num0(cart.paidAmount)<total?('Udhaar baqi: '+rs(total-num0(cart.paidAmount))+' — customer ke khate mein likha jayega'):'Baqi raqam khud udhaar ban jayegi')+'</div></div>';
   }
   var sel=state.customers.filter(function(c){return c.id===cart.customerId;})[0];
   if(sel){
@@ -1310,7 +1374,7 @@ function undoSale(id){
   if(s.type!=="cash"){
     var cust=state.customers.filter(function(c){return c.entries.some(function(e){return e.saleId===id;});})[0];
     if(cust){
-      var newBal=custBalance(cust)-s.amount;
+      var newBal=custBalance(cust)-saleDue(s);
       if(newBal<0)warn="\n\n⚠️ Is sale ki payment aa chuki hai, "+rs(-newBal)+" customer ka advance ban jayega.";
     }
   }
@@ -1471,7 +1535,7 @@ function periodSales(){
 function renderReport(){
   var sales=periodSales();
   var total=sales.reduce(function(s,x){return s+x.amount;},0);
-  var cash=sales.filter(function(x){return x.type==="cash";}).reduce(function(s,x){return s+x.amount;},0);
+  var cash=sales.reduce(function(s,x){return s+salePaid(x);},0);
   var bars=[],max=1;
   if(reportTab==="monthly"){
     for(var i=5;i>=0;i--){var d=new Date();d.setMonth(d.getMonth()-i);
@@ -1508,7 +1572,7 @@ function renderReport(){
    Login ho jaye to naam/email/photo isi device par save rehte hain, dobara khulne par seedha app.
    Note: data hamesha isi device par rehta hai, Google login se cloud sync nahi hota. */
 var GOOGLE_CLIENT_ID = "556072862840-gqe3q1484agouue2dk6cdbmf791dit44.apps.googleusercontent.com";
-var APP_VERSION="1.4.2";var VERSION_URL="https://retalio.top/version.json";var APK_URL="https://retalio.top/download/retalio.apk";var WEB_APP_URL="https://retalio.top/app/"; // Retalio project (arsalgpt66@gmail.com), origins: http://localhost, http://127.0.0.1
+var APP_VERSION="1.4.3";var VERSION_URL="https://retalio.top/version.json";var APK_URL="https://retalio.top/download/retalio.apk";var WEB_APP_URL="https://retalio.top/app/"; // Retalio project (arsalgpt66@gmail.com), origins: http://localhost, http://127.0.0.1
 var googleProfile=null,guestEntered=false,googleLoading=false,googleReady=false;
 var fbGate=null,fbCloudChecked=false,fbLastError=""; /* login ke baad cloud check gate: shop select sirf cloud khaali confirm hone par */
 try{googleProfile=JSON.parse(localStorage.getItem("retalio-google-profile")||"null");}catch(e){}
