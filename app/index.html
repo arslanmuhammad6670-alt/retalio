@@ -1508,7 +1508,7 @@ function renderReport(){
    Login ho jaye to naam/email/photo isi device par save rehte hain, dobara khulne par seedha app.
    Note: data hamesha isi device par rehta hai, Google login se cloud sync nahi hota. */
 var GOOGLE_CLIENT_ID = "556072862840-gqe3q1484agouue2dk6cdbmf791dit44.apps.googleusercontent.com";
-var APP_VERSION="1.4.0";var VERSION_URL="https://retalio.top/version.json";var APK_URL="https://retalio.top/download/retalio.apk";var WEB_APP_URL="https://retalio.top/app/"; // Retalio project (arsalgpt66@gmail.com), origins: http://localhost, http://127.0.0.1
+var APP_VERSION="1.4.1";var VERSION_URL="https://retalio.top/version.json";var APK_URL="https://retalio.top/download/retalio.apk";var WEB_APP_URL="https://retalio.top/app/"; // Retalio project (arsalgpt66@gmail.com), origins: http://localhost, http://127.0.0.1
 var googleProfile=null,guestEntered=false,googleLoading=false,googleReady=false;
 var fbGate=null,fbCloudChecked=false,fbLastError=""; /* login ke baad cloud check gate: shop select sirf cloud khaali confirm hone par */
 try{googleProfile=JSON.parse(localStorage.getItem("retalio-google-profile")||"null");}catch(e){}
@@ -1537,7 +1537,10 @@ function apkReturnModal(){
   setTimeout(function(){try{location.href=link;}catch(e){}},400);
 }
 /* APK deep link se token aye to profile verify karke set karo (MainActivity bulata hai) */
+var lastLoginToken=null;
 window.retalioLoginToken=function(t,st){
+  if(t&&t===lastLoginToken)return; /* Android retry (800ms+2500ms) dobara toast na de */
+  lastLoginToken=t;
   var expected=takeLoginNonce();
   if(!t||!st||!expected||st!==expected){toast("Login link mehfooz nahi tha — reject kar diya. App se dobara Google login karo.");return;}
   onGoogleToken({access_token:t});
