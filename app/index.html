@@ -1508,7 +1508,7 @@ function renderReport(){
    Login ho jaye to naam/email/photo isi device par save rehte hain, dobara khulne par seedha app.
    Note: data hamesha isi device par rehta hai, Google login se cloud sync nahi hota. */
 var GOOGLE_CLIENT_ID = "556072862840-gqe3q1484agouue2dk6cdbmf791dit44.apps.googleusercontent.com";
-var APP_VERSION="1.4.1";var VERSION_URL="https://retalio.top/version.json";var APK_URL="https://retalio.top/download/retalio.apk";var WEB_APP_URL="https://retalio.top/app/"; // Retalio project (arsalgpt66@gmail.com), origins: http://localhost, http://127.0.0.1
+var APP_VERSION="1.4.2";var VERSION_URL="https://retalio.top/version.json";var APK_URL="https://retalio.top/download/retalio.apk";var WEB_APP_URL="https://retalio.top/app/"; // Retalio project (arsalgpt66@gmail.com), origins: http://localhost, http://127.0.0.1
 var googleProfile=null,guestEntered=false,googleLoading=false,googleReady=false;
 var fbGate=null,fbCloudChecked=false,fbLastError=""; /* login ke baad cloud check gate: shop select sirf cloud khaali confirm hone par */
 try{googleProfile=JSON.parse(localStorage.getItem("retalio-google-profile")||"null");}catch(e){}
@@ -1822,13 +1822,43 @@ function aboutModal(){
 function helpModal(){
   openModal('<h3>Help &amp; Support</h3><p class="muted" style="margin-top:6px">1. Stock mein har product ki quantity aur price likho.<br>2. Sale karein se cart mein items add karo. Naqdi Sale dabate hi sale ho jayegi. Udhaar Sale par pehle Existing ya New Customer chuno/add karo, phir Product Sale Karo dabao — sale khate mein bhi likh jayegi aur stock khud kam hoga.<br>3. Udhaar Book mein customer ka khata aur wapas payment likho.<br>4. Account se waqt par backup download karte raho.</p><button class="btn block" style="margin-top:18px" onclick="closeModal()">Theek Hai</button>');
 }
-function exportBackup(){
-  var blob=new Blob([DB.exportData(state)],{type:"application/json"});
-  var a=document.createElement("a");a.href=URL.createObjectURL(blob);
-  a.download="retalio-backup-"+todayStr()+".json";
+/* v1.4.2 BACKUP SECURITY: plain JSON backup koi bhi parh sakta hai (customer,
+   sale, udhaar sab). Is liye password wala encrypted backup option: AES-GCM,
+   key password se PBKDF2 (150k rounds) se banti hai. Password khali chhoro to
+   purani tarah plain file milegi — lekin warning saaf dikhti hai. Purane plain
+   backup import hamesha chalte rahenge. */
+function b64enc(buf){var b=new Uint8Array(buf),out="";for(var i=0;i<b.length;i+=8192)out+=String.fromCharCode.apply(null,b.subarray(i,i+8192));return btoa(out);}
+function b64dec(str){var bin=atob(str),b=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)b[i]=bin.charCodeAt(i);return b;}
+function backupKey(pw,salt){
+  return crypto.subtle.importKey("raw",new TextEncoder().encode(pw),"PBKDF2",false,["deriveKey"])
+    .then(function(k){return crypto.subtle.deriveKey({name:"PBKDF2",salt:salt,iterations:150000,hash:"SHA-256"},k,{name:"AES-GCM",length:256},false,["encrypt","decrypt"]);});
+}
+function downloadFile(text,name){
+  var blob=new Blob([text],{type:"application/json"});
+  var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;
   document.body.appendChild(a);a.click();a.remove();
   setTimeout(function(){URL.revokeObjectURL(a.href);},2000);
-  toast("Backup download ho gaya");
+}
+function exportBackup(){
+  openModal('<h3>Backup Data</h3>'
+    +'<p class="muted" style="margin-top:6px">⚠️ Backup file mein aap ki dukaan ka saara data hota hai — customer, sale aur udhaar. <b>Ye file kisi ko mat bhejo.</b> Password laga do to file band (encrypted) ho jayegi, bina password koi nahi parh sakega. Password bhool gaye to backup wapas nahi khulega.</p>'
+    +'<input type="password" id="bkPw" placeholder="Password (khali = bina password)" style="width:100%;margin-top:14px;padding:12px;font-size:15px;border:1px solid #ccc;border-radius:10px;box-sizing:border-box">'
+    +'<button class="btn block" style="margin-top:14px" onclick="doExportBackup()">Backup Download Karo</button>'
+    +'<button class="btn outline block" style="margin-top:10px" onclick="closeModal()">Cancel</button>');
+}
+function doExportBackup(){
+  var pw=(document.getElementById("bkPw").value||"");
+  var plain=DB.exportData(state);
+  if(!pw){closeModal();downloadFile(plain,"retalio-backup-"+todayStr()+".json");toast("Backup download ho gaya — file mehfooz rakho");return;}
+  if(!window.crypto||!crypto.subtle){toast("Is device par encryption nahi chal sakti");return;}
+  var salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));
+  backupKey(pw,salt).then(function(key){
+    return crypto.subtle.encrypt({name:"AES-GCM",iv:iv},key,new TextEncoder().encode(plain));
+  }).then(function(ct){
+    var wrap={retalioBackup:"encrypted-v1",salt:b64enc(salt),iv:b64enc(iv),data:b64enc(ct)};
+    closeModal();downloadFile(JSON.stringify(wrap),"retalio-backup-"+todayStr()+".json");
+    toast("🔒 Password wala backup download ho gaya");
+  }).catch(function(){toast("Backup nahi ban saka — dobara koshish karo");});
 }
 function importBackup(input){
   var f=input.files[0];if(!f)return;
@@ -1836,12 +1866,33 @@ function importBackup(input){
   r.onload=function(){input.value="";
     try{
       var st=JSON.parse(r.result);
-      if(!st.shops||!st.customers)throw new Error("bad");
-      if(!confirm("Backup restore kar dun? Mojooda data is file wale data se badal jayega."))return;
-      state=migrate(st);save();tab="home";sellScreen=false;openCustomerId=null;render();toast("Backup restore ho gaya");
+      if(st&&st.retalioBackup==="encrypted-v1"){askBackupPassword(st);return;}
+      applyBackup(st);
     }catch(e){toast("Ye sahi Retalio backup file nahi hai");}
   };
   r.readAsText(f);
+}
+function applyBackup(st){
+  if(!st||!st.shops||!st.customers){toast("Ye sahi Retalio backup file nahi hai");return;}
+  if(!confirm("Backup restore kar dun? Mojooda data is file wale data se badal jayega."))return;
+  state=migrate(st);save();tab="home";sellScreen=false;openCustomerId=null;render();toast("Backup restore ho gaya");
+}
+function askBackupPassword(wrap){
+  window.__bkWrap=wrap;
+  openModal('<h3>🔒 Password Wala Backup</h3>'
+    +'<p class="muted" style="margin-top:6px">Ye backup password se band hai. Wahi password likho jo backup banate waqt lagaya tha.</p>'
+    +'<input type="password" id="bkPwIn" placeholder="Password" style="width:100%;margin-top:14px;padding:12px;font-size:15px;border:1px solid #ccc;border-radius:10px;box-sizing:border-box">'
+    +'<button class="btn block" style="margin-top:14px" onclick="doImportEncrypted()">Backup Kholo</button>'
+    +'<button class="btn outline block" style="margin-top:10px" onclick="closeModal()">Cancel</button>');
+}
+function doImportEncrypted(){
+  var pw=document.getElementById("bkPwIn").value||"",wrap=window.__bkWrap;
+  if(!pw){toast("Password likho");return;}
+  backupKey(pw,b64dec(wrap.salt)).then(function(key){
+    return crypto.subtle.decrypt({name:"AES-GCM",iv:b64dec(wrap.iv)},key,b64dec(wrap.data));
+  }).then(function(pt){
+    closeModal();applyBackup(JSON.parse(new TextDecoder().decode(pt)));
+  }).catch(function(){toast("Password ghalat hai — backup nahi khula");});
 }
 function resetAll(){
   if(!confirm("Saara data delete kar dun? Products, sale aur udhaar sab khatam ho jayega."))return;
@@ -1869,6 +1920,7 @@ function cloudStatusText(){
   if(fbStatus==="syncing")return "☁️ Cloud par save ho raha hai…";
   if(fbStatus==="offline")return "📴 Internet nahi hai — net ate hi cloud par save ho jayega";
   if(fbStatus==="error")return "⚠️ Cloud par save nahi ho saka — khud dobara koshish hogi, data is device mein mehfooz hai";
+  if(fbStatus==="toobig")return "⚠️ Data bohat bara ho gaya hai — cloud par save nahi ho raha. Account se Backup Data lazmi download kar lo, data is device mein mehfooz hai";
   return "☁️ Cloud par save ho raha hai…";
 }
 function setCloudStatus(v){fbStatus=v;try{var el=document.getElementById("cloudStatus");if(el)el.textContent=cloudStatusText();}catch(e){}}
@@ -1945,6 +1997,31 @@ function fbRefreshToken(){
   });
 }
 function fbDocUrl(){return "https://firestore.googleapis.com/v1/projects/"+FIREBASE_CONFIG.projectId+"/databases/(default)/documents/users/"+encodeURIComponent(fbSession.uid);}
+/* v1.4.2: Firestore document limit 1MB. Bara data (hazaaron sales) plain
+   JSON mein limit paar kar jata tha aur sync khamoshi se fail hota rehta tha.
+   Ab 800KB se bara data gzip compress karke "GZ1:" marker ke sath jata hai
+   (aam tor par 5-10 guna chota). Chota data purani plain shakal mein hi rehta
+   hai taake purani app version bhi parh sake. */
+function gzipB64(text){
+  if(typeof CompressionStream==="undefined")return Promise.reject(new Error("no-gzip"));
+  var stream=new Blob([text]).stream().pipeThrough(new CompressionStream("gzip"));
+  return new Response(stream).arrayBuffer().then(function(buf){return "GZ1:"+b64enc(buf);});
+}
+function gunzipB64(str){
+  var bytes=b64dec(str.slice(4));
+  var stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"));
+  return new Response(stream).text();
+}
+function cloudPayloadJson(){
+  var json=JSON.stringify(state);
+  if(json.length>900000){
+    var copy=JSON.parse(json);
+    Object.keys(copy.shops||{}).forEach(function(k){if(copy.shops[k])copy.shops[k].photo="";});
+    json=JSON.stringify(copy);
+  }
+  if(json.length<=800000)return Promise.resolve(json);
+  return gzipB64(json).catch(function(){return json;});
+}
 function cloudPullThenSync(fromLogin){
   if(!fbSession)return Promise.resolve();
   if(!navigator.onLine){setCloudStatus("offline");return Promise.resolve();}
@@ -1955,11 +2032,16 @@ function cloudPullThenSync(fromLogin){
     if(r.status===404)return null;
     return r.json().then(function(j){if(!r.ok)throw new Error((j&&j.error&&j.error.message)||r.status);return j;});
   }).then(function(doc){
+    var rawData=(doc&&doc.fields&&doc.fields.data&&doc.fields.data.stringValue)||"";
+    var docUpdated=(doc&&doc.fields&&doc.fields.updatedAt&&doc.fields.updatedAt.stringValue)||"";
+    if(rawData.indexOf("GZ1:")===0)return gunzipB64(rawData).then(function(t){return {text:t,docUpdated:docUpdated};});
+    return {text:rawData,docUpdated:docUpdated};
+  }).then(function(unpacked){
     var cloud=null,cloudUpdated="";
     try{
-      if(doc&&doc.fields&&doc.fields.data&&doc.fields.data.stringValue){
-        cloud=migrate(JSON.parse(doc.fields.data.stringValue));
-        cloudUpdated=(doc.fields.updatedAt&&doc.fields.updatedAt.stringValue)||cloud.updatedAt||"";
+      if(unpacked.text){
+        cloud=migrate(JSON.parse(unpacked.text));
+        cloudUpdated=unpacked.docUpdated||cloud.updatedAt||"";
       }
     }catch(e){cloud=null;}
     fbCloudChecked=true;fbGate=null;
@@ -2010,31 +2092,30 @@ function cloudPush(isRetry){
   fbSyncing=true;
   if(!navigator.onLine){fbSyncing=false;fbSetDirty(true);setCloudStatus("offline");return Promise.resolve();}
   setCloudStatus("syncing");
-  var payload;
-  try{
-    var json=JSON.stringify(state);
-    if(json.length>900000){
-      /* Firestore document limit 1MB — bari shop photos hata kar bhejo, baqi data poora */
-      var copy=JSON.parse(json);
-      Object.keys(copy.shops||{}).forEach(function(k){if(copy.shops[k])copy.shops[k].photo="";});
-      json=JSON.stringify(copy);
+  var pushUpdated=state.updatedAt||"";
+  return cloudPayloadJson().then(function(json){
+    if(json.length>950000){
+      /* Compress ke baad bhi limit se bara — khamosh fail nahi, saaf error.
+         Retry loop bhi nahi chalega; data device mein mehfooz hai. */
+      fbSyncing=false;fbSetDirty(true);fbLastError="data-too-big";setCloudStatus("toobig");
+      return null;
     }
-    payload={fields:{
+    var payload={fields:{
       data:{stringValue:json},
       updatedAt:{stringValue:state.updatedAt||new Date().toISOString()},
       email:{stringValue:(googleProfile&&googleProfile.email)||fbSession.email||""},
       appVersion:{stringValue:APP_VERSION}
     }};
-  }catch(e){fbSyncing=false;setCloudStatus("error");fbScheduleRetry();return Promise.resolve();}
-  var pushUpdated=state.updatedAt||"";
-  return fbRefreshToken().then(function(idToken){
+    return fbRefreshToken().then(function(idToken){
     return fbFetch(fbDocUrl(),{method:"PATCH",headers:{Authorization:"Bearer "+idToken,"Content-Type":"application/json"},body:JSON.stringify(payload)},15000);
   }).then(function(r){
+    if(!r)return; /* toobig: status pehle set ho chuka */
     if(r.status===401&&!isRetry){fbSyncing=false;if(fbSession)fbSession.exp=0;return cloudPush(true);}
     if(!r.ok)throw new Error(r.status);
     fbSyncing=false;fbRetryCount=0;
     if((state.updatedAt||"")!==pushUpdated){fbSetDirty(true);cloudPush();}
     else{fbSetDirty(false);fbMarkSynced();}
+    });
   }).catch(function(e){
     fbSyncing=false;fbSetDirty(true);
     var msg=String(e&&e.message||e);
@@ -2071,6 +2152,7 @@ function cloudFlushKeepalive(){
       Object.keys(copy.shops||{}).forEach(function(k){if(copy.shops[k])copy.shops[k].photo="";});
       json=JSON.stringify(copy);
     }
+    if(json.length>950000)return; /* bara data agli dafa app khulne par gzip push hoga, dirty flag mehfooz */
     var payload={fields:{data:{stringValue:json},updatedAt:{stringValue:state.updatedAt||new Date().toISOString()},email:{stringValue:(googleProfile&&googleProfile.email)||fbSession.email||""},appVersion:{stringValue:APP_VERSION}}};
     fetch(fbDocUrl(),{method:"PATCH",keepalive:true,headers:{Authorization:"Bearer "+fbSession.idToken,"Content-Type":"application/json"},body:JSON.stringify(payload)}).catch(function(){});
   }catch(e){}
