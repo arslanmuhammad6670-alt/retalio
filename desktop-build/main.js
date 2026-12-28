@@ -9,7 +9,7 @@
 //      token wapas app ko deta hai (Android wala proven flow).
 // Faide: app offline bhi khulti hai (files local hain), data localStorage mein
 // mehfooz rehta hai, cloud sync login ke baad khud hota hai.
-const { app, BrowserWindow, shell } = require('electron');
+const { app, BrowserWindow, shell, ipcMain } = require('electron');
 const path = require('path');
 const http = require('http');
 const fs = require('fs');
@@ -67,6 +67,32 @@ async function startServer() {
 }
 
 let mainWindow = null;
+
+// Receipt print (v1.4.4): renderer window.open nahi kar sakta (handler sirf
+// Google login allow karta hai), is liye print yahan main process se hota hai —
+// chhupi window mein receipt load karke asal Windows print dialog khulta hai.
+// Printer na ho tab bhi dialog ata hai (Microsoft Print to PDF option ke sath).
+ipcMain.handle('retalio-print', async (event, html, title) => {
+  const printWindow = new BrowserWindow({
+    show: false, width: 420, height: 640, title: title || 'Receipt',
+    webPreferences: { contextIsolation: true, nodeIntegration: false }
+  });
+  try {
+    await printWindow.loadURL('data:text/html;charset=utf-8,' + encodeURIComponent(html));
+    await new Promise((resolve) => {
+      printWindow.webContents.print(
+        { silent: false, printBackground: true },
+        () => resolve()
+      );
+    });
+    return true;
+  } catch (e) {
+    return false;
+  } finally {
+    if (!printWindow.isDestroyed()) printWindow.close();
+  }
+});
+
 let pendingToken = null;
 let pendingState = null;
 
@@ -129,7 +155,7 @@ if (!gotLock) {
       title: 'Retalio',
       icon: path.join(__dirname, 'logo.png'),
       autoHideMenuBar: true,
-      webPreferences: { contextIsolation: true, nodeIntegration: false }
+      webPreferences: { contextIsolation: true, nodeIntegration: false, preload: path.join(__dirname, 'preload.js') }
     });
     const startUrl = port === 80 ? 'http://localhost/' : 'http://localhost:' + port + '/';
     mainWindow.loadURL(startUrl);
