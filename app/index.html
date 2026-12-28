@@ -1235,14 +1235,32 @@ function receiptText(sale){
   t+="--------------------------\nKul Raqam: "+rs(sale.amount)+"\nNaqdi diya: "+rs(salePaid(sale))+"\nUdhaar baqi: "+rs(saleDue(sale))+"\nShukriya!";
   return t;
 }
+function printHtmlDoc(title,bodyHtml){
+  var doc='<!DOCTYPE html><html><head><meta charset="utf-8"><title>'+esc(title)+'</title><style>body{font-family:Arial,sans-serif;padding:18px;color:#111;max-width:360px;margin:auto}.done-line{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px dashed #bbb;font-size:14px}.muted{color:#555}@media print{body{padding:0}}</style></head><body>'
+    +bodyHtml.replace(/var\(--border\)/g,"#bbb").replace(/var\(--em\)/g,"#065F46")
+    +'</body></html>';
+  // Desktop app (Electron): asal Windows print dialog main process se khulta hai.
+  // window.open desktop par band hai (sirf Google login popup allowed), is liye
+  // purana tareeqa fail ho jata tha — printer ka masla nahi tha.
+  if(window.retalioDesktop&&window.retalioDesktop.print){window.retalioDesktop.print(doc,title);return;}
+  // Android app: phone ka apna print system (printer / PDF save).
+  if(window.RetalioAndroid&&window.RetalioAndroid.printHtml){window.RetalioAndroid.printHtml(doc,title);return;}
+  // Web browser: chhupa iframe, usi par print dialog.
+  var f=document.createElement("iframe");
+  f.style.cssText="position:fixed;right:0;bottom:0;width:0;height:0;border:0;visibility:hidden";
+  document.body.appendChild(f);
+  var done=false;
+  f.onload=function(){
+    if(done)return;done=true;
+    try{f.contentWindow.focus();f.contentWindow.print();}
+    catch(e){toast("Print nahi khula — Share Karo dabao");}
+    setTimeout(function(){if(f.parentNode)f.parentNode.removeChild(f);},60000);
+  };
+  f.srcdoc=doc;
+}
 function printReceipt(saleId){
   var sale=shop().sales.filter(function(x){return x.id===saleId;})[0];if(!sale)return;
-  var w=window.open("","_blank","width=420,height=640");
-  if(!w){toast("Print window nahi khuli — Share Karo dabao");return;}
-  w.document.write('<html><head><title>Receipt #'+sale.saleNo+'</title><style>body{font-family:Arial,sans-serif;padding:18px;color:#111;max-width:360px;margin:auto}.done-line{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px dashed #bbb;font-size:14px}.muted{color:#555}</style></head><body>'
-    +receiptHtml(sale).replace(/var\(--border\)/g,"#bbb").replace(/var\(--em\)/g,"#065F46")
-    +'<script>window.onload=function(){window.print();}<\/script></body></html>');
-  w.document.close();
+  printHtmlDoc("Receipt #"+sale.saleNo,receiptHtml(sale));
 }
 function shareReceipt(saleId){
   var sale=shop().sales.filter(function(x){return x.id===saleId;})[0];if(!sale)return;
@@ -1509,12 +1527,7 @@ function shareKhataReceipt(custId){
 }
 function printKhataReceipt(custId){
   var c=state.customers.filter(function(x){return x.id===custId;})[0];if(!c)return;
-  var w=window.open("","_blank","width=420,height=640");
-  if(!w){toast("Print window nahi khuli — Share Karo dabao");return;}
-  w.document.write('<html><head><title>Khata Receipt — '+esc(c.name)+'</title><style>body{font-family:Arial,sans-serif;padding:18px;color:#111;max-width:360px;margin:auto}.done-line{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px dashed #bbb;font-size:14px}.muted{color:#555}</style></head><body>'
-    +khataReceiptHtml(c).replace(/var\(--border\)/g,"#bbb").replace(/var\(--em\)/g,"#065F46")
-    +'<script>window.onload=function(){window.print();}<\/script></body></html>');
-  w.document.close();
+  printHtmlDoc("Khata Receipt — "+c.name,khataReceiptHtml(c));
 }
 function payModal(custId){entryModal("payment",custId);}
 function entryModal(type,custId){
@@ -1627,7 +1640,7 @@ function renderReport(){
    Login ho jaye to naam/email/photo isi device par save rehte hain, dobara khulne par seedha app.
    Note: data hamesha isi device par rehta hai, Google login se cloud sync nahi hota. */
 var GOOGLE_CLIENT_ID = "556072862840-gqe3q1484agouue2dk6cdbmf791dit44.apps.googleusercontent.com";
-var APP_VERSION="1.4.3";var VERSION_URL="https://retalio.top/version.json";var APK_URL="https://retalio.top/download/retalio.apk";var WEB_APP_URL="https://retalio.top/app/"; // Retalio project (arsalgpt66@gmail.com), origins: http://localhost, http://127.0.0.1
+var APP_VERSION="1.4.4";var VERSION_URL="https://retalio.top/version.json";var APK_URL="https://retalio.top/download/retalio.apk";var WEB_APP_URL="https://retalio.top/app/"; // Retalio project (arsalgpt66@gmail.com), origins: http://localhost, http://127.0.0.1
 var googleProfile=null,guestEntered=false,googleLoading=false,googleReady=false;
 var fbGate=null,fbCloudChecked=false,fbLastError=""; /* login ke baad cloud check gate: shop select sirf cloud khaali confirm hone par */
 try{googleProfile=JSON.parse(localStorage.getItem("retalio-google-profile")||"null");}catch(e){}
