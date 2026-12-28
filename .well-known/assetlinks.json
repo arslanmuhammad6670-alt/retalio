@@ -1,0 +1,14 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.retalio.app",
+      "sha256_cert_fingerprints": [
+        "5B:BA:C9:FC:96:C0:C5:0C:1D:C0:04:81:22:C8:05:28:11:48:20:C0:56:DE:C7:5F:F0:C8:80:E7:BE:7C:9A:D5"
+      ]
+    }
+  }
+]
