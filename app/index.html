@@ -1305,7 +1305,16 @@ function renderSellCustomer(){
 }
 function undoSale(id){
   var s=shop().sales.filter(function(x){return x.id===id;})[0];
-  if(!s||!confirm("Sale #"+s.saleNo+" undo kar dun? Saara stock wapas barh jayega."))return;
+  if(!s)return;
+  var warn="";
+  if(s.type!=="cash"){
+    var cust=state.customers.filter(function(c){return c.entries.some(function(e){return e.saleId===id;});})[0];
+    if(cust){
+      var newBal=custBalance(cust)-s.amount;
+      if(newBal<0)warn="\n\n⚠️ Is sale ki payment aa chuki hai, "+rs(-newBal)+" customer ka advance ban jayega.";
+    }
+  }
+  if(!confirm("Sale #"+s.saleNo+" undo kar dun? Saara stock wapas barh jayega."+warn))return;
   s.items.forEach(function(it){var p=shop().products.filter(function(x){return x.id===it.productId;})[0];if(p)p.qty+=it.qty;});
   shop().sales=shop().sales.filter(function(x){return x.id!==id;});
   state.customers.forEach(function(c){c.entries=c.entries.filter(function(e){return e.saleId!==id;});});
@@ -1499,7 +1508,7 @@ function renderReport(){
    Login ho jaye to naam/email/photo isi device par save rehte hain, dobara khulne par seedha app.
    Note: data hamesha isi device par rehta hai, Google login se cloud sync nahi hota. */
 var GOOGLE_CLIENT_ID = "556072862840-gqe3q1484agouue2dk6cdbmf791dit44.apps.googleusercontent.com";
-var APP_VERSION="1.3.8";var VERSION_URL="https://retalio.top/version.json";var APK_URL="https://retalio.top/download/retalio.apk";var WEB_APP_URL="https://retalio.top/app/"; // Retalio project (arsalgpt66@gmail.com), origins: http://localhost, http://127.0.0.1
+var APP_VERSION="1.4.0";var VERSION_URL="https://retalio.top/version.json";var APK_URL="https://retalio.top/download/retalio.apk";var WEB_APP_URL="https://retalio.top/app/"; // Retalio project (arsalgpt66@gmail.com), origins: http://localhost, http://127.0.0.1
 var googleProfile=null,guestEntered=false,googleLoading=false,googleReady=false;
 var fbGate=null,fbCloudChecked=false,fbLastError=""; /* login ke baad cloud check gate: shop select sirf cloud khaali confirm hone par */
 try{googleProfile=JSON.parse(localStorage.getItem("retalio-google-profile")||"null");}catch(e){}
@@ -1512,15 +1521,27 @@ window.addEventListener("load",function(){setTimeout(handleGoogleRedirectReturn,
 function isApkFile(){return location.protocol==="file:"||!!window.RetalioAndroid;}
 function googleG(){return '<svg width="20" height="20" viewBox="0 0 48 48" style="flex:none"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.3-2.3 4.3-4.1 5.6l6.2 5.2C36.9 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg>';}
 function isApkLoginMode(){try{return location.search.indexOf("apklogin=1")>=0||sessionStorage.getItem("retalio-apklogin")==="1";}catch(e){return false;}}
-function apkBrowserLogin(){location.href=WEB_APP_URL+"?apklogin=1";}
+/* Login security: har login par random nonce banta hai. Token sirf tab qabool
+   hota hai jab wapsi par wahi nonce mile — koi bahir se retalio://login link
+   bhej kar apne account mein login nahi karwa sakta. */
+function makeLoginNonce(){var a=new Uint8Array(16);try{crypto.getRandomValues(a);}catch(e){for(var i=0;i<16;i++)a[i]=Math.floor(Math.random()*256);}return Array.prototype.map.call(a,function(b){return ("0"+b.toString(16)).slice(-2);}).join("");}
+function storeLoginNonce(n){try{localStorage.setItem("retalio-login-nonce",JSON.stringify({n:n,t:Date.now()}));}catch(e){}}
+function takeLoginNonce(){try{var o=JSON.parse(localStorage.getItem("retalio-login-nonce")||"null");localStorage.removeItem("retalio-login-nonce");if(o&&o.n&&Date.now()-o.t<15*60*1000)return o.n;}catch(e){}return null;}
+var pendingLoginNonce=null;
+function apkBrowserLogin(){var n=makeLoginNonce();storeLoginNonce(n);location.href=WEB_APP_URL+"?apklogin=1&n="+n;}
 function apkReturnModal(){
   if(!googleAccessToken)return;
-  var link="retalio://login#access_token="+encodeURIComponent(googleAccessToken);
+  var n="";try{n=sessionStorage.getItem("retalio-login-nonce-web")||"";sessionStorage.removeItem("retalio-login-nonce-web");}catch(e){}
+  var link="https://retalio.top/app-login#access_token="+encodeURIComponent(googleAccessToken)+"&state="+encodeURIComponent(n);
   openModal('<h3>Login Ho Gaya ✅</h3><a class="btn block" style="margin-top:16px;text-decoration:none;font-size:17px;padding:16px" href="'+link+'">Retalio App Mein Wapas Jao</a>');
   setTimeout(function(){try{location.href=link;}catch(e){}},400);
 }
 /* APK deep link se token aye to profile verify karke set karo (MainActivity bulata hai) */
-window.retalioLoginToken=function(t){if(t)onGoogleToken({access_token:t});};
+window.retalioLoginToken=function(t,st){
+  var expected=takeLoginNonce();
+  if(!t||!st||!expected||st!==expected){toast("Login link mehfooz nahi tha — reject kar diya. App se dobara Google login karo.");return;}
+  onGoogleToken({access_token:t});
+};
 function enterGuest(){guestEntered=true;render();}
 function googleAreaHtml(id){
   if(!GOOGLE_CLIENT_ID){
@@ -1619,22 +1640,32 @@ function loginPopupBlocked(){
 }
 function googleRedirectLogin(){
   if(isApkFile()){apkBrowserLogin();return;}
+  var nonce=null;
+  try{nonce=sessionStorage.getItem("retalio-login-nonce-web");}catch(e){}
+  if(!nonce){nonce=makeLoginNonce();storeLoginNonce(nonce);try{sessionStorage.setItem("retalio-login-nonce-web",nonce);}catch(e){}}
   var redirect=isApkLoginMode()?WEB_APP_URL:(location.origin+location.pathname);
   var url="https://accounts.google.com/o/oauth2/v2/auth?client_id="+encodeURIComponent(GOOGLE_CLIENT_ID)
     +"&redirect_uri="+encodeURIComponent(redirect)
     +"&response_type=token"
     +"&scope="+encodeURIComponent("https://www.googleapis.com/auth/userinfo.email https://www.googleapis.com/auth/userinfo.profile")
-    +"&prompt=select_account&state=retalio-login";
+    +"&prompt=select_account&state="+encodeURIComponent(nonce);
   location.href=url;
 }
 function handleGoogleRedirectReturn(){
-  try{if(location.search.indexOf("apklogin=1")>=0)sessionStorage.setItem("retalio-apklogin","1");}catch(e){}
+  try{
+    if(location.search.indexOf("apklogin=1")>=0)sessionStorage.setItem("retalio-apklogin","1");
+    var nm=location.search.match(/[?&]n=([a-f0-9]{32})/);
+    if(nm)sessionStorage.setItem("retalio-login-nonce-web",nm[1]);
+  }catch(e){}
   /* APK se aye hain aur hash mein token nahi — login khud shuru karo (popup roka gaya to redirect wala rasta khulega) */
   if(location.search.indexOf("apklogin=1")>=0&&(!location.hash||location.hash.indexOf("access_token=")<0)){googleRedirectLogin();return;}
   if(!location.hash||location.hash.indexOf("access_token=")<0)return;
   var h={};location.hash.slice(1).split("&").forEach(function(kv){var i=kv.indexOf("=");if(i>0)h[kv.slice(0,i)]=decodeURIComponent(kv.slice(i+1));});
   history.replaceState(null,"",location.pathname);
-  if(h.state!=="retalio-login"||!h.access_token){try{sessionStorage.removeItem("retalio-apklogin");}catch(e){}render();loginFailed();return;}
+  var expected=null;
+  try{expected=sessionStorage.getItem("retalio-login-nonce-web");}catch(e){}
+  if(!expected)expected=takeLoginNonce();
+  if(!h.access_token||!expected||h.state!==expected){try{sessionStorage.removeItem("retalio-apklogin");sessionStorage.removeItem("retalio-login-nonce-web");}catch(e){}render();loginFailed("Login link mehfooz nahi tha — reject kar diya. Dobara Google login karo.");return;}
   onGoogleToken({access_token:h.access_token});
 }
 function startLoginWait(){
@@ -1657,15 +1688,18 @@ function startGoogleLogin(){
   if(!GOOGLE_CLIENT_ID){toast("Google Client ID nahi laga");return;}
   if(isApkFile()){apkBrowserLogin();return;}
   /* Client tayyar ho to usi click mein popup kholo — der hui to mobile Chrome popup rok deta hai */
-  if(ensureTokenClient()){startLoginWait();googleTokenClient.requestAccessToken({prompt:"select_account"});return;}
+  pendingLoginNonce=makeLoginNonce();
+  if(ensureTokenClient()){startLoginWait();googleTokenClient.requestAccessToken({prompt:"select_account",state:pendingLoginNonce});return;}
   startLoginWait();
   loadGoogleScript(function(ok){
     if(!ok||!ensureTokenClient()){loginPopupBlocked();return;}
-    googleTokenClient.requestAccessToken({prompt:"select_account"});
+    googleTokenClient.requestAccessToken({prompt:"select_account",state:pendingLoginNonce});
   });
 }
 function onGoogleToken(resp){
   stopLoginWait();
+  if(resp&&resp.state&&pendingLoginNonce&&resp.state!==pendingLoginNonce){pendingLoginNonce=null;loginFailed("Login mehfooz nahi tha — reject kar diya. Dobara koshish karo.");return;}
+  pendingLoginNonce=null;
   if(!resp||resp.error||!resp.access_token){loginFailed();return;}
   googleAccessToken=resp.access_token;
   fetch("https://www.googleapis.com/oauth2/v3/userinfo",{headers:{Authorization:"Bearer "+resp.access_token}})
@@ -1735,7 +1769,7 @@ function updateBannerHtml(){
     ?'<a class="ub-btn" href="'+esc(updateInfo.apkUrl||APK_URL)+'">Update Karo</a>'
     :'<button class="ub-btn" onclick="location.reload()">Update Karo</button>';
   return '<div class="update-banner" role="alert"><span class="ub-ic">'+icon("download",22)+'</span>'
-    +'<div class="ub-tx">Naya update aya hai — <b>v'+esc(updateInfo.latestVersion)+'</b> tayyar hai (aap ke paas v'+APP_VERSION+' hai). Data mehfooz rahega.</div>'
+    +'<div class="ub-tx">Naya update aya hai — <b>v'+esc(updateInfo.latestVersion)+'</b> tayyar hai (aap ke paas v'+APP_VERSION+' hai).'+(updateInfo.notes?' '+esc(updateInfo.notes):' Data mehfooz rahega.')+'</div>'
     +btn+'<button class="ub-x" aria-label="Baad mein" onclick="dismissUpdate()">✕</button></div>';
 }
 function dismissUpdate(){
@@ -1759,7 +1793,7 @@ function checkUpdate(){
   if(!navigator.onLine){openModal('<h3>App Update</h3><p class="muted" style="margin-top:6px">Internet nahi hai — update check karne ke liye internet on karo, phir dobara koshish karo.</p><button class="btn block" style="margin-top:18px" onclick="closeModal()">Theek Hai</button>');return;}
   fetch(VERSION_URL+"?t="+Date.now()).then(function(r){if(!r.ok)throw new Error(r.status);return r.json();}).then(function(v){
     if(cmpVer(v.latestVersion,APP_VERSION)>0){
-      openModal('<h3>Naya update aya hai 🎉</h3><p class="muted" style="margin-top:6px">Naya version <b>v'+esc(v.latestVersion)+'</b> tayyar hai (aap ke paas v'+APP_VERSION+' hai).'+(v.notes?'<br><br>'+esc(v.notes):'')+'<br><br>Download karke nayi APK install kar lo — data mehfooz rahega.</p><a class="btn block" style="margin-top:18px;text-decoration:none" href="'+esc(v.apkUrl||APK_URL)+'">Naya Update Download Karo</a><a class="btn secondary block" style="margin-top:10px;text-decoration:none" href="'+esc(v.webAppUrl||WEB_APP_URL)+'">Web App Kholo</a><button class="btn outline block" style="margin-top:10px" onclick="closeModal()">Baad Mein</button>');
+      openModal('<h3>Naya update aya hai 🎉</h3><p class="muted" style="margin-top:6px">Naya version <b>v'+esc(v.latestVersion)+'</b> tayyar hai (aap ke paas v'+APP_VERSION+' hai).'+(v.notes?'<br><br>'+esc(v.notes):'')+'</p><a class="btn block" style="margin-top:18px;text-decoration:none" href="'+esc(v.apkUrl||APK_URL)+'">Naya Update Download Karo</a><a class="btn secondary block" style="margin-top:10px;text-decoration:none" href="'+esc(v.webAppUrl||WEB_APP_URL)+'">Web App Kholo</a><button class="btn outline block" style="margin-top:10px" onclick="closeModal()">Baad Mein</button>');
     }else{
       openModal('<h3>App up to date hai ✅</h3><p class="muted" style="margin-top:6px">Aap ke paas sab se naya version <b>v'+APP_VERSION+'</b> hai. Koi update nahi aya.</p><button class="btn block" style="margin-top:18px" onclick="closeModal()">Theek Hai</button>');
     }
