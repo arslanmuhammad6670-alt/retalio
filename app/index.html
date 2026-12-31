@@ -165,7 +165,10 @@ label{display:block;font-size:12.5px;font-weight:700;margin:13px 0 6px;color:#2C
 .stat3 .sl{font-size:11.5px;color:var(--mut);font-weight:650}
 .stat3 .sv{font-size:15px;overflow-wrap:anywhere;font-weight:800;margin-top:1px}
 .barchart{display:flex;align-items:flex-end;gap:8px;height:150px;padding:14px 4px 0}
-.bcol{flex:1;display:flex;flex-direction:column;align-items:center;gap:7px;height:100%;justify-content:flex-end}
+.bcol{flex:1;display:flex;flex-direction:column;align-items:center;gap:7px;height:100%;justify-content:flex-end;background:none;border:none;padding:0;font:inherit;cursor:pointer;border-radius:10px}
+.bcol:active{background:#EFF9DF}
+.bcol.sel i{background:linear-gradient(180deg,#A3E635,#65A30D)}
+.bcol.sel span{color:var(--em);font-weight:800}
 .bcol i{display:block;width:70%;max-width:30px;background:linear-gradient(180deg,#0A8A63,var(--em));border-radius:6px 6px 3px 3px;min-height:3px}
 .bcol span{font-size:10.5px;color:var(--mut);font-weight:650;white-space:nowrap}
 /* Account menu */
@@ -1048,6 +1051,19 @@ function guestBannerHtml(){
     +'<div class="gb-tx">Guest mode — data sirf isi phone mein hai. Google login karo taake data cloud par mehfooz rahe</div>'
     +'<button class="gb-btn" onclick="goLoginFromGuest()">Login</button></div>';
 }
+function stockValue(){
+  var total=0,buy=0,items=0,count=0;
+  shop().products.forEach(function(p){
+    var q=Number(p.qty)||0,pr=Number(p.price)||0;
+    var bp=Number(p.purchasePrice)||0;
+    if(q>0&&pr>0){total+=q*pr;items+=q;count++;if(bp>0)buy+=q*bp;}
+  });
+  return{total:total,buy:buy,items:items,count:count};
+}
+function stockValueCard(){
+  var v=stockValue();
+  return '<button class="minicard" style="width:100%;margin-bottom:14px" onclick="goTab(\'products\')"><span class="mic">'+icon("box",24)+'</span><span><span class="ml">Dukaan ka kul balance (stock ki qeemat)</span><br><span class="mv" style="color:var(--em)">'+rs(v.total)+'</span><br><span class="ml" style="white-space:normal">Dukaan mein is waqt '+rs(v.total)+' ka samaan para hai · '+v.count+' products · '+v.items.toLocaleString("en-PK")+' items'+(v.buy>0?' · Khareed qeemat par: '+rs(v.buy):'')+'</span></span><span class="chev">'+icon("chevR",15)+'</span></button>';
+}
 function renderHome(){
   var sales=salesOn(todayStr());
   var total=sales.reduce(function(s,x){return s+x.amount;},0);
@@ -1060,6 +1076,7 @@ function renderHome(){
     +'<div>'+icon("users",26)+'<div><div class="cl">Udhaar</div><div class="cv">'+rs(total-cash)+'</div></div></div></div></div>'
     +'<div class="duo"><button class="minicard" onclick="goTab(\'udhaar\')"><span class="mic">'+icon("wallet",24)+'</span><span><span class="ml">Udhaar baqi</span><br><span class="mv">'+rs(totalUdhaar())+'</span></span><span class="chev">'+icon("chevR",15)+'</span></button>'
     +'<button class="minicard" onclick="goTab(\'products\')"><span class="mic">'+icon("box",24)+'</span><span><span class="ml">Stock items</span><br><span class="mv">'+stockItems.toLocaleString("en-PK")+'</span></span><span class="chev">'+icon("chevR",15)+'</span></button></div>'
+    +stockValueCard()
     +'<button class="minicard" style="width:100%;margin-bottom:14px" onclick="goTab(\'udhaar\')"><span class="mic">'+icon("cash",24)+'</span><span><span class="ml">Paid (customer se wapas mila)</span><br><span class="mv" style="color:var(--em)">'+rs(totalPaid())+'</span></span><span class="chev">'+icon("chevR",15)+'</span></button>'
     +'<div class="actrow"><button class="btn" onclick="openSell()">'+icon("plus",20)+'Sale karein</button>'
     +'<button class="btn outline" onclick="goTab(\'products\')">'+icon("box",20)+'Stock dekhein</button></div>';
@@ -1600,6 +1617,30 @@ function periodSales(){
   else from=new Date(now.getFullYear(),now.getMonth(),1);
   return shop().sales.filter(function(s){return new Date(s.date)>=from;});
 }
+function daySalesHtml(sales){
+  if(!sales.length)return '<div class="empty">Is din koi sale nahi hui.</div>';
+  return sales.slice().sort(function(a,b){return new Date(a.date)-new Date(b.date);}).map(function(s){
+    var items=s.items.map(function(it){return '<div style="display:flex;justify-content:space-between;gap:10px;padding:3px 0"><span>'+esc(it.productName)+(it.company?' <span class="muted">('+esc(it.company)+')</span>':'')+' × '+it.qty+'</span><b>'+rs(it.amount)+'</b></div>';}).join("");
+    var pay=s.type==="cash"?"Naqdi":s.type==="partial"?"Naqdi "+rs(salePaid(s))+" + Udhaar "+rs(saleDue(s)):"Udhaar";
+    return '<div class="card" style="padding:12px 14px;margin-bottom:10px"><div style="display:flex;justify-content:space-between;gap:10px"><b>Sale #'+s.saleNo+'</b><span class="muted">'+fmtDT(s.date)+'</span></div>'+items+'<div style="display:flex;justify-content:space-between;gap:10px;border-top:1px solid var(--border);margin-top:6px;padding-top:7px"><span style="color:var(--em);font-weight:700">'+pay+(s.customerName?' — '+esc(s.customerName):'')+'</span><b>'+rs(s.amount)+'</b></div></div>';
+  }).join("");
+}
+function showDaySales(ds){
+  var sales=salesOn(ds);
+  var total=sales.reduce(function(s,x){return s+x.amount;},0);
+  var cash=sales.reduce(function(s,x){return s+salePaid(x);},0);
+  var d=new Date(ds+"T00:00:00");
+  var title=d.toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"short",year:"numeric"});
+  openModal('<h3>'+title+' ki sales</h3><p class="muted" style="margin:6px 0 14px">Kul sale: <b>'+rs(total)+'</b> · Naqdi: '+rs(cash)+' · Udhaar: '+rs(total-cash)+' · '+sales.length+' sale'+(sales.length===1?'':'s')+'</p><div style="max-height:55vh;overflow:auto">'+daySalesHtml(sales)+'</div><button class="btn block" style="margin-top:14px" onclick="closeModal()">Band Karo</button>');
+}
+function showMonthSales(key){
+  var parts=key.split("-"),y=Number(parts[0]),m=Number(parts[1]);
+  var sales=shop().sales.filter(function(s){var d=new Date(s.date);return d.getFullYear()===y&&d.getMonth()===m;});
+  var total=sales.reduce(function(s,x){return s+x.amount;},0);
+  var cash=sales.reduce(function(s,x){return s+salePaid(x);},0);
+  var title=new Date(y,m,1).toLocaleDateString("en-GB",{month:"long",year:"numeric"});
+  openModal('<h3>'+title+' ki sales</h3><p class="muted" style="margin:6px 0 14px">Kul sale: <b>'+rs(total)+'</b> · Naqdi: '+rs(cash)+' · Udhaar: '+rs(total-cash)+' · '+sales.length+' sales</p><div style="max-height:55vh;overflow:auto">'+daySalesHtml(sales)+'</div><button class="btn block" style="margin-top:14px" onclick="closeModal()">Band Karo</button>');
+}
 function renderReport(){
   var sales=periodSales();
   var total=sales.reduce(function(s,x){return s+x.amount;},0);
@@ -1608,11 +1649,11 @@ function renderReport(){
   if(reportTab==="monthly"){
     for(var i=5;i>=0;i--){var d=new Date();d.setMonth(d.getMonth()-i);
       var t=shop().sales.filter(function(s){var sd=new Date(s.date);return sd.getMonth()===d.getMonth()&&sd.getFullYear()===d.getFullYear();}).reduce(function(s,x){return s+x.amount;},0);
-      max=Math.max(max,t);bars.push({label:d.toLocaleDateString("en-GB",{month:"short"}),total:t});}
+      max=Math.max(max,t);bars.push({label:d.toLocaleDateString("en-GB",{month:"short"}),total:t,month:d.getFullYear()+"-"+d.getMonth()});}
   }else{
     for(var j=6;j>=0;j--){var dd=new Date();dd.setDate(dd.getDate()-j);
       var tt=salesOn(todayStr(dd)).reduce(function(s,x){return s+x.amount;},0);
-      max=Math.max(max,tt);bars.push({label:dd.toLocaleDateString("en-GB",{weekday:"short"}),total:tt});}
+      max=Math.max(max,tt);bars.push({label:dd.toLocaleDateString("en-GB",{weekday:"short"}),total:tt,date:todayStr(dd)});}
   }
   var top={};
   sales.forEach(function(s){s.items.forEach(function(it){var k=it.productName+(it.company?" ("+it.company+")":"");if(!top[k])top[k]={name:k,qty:0,amount:0,prod:shop().products.filter(function(x){return x.id===it.productId;})[0]||{name:it.productName}};top[k].qty+=it.qty;top[k].amount+=it.amount;});});
@@ -1622,7 +1663,8 @@ function renderReport(){
     +'<div class="stat3"><div class="sc"><div class="sic" style="background:#E4F5D8;color:var(--em)">'+icon("cart",21)+'</div><div class="sl">Sales</div><div class="sv">'+rs(total)+'</div></div>'
     +'<div class="sc"><div class="sic" style="background:#E7F2EC;color:var(--em)">'+icon("wallet",21)+'</div><div class="sl">Naqdi</div><div class="sv">'+rs(cash)+'</div></div>'
     +'<div class="sc"><div class="sic" style="background:#F2FAD9;color:#3F6212">'+icon("users",21)+'</div><div class="sl">Udhaar</div><div class="sv">'+rs(total-cash)+'</div></div></div>'
-    +'<div class="sect"><div class="sect-head"><h3>'+(reportTab==="monthly"?"Pichlay 6 mahine":"Pichlay 7 din")+'</h3></div><div class="barchart">'+bars.map(function(b){return '<div class="bcol"><i style="height:'+Math.max(3,Math.round(b.total/max*112))+'px"></i><span>'+b.label+'</span></div>';}).join("")+'</div></div>'
+    +stockValueCard()
+    +'<div class="sect"><div class="sect-head"><h3>'+(reportTab==="monthly"?"Pichlay 6 mahine":"Pichlay 7 din")+'</h3></div><div class="muted" style="font-size:12px;margin:-4px 2px 2px">Kisi bhi '+(reportTab==="monthly"?"mahine":"din")+' par click karo — us '+(reportTab==="monthly"?"mahine":"din")+' ki sales show hongi.</div><div class="barchart">'+bars.map(function(b){return '<button class="bcol" title="'+b.label+' — '+rs(b.total)+'" aria-label="'+b.label+' ki sales dekho" onclick="'+(b.month?"showMonthSales('"+b.month+"')":"showDaySales('"+b.date+"')")+'"><i style="height:'+Math.max(3,Math.round(b.total/max*112))+'px"></i><span>'+b.label+'</span></button>';}).join("")+'</div></div>'
     +'<div class="sect"><div class="sect-head"><h3>Top Products</h3><button class="viewall" onclick="goTab(\'products\')">View all '+icon("chevR",15)+'</button></div>';
   if(!topList.length)h+='<div class="empty">Is period mein koi sale nahi hui.</div>';
   h+=topList.map(function(t){return '<div class="lrow"><div class="thumb">'+prodArt(t.prod,58)+'</div><div class="info"><div class="nm">'+esc(t.name)+'</div><div class="sub">'+t.qty+' sold</div></div><div class="amt">'+rs(t.amount)+'</div></div>';}).join("")+'</div>';
@@ -1640,7 +1682,7 @@ function renderReport(){
    Login ho jaye to naam/email/photo isi device par save rehte hain, dobara khulne par seedha app.
    Note: data hamesha isi device par rehta hai, Google login se cloud sync nahi hota. */
 var GOOGLE_CLIENT_ID = "556072862840-gqe3q1484agouue2dk6cdbmf791dit44.apps.googleusercontent.com";
-var APP_VERSION="1.4.4";var VERSION_URL="https://retalio.top/version.json";var APK_URL="https://retalio.top/download/retalio.apk";var WEB_APP_URL="https://retalio.top/app/"; // Retalio project (arsalgpt66@gmail.com), origins: http://localhost, http://127.0.0.1
+var APP_VERSION="1.4.5";var VERSION_URL="https://retalio.top/version.json";var APK_URL="https://retalio.top/download/retalio.apk";var WEB_APP_URL="https://retalio.top/app/"; // Retalio project (arsalgpt66@gmail.com), origins: http://localhost, http://127.0.0.1
 var googleProfile=null,guestEntered=false,googleLoading=false,googleReady=false;
 var fbGate=null,fbCloudChecked=false,fbLastError=""; /* login ke baad cloud check gate: shop select sirf cloud khaali confirm hone par */
 try{googleProfile=JSON.parse(localStorage.getItem("retalio-google-profile")||"null");}catch(e){}
