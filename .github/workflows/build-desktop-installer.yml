@@ -37,11 +37,11 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create desktop-v1.4.4 Retalio-Windows.exe --title "Retalio Desktop v1.4.4 (Windows Installer)" --notes "Proper installer: Desktop + Start Menu shortcut, uninstaller. Receipt print fix v1.4.4." 2>$null
-          if ($LASTEXITCODE -ne 0) { gh release upload desktop-v1.4.4 Retalio-Windows.exe --clobber }
+          gh release create desktop-v1.4.5 Retalio-Windows.exe --title "Retalio Desktop v1.4.5 (Windows Installer)" --notes "Proper installer: Desktop + Start Menu shortcut, uninstaller. Stock kul balance + graph din ki sales v1.4.5." 2>$null
+          if ($LASTEXITCODE -ne 0) { gh release upload desktop-v1.4.5 Retalio-Windows.exe --clobber }
           Copy-Item Retalio-Windows.exe download\Retalio-Windows.exe -Force
           git config user.name "Retalio"
           git config user.email "hello@retalio.top"
           git add download/Retalio-Windows.exe
-          git commit -m "Windows installer v1.4.4 on website download folder"
+          git commit -m "Windows installer v1.4.5 on website download folder"
           git push
