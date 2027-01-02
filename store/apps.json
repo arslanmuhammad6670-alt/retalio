@@ -1,1 +1,253 @@
-{"apps": [{"categories": ["Dukandar", "Tools"], "description": "Retalio dukandaron ke liye muft app hai. Products pehle se list mein hain, bas quantity aur price dalo. Sale karo to stock khud kam ho jata hai, naqdi ho ya udhaar, ek tap mein khata mehfooz. Sham ko din ki sale report tayyar, aur Google login se data cloud mein safe — phone badlo to hisaab wapas mil jata hai.", "developer": "Muhammad Arslan", "downloadUrl": "https://retalio.top/download/retalio.apk", "featured": true, "features": ["385+ products pehle se list mein", "Sale par stock khud kam", "Naqdi + udhaar khata ek tap mein", "Dukaan ka kul balance (stock ki kul qeemat)", "Din ki sale report aur graph", "Google login se cloud backup", "Bilkul muft"], "icon": "https://retalio.top/store/icons/retalio.png", "id": "retalio", "name": "Retalio — Dukaan Khata App", "package": "com.retalio.app", "screenshots": ["https://retalio.top/store/shots/02-home.jpg", "https://retalio.top/store/shots/03-stock.jpg", "https://retalio.top/store/shots/04-sale.jpg", "https://retalio.top/store/shots/06-khata.jpg", "https://retalio.top/store/shots/07-reports.jpg"], "sha256": "1e04617de8c6cd5691ace354f595ec3eeef291e537fd35db3650d1d2a16e2fb2", "size": "1.7 MB", "tagline": "Stock, sale, naqdi aur udhaar khata — sab ek app mein", "type": "apk", "version": "1.4.5", "website": "https://retalio.top/app/", "windowsUrl": "https://retalio.top/download/Retalio-Windows.exe", "source": "own-apk"}, {"categories": ["Tools", "Websites"], "description": "Check Specs par 4,500 se zyada mobiles ki mukammal specs, Pakistan ki prices aur comparisons milte hain. Naya mobile lene se pehle yahan check karo.", "developer": "Muhammad Arslan", "downloadUrl": "https://checkspecs.info/", "features": ["4,500+ mobiles ki full specs", "Pakistan prices", "Do mobiles ka comparison", "IMEI analyser"], "icon": "https://retalio.top/store/icons/checkspecs.png", "id": "checkspecs", "name": "Check Specs — Mobile Specs & Prices", "screenshots": [], "size": "—", "tagline": "Har mobile ki full specs aur Pakistan price", "type": "website", "version": "Website", "website": "https://checkspecs.info/", "source": "website"}, {"categories": ["Tools", "Websites"], "description": "KiloNest par muft calculators hain jin se pata chalta hai ke fridge, AC, heater ya koi bhi cheez kitni bijli khati hai aur bill kitna banta hai.", "developer": "Muhammad Arslan", "downloadUrl": "https://kilonest.com/", "features": ["Muft calculators", "Appliance running cost", "Bijli bill ka hisaab"], "icon": "https://retalio.top/store/icons/kilonest.png", "id": "kilonest", "name": "KiloNest — Electricity Cost Calculators", "screenshots": [], "size": "—", "tagline": "Bijli ka kharcha khud hisaab karo", "type": "website", "version": "Website", "website": "https://kilonest.com/", "source": "website"}, {"categories": ["Tools", "Websites"], "description": "RingSizeFit se angoothi ka size US, UK, EU aur Japan ke numbers mein badlo, aur ghar par size napne ka tareeqa bhi seekho.", "developer": "Muhammad Arslan", "downloadUrl": "https://ringsizefit.com/", "features": ["US / UK / EU / Japan size conversion", "Ghar par size napna", "Printable size chart"], "icon": "https://retalio.top/store/icons/ringsizefit.png", "id": "ringsizefit", "name": "RingSizeFit — Ring Size Converter", "screenshots": [], "size": "—", "tagline": "Angoothi ka size har mulk ke hisaab se", "type": "website", "version": "Website", "website": "https://ringsizefit.com/", "source": "website"}, {"id": "whatsapp", "name": "WhatsApp Messenger", "developer": "WhatsApp LLC", "type": "official-direct-apk", "source": "official-direct-apk", "categories": ["Communication", "Social"], "tagline": "Messages, calls aur status", "description": "Messages, calls aur status. Ye APK developer ke official server (whatsapp.com) se seedha download hogi — Retalio Store is ki copy host nahi karta, aur aap ko kahin aur nahi bheja jayega.", "features": ["Official developer server se seedha download"], "icon": "", "initial": "W", "color": "#25D366", "screenshots": [], "version": "", "size": "177 MB", "package": "com.whatsapp", "sourceDomain": "whatsapp.com", "downloadUrl": "https://www.whatsapp.com/android/current/WhatsApp.apk", "website": "https://www.whatsapp.com/android/current/WhatsApp.apk"}, {"id": "telegram", "name": "Telegram", "developer": "Telegram FZ-LLC", "type": "official-direct-apk", "source": "official-direct-apk", "categories": ["Communication", "Social"], "tagline": "Fast messaging, groups aur channels", "description": "Fast messaging, groups aur channels. Ye APK developer ke official server (telegram.org) se seedha download hogi — Retalio Store is ki copy host nahi karta, aur aap ko kahin aur nahi bheja jayega.", "features": ["Official developer server se seedha download"], "icon": "", "initial": "T", "color": "#229ED9", "screenshots": [], "version": "", "size": "100 MB", "package": "org.telegram.messenger.web", "sourceDomain": "telegram.org", "downloadUrl": "https://telegram.org/dl/android/apk", "website": "https://telegram.org/dl/android/apk"}, {"id": "fdroid", "name": "F-Droid", "developer": "F-Droid Limited", "type": "official-direct-apk", "source": "official-direct-apk", "categories": ["Tools", "Security"], "tagline": "Muft open-source apps ka store", "description": "Muft open-source apps ka store. Ye APK developer ke official server (f-droid.org) se seedha download hogi — Retalio Store is ki copy host nahi karta, aur aap ko kahin aur nahi bheja jayega.", "features": ["Official developer server se seedha download"], "icon": "", "initial": "F", "color": "#1976D2", "screenshots": [], "version": "", "size": "13 MB", "package": "org.fdroid.fdroid", "sourceDomain": "f-droid.org", "downloadUrl": "https://f-droid.org/F-Droid.apk", "website": "https://f-droid.org/F-Droid.apk"}, {"id": "duckduckgo", "name": "DuckDuckGo Browser", "developer": "DuckDuckGo, Inc.", "type": "official-direct-apk", "source": "official-direct-apk", "categories": ["Tools", "Security"], "tagline": "Private browser, tracker blocking", "description": "Private browser, tracker blocking. Ye APK developer ke official server (github.com/duckduckgo) se seedha download hogi — Retalio Store is ki copy host nahi karta, aur aap ko kahin aur nahi bheja jayega.", "features": ["Official developer server se seedha download"], "icon": "", "initial": "D", "color": "#DE5833", "screenshots": [], "version": "", "size": "81 MB", "package": "com.duckduckgo.mobile.android", "sourceDomain": "github.com/duckduckgo", "downloadUrl": "https://github.com/duckduckgo/Android/releases/download/5.308.0/duckduckgo-5.308.0-play-release.apk", "website": "https://github.com/duckduckgo/Android/releases/download/5.308.0/duckduckgo-5.308.0-play-release.apk"}, {"id": "session", "name": "Session Messenger", "developer": "Session Foundation", "type": "official-direct-apk", "source": "official-direct-apk", "categories": ["Communication", "Security"], "tagline": "Private messenger, number nahi chahiye", "description": "Private messenger, number nahi chahiye. Ye APK developer ke official server (github.com/session-foundation) se seedha download hogi — Retalio Store is ki copy host nahi karta, aur aap ko kahin aur nahi bheja jayega.", "features": ["Official developer server se seedha download"], "icon": "", "initial": "S", "color": "#00A651", "screenshots": [], "version": "", "size": "127 MB", "package": "network.loki.messenger", "sourceDomain": "github.com/session-foundation", "downloadUrl": "https://github.com/session-foundation/session-android/releases/download/1.33.12/session-1.33.12-universal-play-release.apk", "website": "https://github.com/session-foundation/session-android/releases/download/1.33.12/session-1.33.12-universal-play-release.apk"}, {"id": "obsidian", "name": "Obsidian", "developer": "Obsidian", "type": "official-direct-apk", "source": "official-direct-apk", "categories": ["Productivity", "Education"], "tagline": "Notes aur likhai ke liye", "description": "Notes aur likhai ke liye. Ye APK developer ke official server (github.com/obsidianmd) se seedha download hogi — Retalio Store is ki copy host nahi karta, aur aap ko kahin aur nahi bheja jayega.", "features": ["Official developer server se seedha download"], "icon": "", "initial": "O", "color": "#7C3AED", "screenshots": [], "version": "", "size": "22 MB", "package": "md.obsidian", "sourceDomain": "github.com/obsidianmd", "downloadUrl": "https://github.com/obsidianmd/obsidian-releases/releases/download/v1.16.2/Obsidian-1.16.2.apk", "website": "https://github.com/obsidianmd/obsidian-releases/releases/download/v1.16.2/Obsidian-1.16.2.apk"}, {"id": "k9mail", "name": "K-9 Mail", "developer": "Thunderbird / MZLA", "type": "official-direct-apk", "source": "official-direct-apk", "categories": ["Communication", "Productivity"], "tagline": "Email app, har account ke liye", "description": "Email app, har account ke liye. Ye APK developer ke official server (github.com/thunderbird) se seedha download hogi — Retalio Store is ki copy host nahi karta, aur aap ko kahin aur nahi bheja jayega.", "features": ["Official developer server se seedha download"], "icon": "", "initial": "K", "color": "#D93025", "screenshots": [], "version": "", "size": "11 MB", "package": "com.fsck.k9", "sourceDomain": "github.com/thunderbird", "downloadUrl": "https://github.com/thunderbird/thunderbird-android/releases/download/K9MAIL_26_1/k9mail-26.1.apk", "website": "https://github.com/thunderbird/thunderbird-android/releases/download/K9MAIL_26_1/k9mail-26.1.apk"}, {"id": "nextcloud", "name": "Nextcloud Files", "developer": "Nextcloud GmbH", "type": "official-direct-apk", "source": "official-direct-apk", "categories": ["Productivity", "Tools"], "tagline": "Apni files apne cloud mein", "description": "Apni files apne cloud mein. Ye APK developer ke official server (github.com/nextcloud) se seedha download hogi — Retalio Store is ki copy host nahi karta, aur aap ko kahin aur nahi bheja jayega.", "features": ["Official developer server se seedha download"], "icon": "", "initial": "N", "color": "#0082C9", "screenshots": [], "version": "", "size": "109 MB", "package": "com.nextcloud.client", "sourceDomain": "github.com/nextcloud", "downloadUrl": "https://github.com/nextcloud/android/releases/download/35.1.1/nextcloud-files-generic-350010190.apk", "website": "https://github.com/nextcloud/android/releases/download/35.1.1/nextcloud-files-generic-350010190.apk"}], "store": "Retalio Store", "tagline": "Apps Without Boundaries", "updated": "2027-01-02"}
+{
+ "apps": [
+  {
+   "categories": [
+    "Business",
+    "Tools"
+   ],
+   "description": "Retalio is a free app for shopkeepers. Products are pre-listed — just enter quantity and price. Stock reduces automatically on every sale, and cash or credit, the ledger is saved in one tap. The daily sales report is ready by evening, and Google login keeps your data safe in the cloud — change your phone and your accounts come back.",
+   "developer": "Muhammad Arslan",
+   "downloadUrl": "https://retalio.top/download/retalio.apk",
+   "featured": true,
+   "features": [
+    "385+ products pre-listed",
+    "Stock reduces automatically on every sale",
+    "Cash + credit ledger in one tap",
+    "Total shop balance (total stock value)",
+    "Daily sales report and graphs",
+    "Cloud backup with Google login",
+    "Completely free"
+   ],
+   "icon": "https://retalio.top/store/icons/retalio.png",
+   "id": "retalio",
+   "name": "Retalio — Shop Ledger App",
+   "package": "com.retalio.app",
+   "screenshots": [
+    "https://retalio.top/store/shots/02-home.jpg",
+    "https://retalio.top/store/shots/03-stock.jpg",
+    "https://retalio.top/store/shots/04-sale.jpg",
+    "https://retalio.top/store/shots/06-khata.jpg",
+    "https://retalio.top/store/shots/07-reports.jpg"
+   ],
+   "sha256": "1e04617de8c6cd5691ace354f595ec3eeef291e537fd35db3650d1d2a16e2fb2",
+   "size": "1.7 MB",
+   "tagline": "Stock, sales, cash and credit ledger — all in one app",
+   "type": "apk",
+   "version": "1.4.5",
+   "website": "https://retalio.top/app/",
+   "windowsUrl": "https://retalio.top/download/Retalio-Windows.exe",
+   "source": "own-apk"
+  },
+  {
+   "id": "whatsapp",
+   "name": "WhatsApp Messenger",
+   "developer": "WhatsApp LLC",
+   "type": "official-direct-apk",
+   "source": "official-direct-apk",
+   "categories": [
+    "Communication",
+    "Social"
+   ],
+   "tagline": "Messages, calls and status",
+   "description": "Messages, calls and status. This APK downloads directly from the developer's official server (whatsapp.com) — Retalio Store does not host a copy of it, and you are never sent anywhere else.",
+   "features": [
+    "Direct download from the official developer server"
+   ],
+   "icon": "",
+   "initial": "W",
+   "color": "#25D366",
+   "screenshots": [],
+   "version": "",
+   "size": "177 MB",
+   "package": "com.whatsapp",
+   "sourceDomain": "whatsapp.com",
+   "downloadUrl": "https://www.whatsapp.com/android/current/WhatsApp.apk",
+   "website": "https://www.whatsapp.com/android/current/WhatsApp.apk"
+  },
+  {
+   "id": "telegram",
+   "name": "Telegram",
+   "developer": "Telegram FZ-LLC",
+   "type": "official-direct-apk",
+   "source": "official-direct-apk",
+   "categories": [
+    "Communication",
+    "Social"
+   ],
+   "tagline": "Fast messaging, groups and channels",
+   "description": "Fast messaging, groups and channels. This APK downloads directly from the developer's official server (telegram.org) — Retalio Store does not host a copy of it, and you are never sent anywhere else.",
+   "features": [
+    "Direct download from the official developer server"
+   ],
+   "icon": "",
+   "initial": "T",
+   "color": "#229ED9",
+   "screenshots": [],
+   "version": "",
+   "size": "100 MB",
+   "package": "org.telegram.messenger.web",
+   "sourceDomain": "telegram.org",
+   "downloadUrl": "https://telegram.org/dl/android/apk",
+   "website": "https://telegram.org/dl/android/apk"
+  },
+  {
+   "id": "fdroid",
+   "name": "F-Droid",
+   "developer": "F-Droid Limited",
+   "type": "official-direct-apk",
+   "source": "official-direct-apk",
+   "categories": [
+    "Tools",
+    "Security"
+   ],
+   "tagline": "A store for free open-source apps",
+   "description": "A store for free open-source apps. This APK downloads directly from the developer's official server (f-droid.org) — Retalio Store does not host a copy of it, and you are never sent anywhere else.",
+   "features": [
+    "Direct download from the official developer server"
+   ],
+   "icon": "",
+   "initial": "F",
+   "color": "#1976D2",
+   "screenshots": [],
+   "version": "",
+   "size": "13 MB",
+   "package": "org.fdroid.fdroid",
+   "sourceDomain": "f-droid.org",
+   "downloadUrl": "https://f-droid.org/F-Droid.apk",
+   "website": "https://f-droid.org/F-Droid.apk"
+  },
+  {
+   "id": "duckduckgo",
+   "name": "DuckDuckGo Browser",
+   "developer": "DuckDuckGo, Inc.",
+   "type": "official-direct-apk",
+   "source": "official-direct-apk",
+   "categories": [
+    "Tools",
+    "Security"
+   ],
+   "tagline": "Private browser, tracker blocking",
+   "description": "Private browser, tracker blocking. This APK downloads directly from the developer's official server (github.com/duckduckgo) — Retalio Store does not host a copy of it, and you are never sent anywhere else.",
+   "features": [
+    "Direct download from the official developer server"
+   ],
+   "icon": "",
+   "initial": "D",
+   "color": "#DE5833",
+   "screenshots": [],
+   "version": "",
+   "size": "81 MB",
+   "package": "com.duckduckgo.mobile.android",
+   "sourceDomain": "github.com/duckduckgo",
+   "downloadUrl": "https://github.com/duckduckgo/Android/releases/download/5.308.0/duckduckgo-5.308.0-play-release.apk",
+   "website": "https://github.com/duckduckgo/Android/releases/download/5.308.0/duckduckgo-5.308.0-play-release.apk"
+  },
+  {
+   "id": "session",
+   "name": "Session Messenger",
+   "developer": "Session Foundation",
+   "type": "official-direct-apk",
+   "source": "official-direct-apk",
+   "categories": [
+    "Communication",
+    "Security"
+   ],
+   "tagline": "Private messenger, no phone number needed",
+   "description": "Private messenger, no phone number needed. This APK downloads directly from the developer's official server (github.com/session-foundation) — Retalio Store does not host a copy of it, and you are never sent anywhere else.",
+   "features": [
+    "Direct download from the official developer server"
+   ],
+   "icon": "",
+   "initial": "S",
+   "color": "#00A651",
+   "screenshots": [],
+   "version": "",
+   "size": "127 MB",
+   "package": "network.loki.messenger",
+   "sourceDomain": "github.com/session-foundation",
+   "downloadUrl": "https://github.com/session-foundation/session-android/releases/download/1.33.12/session-1.33.12-universal-play-release.apk",
+   "website": "https://github.com/session-foundation/session-android/releases/download/1.33.12/session-1.33.12-universal-play-release.apk"
+  },
+  {
+   "id": "obsidian",
+   "name": "Obsidian",
+   "developer": "Obsidian",
+   "type": "official-direct-apk",
+   "source": "official-direct-apk",
+   "categories": [
+    "Productivity",
+    "Education"
+   ],
+   "tagline": "For notes and writing",
+   "description": "For notes and writing. This APK downloads directly from the developer's official server (github.com/obsidianmd) — Retalio Store does not host a copy of it, and you are never sent anywhere else.",
+   "features": [
+    "Direct download from the official developer server"
+   ],
+   "icon": "",
+   "initial": "O",
+   "color": "#7C3AED",
+   "screenshots": [],
+   "version": "",
+   "size": "22 MB",
+   "package": "md.obsidian",
+   "sourceDomain": "github.com/obsidianmd",
+   "downloadUrl": "https://github.com/obsidianmd/obsidian-releases/releases/download/v1.16.2/Obsidian-1.16.2.apk",
+   "website": "https://github.com/obsidianmd/obsidian-releases/releases/download/v1.16.2/Obsidian-1.16.2.apk"
+  },
+  {
+   "id": "k9mail",
+   "name": "K-9 Mail",
+   "developer": "Thunderbird / MZLA",
+   "type": "official-direct-apk",
+   "source": "official-direct-apk",
+   "categories": [
+    "Communication",
+    "Productivity"
+   ],
+   "tagline": "Email app for every account",
+   "description": "Email app for every account. This APK downloads directly from the developer's official server (github.com/thunderbird) — Retalio Store does not host a copy of it, and you are never sent anywhere else.",
+   "features": [
+    "Direct download from the official developer server"
+   ],
+   "icon": "",
+   "initial": "K",
+   "color": "#D93025",
+   "screenshots": [],
+   "version": "",
+   "size": "11 MB",
+   "package": "com.fsck.k9",
+   "sourceDomain": "github.com/thunderbird",
+   "downloadUrl": "https://github.com/thunderbird/thunderbird-android/releases/download/K9MAIL_26_1/k9mail-26.1.apk",
+   "website": "https://github.com/thunderbird/thunderbird-android/releases/download/K9MAIL_26_1/k9mail-26.1.apk"
+  },
+  {
+   "id": "nextcloud",
+   "name": "Nextcloud Files",
+   "developer": "Nextcloud GmbH",
+   "type": "official-direct-apk",
+   "source": "official-direct-apk",
+   "categories": [
+    "Productivity",
+    "Tools"
+   ],
+   "tagline": "Your files in your own cloud",
+   "description": "Your files in your own cloud. This APK downloads directly from the developer's official server (github.com/nextcloud) — Retalio Store does not host a copy of it, and you are never sent anywhere else.",
+   "features": [
+    "Direct download from the official developer server"
+   ],
+   "icon": "",
+   "initial": "N",
+   "color": "#0082C9",
+   "screenshots": [],
+   "version": "",
+   "size": "109 MB",
+   "package": "com.nextcloud.client",
+   "sourceDomain": "github.com/nextcloud",
+   "downloadUrl": "https://github.com/nextcloud/android/releases/download/35.1.1/nextcloud-files-generic-350010190.apk",
+   "website": "https://github.com/nextcloud/android/releases/download/35.1.1/nextcloud-files-generic-350010190.apk"
+  }
+ ],
+ "store": "Retalio Store",
+ "tagline": "Apps Without Boundaries",
+ "updated": "2027-01-02"
+}
