@@ -91,7 +91,7 @@ footer a{color:#DBEAFE;font-weight:650}
 <div class="hero"><div class="wrap grid">
 <div>
 <h1>Explore Limitless Apps.<br><span>Apps Without Boundaries.</span></h1>
-<p>Retalio dukaan app yahin se download karo — <b>login ke baghair</b>, bilkul muft. Aage developers ki original apps bhi yahin ayengi.</p>
+<p>Har app yahin se seedha download hogi — <b>login ke baghair</b>, bilkul muft. Kahin aur nahi bhejenge.</p>
 <div class="search"><input id="q" type="search" placeholder="Apps search karo… masalan Retalio, Check Specs" aria-label="Apps search karo"><button onclick="document.getElementById('apps').scrollIntoView({behavior:'smooth'})">Search</button></div>
 <div class="badges"><span>Login nahi chahiye</span><span>Original apps</span><span>Original apps</span></div>
 </div>
@@ -100,7 +100,7 @@ footer a{color:#DBEAFE;font-weight:650}
 
 <section id="apps"><div class="wrap">
 <h2>Apps</h2>
-<p class="sub">Abhi store mein hamari apni app aur websites hain. Developers ki original apps approval ke baad yahin live hongi.</p>
+<p class="sub">Retalio hamari apni app hai. Baqi apps developer ke official server se seedha download hongi — hum un ki copy host nahi karte.</p>
 <div class="chips" id="chips"></div>
 <div class="grid" id="grid"></div>
 <div class="empty" id="empty">Is naam ki koi app nahi mili. Doosra naam likh kar dekho.</div>
@@ -154,11 +154,11 @@ Install ke waqt Android scan/unknown-apps ki ijazat mange to "More details → I
 
 <script>
 let APPS=[],CAT="Sab";
-const CATS=["Sab","Dukandar","Social","Video","Communication","Music","Tools","Productivity","Games","Education","Websites"];
+const CATS=["Sab","Dukandar","Communication","Social","Tools","Security","Productivity","Education","Websites"];
 const chips=document.getElementById('chips'),grid=document.getElementById('grid'),empty=document.getElementById('empty'),q=document.getElementById('q');
 CATS.forEach(c=>{const b=document.createElement('button');b.className='chip'+(c==="Sab"?' on':'');b.textContent=c;
  b.onclick=()=>{CAT=c;document.querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x===b));render()};chips.appendChild(b)});
-function srcLabel(a){return a.source==='own-apk'?['own','Retalio Store se install']:a.source==='website'?['web','Website']:['play','Official Play Store se install hoga']}
+function srcLabel(a){return a.source==='own-apk'?['own','Retalio Store se install']:a.source==='website'?['web','Website']:['play','Official developer server se download']}
 function render(){
  const term=q.value.trim().toLowerCase();
  const list=APPS.filter(a=>(CAT==="Sab"||a.categories.includes(CAT))&&(!term||(a.name+" "+a.developer+" "+a.tagline+" "+a.categories.join(" ")).toLowerCase().includes(term)));
