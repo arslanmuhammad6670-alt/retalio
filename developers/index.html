@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Developer Portal — Publish Your App | Retalio Store</title>
+<meta name="description" content="Publish your original Android app on Retalio Store. Submit your APK link, we review it, and your app goes live for everyone — free.">
+<link rel="canonical" href="https://retalio.top/developers/"><link rel="icon" type="image/png" href="/store/favicon-32.png">
+<meta property="og:title" content="Developer Portal — Retalio Store"><meta property="og:description" content="Publish your original Android app on Retalio Store, free.">
+<meta name="theme-color" content="#080D24">
+<style>body{font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:#F6F8FC;color:#0B1233;margin:0;line-height:1.6}
+header{background:#080D24;color:#fff;padding:14px 18px}header a{color:#fff;text-decoration:none;font-weight:800}
+.wrap{max-width:860px;margin:0 auto;padding:28px 18px 50px}.card{background:#fff;border:1px solid #E3E9F6;border-radius:22px;padding:28px;margin-top:18px}
+h1{font-size:32px;letter-spacing:-.6px;margin:0}h2{font-size:20px}.mut{color:#5B6B8C}a{color:#2563FF}
+label{display:block;font-weight:700;margin-top:16px;font-size:14.5px}
+input,select,textarea{width:100%;padding:12px 14px;border:1.5px solid #E3E9F6;border-radius:12px;font-size:15.5px;margin-top:6px;box-sizing:border-box;font-family:inherit}
+.btn{display:inline-block;background:linear-gradient(92deg,#22D3EE,#2563FF 55%,#8B5CF6);color:#fff;font-weight:780;padding:14px 34px;border-radius:999px;border:0;cursor:pointer;font-size:16px;margin-top:22px}
+.btn.ghost{background:#fff;color:#2563FF;border:2px solid #2563FF}
+#status{margin-top:18px;padding:16px;border-radius:14px;display:none}
+.ok{background:#ECFDF5;border:1px solid #6EE7B7}.err{background:#FEF2F2;border:1px solid #FCA5A5}
+footer{background:#080D24;color:#A5B4FC;padding:28px 18px;font-size:14px}footer a{color:#DBEAFE}</style></head>
+<body><header><a href="/">Retalio Store</a></header>
+<div class="wrap"><h1>Developer Portal</h1>
+<p class="mut">Publish your original Android app on Retalio Store — free.</p>
+<div class="card">
+<h2>How it works</h2>
+<p>1. Fill in the form below with your app details and a direct APK download link (your own server, GitHub Releases, or similar).<br>
+2. Your submission enters our review queue — it is <b>not</b> published automatically.<br>
+3. We check that the app is original and the download works, then approve it.<br>
+4. Your app goes live in the store with its own page, ready for everyone to install.</p>
+<p class="mut">Only original apps are accepted. Copied, pirated, modified, or malicious apps will be rejected.</p>
+</div>
+<div class="card">
+<h2>Submit your app</h2>
+<form id="f">
+<label>App name *<input name="appName" required maxlength="80"></label>
+<label>Developer name *<input name="developer" required maxlength="80"></label>
+<label>Contact email *<input name="email" type="email" required maxlength="120"></label>
+<label>Category *<select name="category" required>
+<option>Games</option><option>Music</option><option>Entertainment</option><option>Social</option>
+<option>Communication</option><option>Browsers</option><option>VPN &amp; Security</option><option>Email</option>
+<option>File Managers</option><option>Camera</option><option>Photography</option><option>Tools</option>
+<option>Productivity</option><option>Education</option><option>Finance</option><option>Lifestyle</option><option>Business</option>
+</select></label>
+<label>Description (English) *<textarea name="description" required rows="4" maxlength="2000" placeholder="What does your app do? Who is it for?"></textarea></label>
+<label>Version *<input name="version" required maxlength="30" placeholder="1.0.0"></label>
+<label>Package name *<input name="packageName" required maxlength="120" placeholder="com.example.myapp"></label>
+<label>APK download link (direct .apk URL) *<input name="apkUrl" type="url" required maxlength="500" placeholder="https://your-server.com/myapp.apk"></label>
+<label>App icon URL<input name="iconUrl" type="url" maxlength="500" placeholder="https://your-server.com/icon.png"></label>
+<label>Screenshot URLs (one per line)<textarea name="screenshots" rows="3" maxlength="2000"></textarea></label>
+<label>Privacy policy URL<input name="privacyUrl" type="url" maxlength="500"></label>
+<label style="font-weight:600"><input type="checkbox" name="rights" required style="width:auto"> This is my app / I have the rights to distribute it. *</label>
+<button class="btn" type="submit" id="submitBtn">Submit for Review</button>
+<div id="status"></div>
+</form>
+</div></div>
+<footer><b style="color:#fff">Retalio Store</b> — Apps Without Boundaries<br>
+<a href="/about/">About</a> · <a href="/store/privacy.html">Privacy Policy</a> · <a href="/terms/">Terms</a> · <a href="/">Home</a></footer>
+<script>
+const API_KEY="AIzaSyAXxu0ExV87svEKo1rcWpUCSvL8h7KfWEI", PROJECT="retalio-ec6ff";
+document.getElementById('f').addEventListener('submit', async (e)=>{
+  e.preventDefault();
+  const fd=new FormData(e.target), d={};
+  fd.forEach((v,k)=>d[k]=String(v).trim());
+  d.rights = e.target.rights.checked;
+  d.status="pending"; d.submittedAt=new Date().toISOString(); d.source="developer-portal";
+  const st=document.getElementById('status'), btn=document.getElementById('submitBtn');
+  btn.disabled=true; btn.textContent="Submitting…";
+  const fields={}; for(const k in d){ fields[k]= typeof d[k]==='boolean' ? {booleanValue:d[k]} : {stringValue:String(d[k])}; }
+  try{
+    const r=await fetch(`https://firestore.googleapis.com/v1/projects/${PROJECT}/databases/(default)/documents/store_submissions?key=${API_KEY}`,
+      {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({fields})});
+    if(!r.ok) throw new Error('HTTP '+r.status);
+    st.className='ok'; st.style.display='block';
+    st.innerHTML='<b>Submission received.</b> Your app is in the review queue. We will check it and publish it if approved. Thank you!';
+    e.target.reset();
+  }catch(err){
+    st.className='err'; st.style.display='block';
+    const title=encodeURIComponent('[App Submission] '+d.appName);
+    const body=encodeURIComponent(Object.entries(d).map(([k,v])=>k+': '+v).join('\n'));
+    st.innerHTML='<b>Direct submission is temporarily unavailable.</b> Please submit through our review queue instead: '+
+      '<a href="https://github.com/arslanmuhammad6670-alt/retalio/issues/new?title='+title+'&body='+body+'" target="_blank" rel="noopener">open the submission form</a> '+
+      '(your details are pre-filled — just press Submit there). Note: that queue is public, so do not include private information beyond your contact email.';
+  }
+  btn.disabled=false; btn.textContent="Submit for Review";
+});
+</script>
+</body></html>

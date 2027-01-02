@@ -85,23 +85,27 @@ footer a{color:#DBEAFE;font-weight:650}
 <header><div class="wrap hbar">
 <img src="store/icon-192.png" alt="Retalio Store logo">
 <div class="brand">Retalio <span>Store</span></div>
-<nav><a href="#apps">Apps</a><a href="#retalio">Retalio App</a><a href="#developer">Developers</a><a href="store/privacy.html">Privacy</a></nav>
+<nav><a href="#apps">Apps</a><a href="#retalio">Retalio App</a><a href="developers/">Developers</a><a href="about/">About</a><a href="store/privacy.html">Privacy</a></nav>
 </div></header>
 
 <div class="hero"><div class="wrap grid">
 <div>
 <h1>Explore Limitless Apps.<br><span>Apps Without Boundaries.</span></h1>
 <p>Every app downloads directly from here — <b>no login needed</b>, completely free. We never send you anywhere else.</p>
-<div class="search"><input id="q" type="search" placeholder="Search apps… for example Retalio, WhatsApp" aria-label="Search apps"><button onclick="document.getElementById('apps').scrollIntoView({behavior:'smooth'})">Search</button></div>
+<div class="search"><input id="q" type="search" placeholder="Search apps… for example Retalio, WhatsApp" list="suggest" aria-label="Search apps"><button onclick="document.getElementById('apps').scrollIntoView({behavior:'smooth'})">Search</button></div>
 <div class="badges"><span>No login needed</span><span>Original apps</span><span>Direct download</span></div>
 </div>
 <img class="phone" src="store/shots/02-home.jpg" alt="Retalio app home screen">
-</div></div>
+</div></div><datalist id="suggest"></datalist>
 
+<section><div class="wrap"><h2>Browse Categories</h2><p class="sub">Games, music, entertainment, email, file managers, camera apps and much more.</p>
+<div class="chips"><a class="chip" href="categories/games/">Games</a><a class="chip" href="categories/music/">Music</a><a class="chip" href="categories/entertainment/">Entertainment</a><a class="chip" href="categories/social/">Social</a><a class="chip" href="categories/communication/">Communication</a><a class="chip" href="categories/browsers/">Browsers</a><a class="chip" href="categories/vpn-security/">VPN & Security</a><a class="chip" href="categories/email/">Email</a><a class="chip" href="categories/file-managers/">File Managers</a><a class="chip" href="categories/camera/">Camera</a><a class="chip" href="categories/photography/">Photography</a><a class="chip" href="categories/tools/">Tools</a><a class="chip" href="categories/productivity/">Productivity</a><a class="chip" href="categories/education/">Education</a><a class="chip" href="categories/finance/">Finance</a><a class="chip" href="categories/lifestyle/">Lifestyle</a></div></div></section>
+<section><div class="wrap"><h2>Featured Apps</h2><p class="sub">Hand-picked original apps, plus recently updated releases.</p>
+<div class="grid" id="featured"></div></div></section>
 <section id="apps"><div class="wrap">
 <h2>Apps</h2>
-<p class="sub">1,000 free Android apps — browsers, VPNs, tools, games and more. Every app downloads directly, no login needed.</p>
-<div class="chips" id="chips"></div>
+<p class="sub">1,000 free Android apps — games, music, entertainment, email, file managers, camera apps, browsers, VPNs and more. Every app downloads directly, no login needed.</p>
+<div class="chips" id="chips"></div><p class="sub">Sort: <select id="sort" onchange="render()"><option value="featured">Featured</option><option value="updated">Recently updated</option><option value="name">Name A–Z</option></select></p>
 <div class="grid" id="grid"></div>
 <div style="text-align:center;margin-top:22px"><button class="btn" id="loadmore" style="display:none" onclick="SHOWN+=48;render()">Load more apps</button></div>
 <div class="empty" id="empty">No app found with that name. Try a different search.</div>
@@ -112,7 +116,7 @@ footer a{color:#DBEAFE;font-weight:650}
 <p class="sub">A free ledger app for shopkeepers — the first app from Retalio Store.</p>
 <div class="detail">
 <div class="top"><img src="store/icons/retalio.png" alt="Retalio app icon">
-<div><h3>Retalio — Shop Ledger App</h3><div class="dev">Muhammad Arslan · Business Tools</div></div></div>
+<div><h3>Retalio — Shop Ledger App</h3><div class="dev">Retalio · Business Tools</div></div></div>
 <div class="facts">
 <div><b>1.4.5</b><span>Version</span></div>
 <div><b>1.7 MB</b><span>Size</span></div>
@@ -143,38 +147,52 @@ If Android asks for scan or unknown-apps permission during install, tap "More de
 <h2>For Developers</h2>
 <div class="devbox">
 <h3>Publish your app on Retalio Store</h3>
-<p>The Developer Portal is <b>coming soon</b>. Developers will submit their original APK there, we will review and approve it, and then the app goes live in the store. Copied or pirated apps will not be accepted.</p>
+<p>Built an original Android app? Submit it through the Developer Portal. We review every submission, and approved apps go live in the store for everyone — free.</p>
+<p style="margin-top:16px"><a class="btn" href="developers/">Open Developer Portal</a></p>
+</div>
+</div></section>
+<section id="storeapp"><div class="wrap">
+<h2>Get the Retalio Store App</h2>
+<div class="devbox">
+<h3>Retalio Store for Android</h3>
+<p>The whole store in one app — search, categories, and direct downloads, with no login. Version 1.0.0.</p>
+<p style="margin-top:16px"><a class="btn" href="download/retalio-store.apk">Download Store App</a></p>
 </div>
 </div></section>
 
 <footer><div class="wrap">
 <img src="store/icon-192.png" alt="Retalio Store">
-<div><b style="color:#fff">Retalio Store</b> — Apps Without Boundaries<br>Muhammad Arslan, Kot Addu, Pakistan</div>
+<div><b style="color:#fff">Retalio Store</b> — Apps Without Boundaries</div>
 <div><a href="categories/browsers/">Browsers</a> · <a href="categories/vpn-security/">VPN &amp; Security</a> · <a href="categories/communication/">Communication</a> · <a href="categories/games/">Games</a> · <a href="categories/tools/">Tools</a></div>
-<div style="margin-left:auto"><a href="store/privacy.html">Privacy Policy</a> · <a href="#apps">Apps</a> · <a href="#developer">Developers</a></div>
+<div style="margin-left:auto"><a href="store/privacy.html">Privacy Policy</a> · <a href="#apps">Apps</a> · <a href="developers/">Developers</a> · <a href="about/">About</a> · <a href="terms/">Terms</a></div>
 </div></footer>
 
 <script>
 let APPS=[],CAT="All",SHOWN=48;
-const CATS=["All","Business","Browsers","VPN & Security","Communication","Social","Tools","Productivity","Education","Music & Video","Finance","Lifestyle","Games","Photography"];
+const CATS=["All","Business","Games","Music","Entertainment","Social","Communication","Browsers","VPN & Security","Email","File Managers","Camera","Photography","Tools","Productivity","Education","Finance","Lifestyle"];
 const chips=document.getElementById('chips'),grid=document.getElementById('grid'),empty=document.getElementById('empty'),q=document.getElementById('q');
 CATS.forEach(c=>{const b=document.createElement('button');b.className='chip'+(c==="All"?' on':'');b.textContent=c;
  b.onclick=()=>{CAT=c;SHOWN=48;document.querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x===b));render()};chips.appendChild(b)});
 function render(){
  const term=q.value.trim().toLowerCase();
- const list=APPS.filter(a=>(CAT==="All"||a.categories.includes(CAT))&&(!term||(a.name+" "+a.developer+" "+a.tagline+" "+a.categories.join(" ")).toLowerCase().includes(term)));
+ let list=APPS.filter(a=>(CAT==="All"||a.categories.includes(CAT))&&(!term||(a.name+" "+a.developer+" "+a.tagline+" "+a.categories.join(" ")).toLowerCase().includes(term)));
+ const sv=document.getElementById('sort').value; if(sv==='updated')list=[...list].sort((a,b)=>(b.updated||0)-(a.updated||0)); if(sv==='name')list=[...list].sort((a,b)=>a.name.localeCompare(b.name));
  grid.innerHTML=list.slice(0,SHOWN).map(a=>{
   const icon=a.icon?`<img class="ic" src="${a.icon.replace('https://retalio.top/store/','store/')}" alt="${a.name} icon" loading="lazy">`:`<div class="tile" style="background:${a.color||'#2563FF'}">${a.initial||a.name[0]}</div>`;
   const btn='Install';
   return `<article class="card">${icon}<div><h3><a href="apps/${a.slug}/">${a.name}</a></h3><div class="tag">${a.tagline}</div>
   <div class="meta">${a.developer}${a.version&&a.version!=='Website'?' · v'+a.version:''}</div></div>
-  <div class="act"><a class="btn" href="${a.downloadUrl}" ${a.source!=='own-apk'?'target="_blank" rel="noopener"':''}>${btn}</a>
+  <div class="act">${a.downloadUrl?`<a class="btn" href="${a.downloadUrl}">${btn}</a>`:'<span class="sz" style="font-weight:700">APK currently unavailable</span>'}
   ${a.size&&a.size!=='—'?`<div class="sz">${a.size}</div>`:''}</div></article>`}).join('');
  empty.style.display=list.length?'none':'block';
  const lm=document.getElementById('loadmore');lm.style.display=list.length>SHOWN?'block':'none';lm.textContent='Load more apps ('+(list.length-SHOWN)+' remaining)';
 }
 q.addEventListener('input',()=>{SHOWN=48;render()});
-fetch('store/apps.json').then(r=>r.json()).then(d=>{APPS=d.apps;render()})
+function cardHtml(a){const icon=a.icon?`<img class="ic" src="${a.icon.replace('https://retalio.top/store/','store/')}" alt="${a.name} icon" loading="lazy">`:`<div class="tile" style="background:${a.color||'#2563FF'}">${a.initial||a.name[0]}</div>`;
+ return `<article class="card">${icon}<div><h3><a href="apps/${a.slug}/">${a.name}</a></h3><div class="tag">${a.tagline}</div><div class="meta">${a.developer}${a.version?' · v'+a.version:''}</div></div><div class="act">${a.downloadUrl?`<a class="btn" href="${a.downloadUrl}">Install</a>`:'<span class="sz" style="font-weight:700">APK currently unavailable</span>'}${a.size?`<div class="sz">${a.size}</div>`:''}</div></article>`}
+fetch('store/apps.json').then(r=>r.json()).then(d=>{APPS=d.apps;render();
+ const feat=[...APPS.slice(0,10),...[...APPS].filter(a=>a.updated).sort((x,y)=>y.updated-x.updated).slice(0,2)];
+ document.getElementById('featured').innerHTML=feat.map(cardHtml).join('');document.getElementById('suggest').innerHTML=APPS.slice(0,300).map(a=>`<option value="${a.name}">`).join('')})
  .catch(()=>{grid.innerHTML='<p class="sub">Apps could not be loaded — please refresh the page.</p>'});
 </script>
 </body>

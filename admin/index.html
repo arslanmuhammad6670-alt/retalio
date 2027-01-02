@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Admin — Retalio Store</title><meta name="robots" content="noindex,nofollow">
+<link rel="icon" type="image/png" href="/store/favicon-32.png"><meta name="theme-color" content="#080D24">
+<style>body{font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:#F6F8FC;color:#0B1233;margin:0;line-height:1.6}
+header{background:#080D24;color:#fff;padding:14px 18px}header a{color:#fff;text-decoration:none;font-weight:800}
+.wrap{max-width:900px;margin:0 auto;padding:28px 18px 50px}.card{background:#fff;border:1px solid #E3E9F6;border-radius:22px;padding:26px;margin-top:18px}
+h1{font-size:30px;margin:0}label{display:block;font-weight:700;margin-top:14px}
+input{width:100%;padding:12px 14px;border:1.5px solid #E3E9F6;border-radius:12px;font-size:15.5px;margin-top:6px;box-sizing:border-box}
+.btn{background:linear-gradient(92deg,#22D3EE,#2563FF 55%,#8B5CF6);color:#fff;font-weight:780;padding:13px 30px;border-radius:999px;border:0;cursor:pointer;margin-top:18px}
+.mut{color:#5B6B8C}.err{color:#B91C1C}table{width:100%;border-collapse:collapse;font-size:14px}td,th{border-bottom:1px solid #E3E9F6;padding:8px;text-align:left}</style></head>
+<body><header><a href="/">Retalio Store</a> · Admin</header>
+<div class="wrap"><h1>Admin Dashboard</h1>
+<div class="card" id="loginCard">
+<h2>Admin login</h2>
+<p class="mut">Only the store administrator can access this dashboard. Sign in with the admin account created in Firebase Authentication.</p>
+<label>Email<input id="email" type="email" autocomplete="username"></label>
+<label>Password<input id="password" type="password" autocomplete="current-password"></label>
+<button class="btn" onclick="login()">Sign In</button>
+<p class="err" id="loginErr"></p>
+</div>
+<div id="dash" style="display:none">
+<div class="card"><h2>Catalog</h2><p id="stats" class="mut">Loading…</p>
+<button class="btn" onclick="checkLinks()">Check sample download links</button>
+<p id="linkResult" class="mut"></p></div>
+<div class="card"><h2>Developer submissions (pending queue)</h2>
+<p class="mut">Submissions appear here after the Firestore admin-read rule is enabled (see README). Approve an app by adding it to the catalog pipeline and regenerating pages.</p>
+<div id="subs" class="mut">Loading…</div></div>
+<div class="card"><h2>Catalog management</h2>
+<p class="mut">Apps, categories, featured order and versions are managed through the catalog pipeline
+(<code>build_catalog.py</code>) so every change regenerates app pages, category pages and the sitemap together.
+Live in-browser editing is not enabled; this dashboard is for monitoring, link checks and submission review.</p>
+<button class="btn" onclick="logout()">Sign Out</button></div>
+</div></div>
+<script>
+const API_KEY="AIzaSyAXxu0ExV87svEKo1rcWpUCSvL8h7KfWEI", PROJECT="retalio-ec6ff";
+const ADMIN_EMAILS=["arsalgpt66@gmail.com"];
+let TOKEN=sessionStorage.getItem('rs-admin-token')||'';
+async function login(){
+  const email=document.getElementById('email').value.trim();
+  const password=document.getElementById('password').value;
+  const err=document.getElementById('loginErr'); err.textContent='';
+  if(!ADMIN_EMAILS.includes(email.toLowerCase())){err.textContent='This email is not an administrator.';return}
+  try{
+    const r=await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=${API_KEY}`,
+      {method:'POST',headers:{'Content-Type':'application/json'},
+       body:JSON.stringify({email,password,returnSecureToken:true})});
+    const d=await r.json();
+    if(!r.ok) throw new Error(d.error&&d.error.message||'Sign-in failed');
+    TOKEN=d.idToken; sessionStorage.setItem('rs-admin-token',TOKEN); showDash();
+  }catch(e){err.textContent='Sign-in failed: '+e.message+
+    '. If the admin account does not exist yet, create it in Firebase Authentication first.'}
+}
+function logout(){TOKEN='';sessionStorage.removeItem('rs-admin-token');location.reload()}
+async function showDash(){
+  document.getElementById('loginCard').style.display='none';
+  document.getElementById('dash').style.display='block';
+  const apps=(await (await fetch('/store/apps.json')).json()).apps;
+  const cats={}; apps.forEach(a=>a.categories.forEach(c=>cats[c]=(cats[c]||0)+1));
+  document.getElementById('stats').innerHTML=
+    apps.length+' apps · '+apps.filter(a=>a.downloadUrl).length+' downloadable · '+
+    apps.filter(a=>!a.downloadUrl).length+' unavailable<br>'+
+    Object.entries(cats).map(([c,n])=>c+': '+n).join(' · ');
+  window._apps=apps;
+  try{
+    const r=await fetch(`https://firestore.googleapis.com/v1/projects/${PROJECT}/databases/(default)/documents/store_submissions?pageSize=50`,
+      {headers:{Authorization:'Bearer '+TOKEN}});
+    const d=await r.json();
+    if(!r.ok) throw new Error(d.error&&d.error.message||r.status);
+    const docs=d.documents||[];
+    document.getElementById('subs').innerHTML=docs.length?
+      '<table><tr><th>App</th><th>Developer</th><th>Email</th><th>Category</th><th>APK</th><th>Status</th></tr>'+
+      docs.map(x=>{const f=x.fields||{};const g=k=>(f[k]&&f[k].stringValue)||'';
+        return `<tr><td>${g('appName')}</td><td>${g('developer')}</td><td>${g('email')}</td><td>${g('category')}</td><td><a href="${g('apkUrl')}">link</a></td><td>${g('status')}</td></tr>`}).join('')+'</table>'
+      :'No submissions yet.';
+  }catch(e){
+    document.getElementById('subs').textContent=
+      'Submission queue could not be read ('+e.message+'). Enable the Firestore admin-read rule from the README.';
+  }
+}
+async function checkLinks(){
+  const el=document.getElementById('linkResult'); el.textContent='Checking…';
+  const sample=(window._apps||[]).filter(a=>a.downloadUrl).filter((_,i)=>i%50===0).slice(0,20);
+  let ok=0,fail=0;
+  for(const a of sample){
+    try{await fetch(a.downloadUrl,{method:'HEAD',mode:'no-cors'});ok++}catch(e){fail++}
+  }
+  el.textContent=`Checked ${sample.length} sample links: ${ok} reachable, ${fail} unreachable (browser cross-origin limits mean this is a reachability check, not a full status check).`;
+}
+if(TOKEN) showDash();
+</script>
+</body></html>
