@@ -85,7 +85,7 @@ footer a{color:#DBEAFE;font-weight:650}
 <header><div class="wrap hbar">
 <img src="store/icon-192.png" alt="Retalio Store logo">
 <div class="brand">Retalio <span>Store</span></div>
-<nav><a href="#apps">Apps</a><a href="#retalio">Retalio App</a><a href="#developer">Developers</a><a href="privacy.html">Privacy</a></nav>
+<nav><a href="#apps">Apps</a><a href="#retalio">Retalio App</a><a href="#developer">Developers</a><a href="store/privacy.html">Privacy</a></nav>
 </div></header>
 
 <div class="hero"><div class="wrap grid">
@@ -100,9 +100,10 @@ footer a{color:#DBEAFE;font-weight:650}
 
 <section id="apps"><div class="wrap">
 <h2>Apps</h2>
-<p class="sub">Retalio is our own app. Other apps download directly from the developer's official server — we do not host copies of them.</p>
+<p class="sub">1,000 free Android apps — browsers, VPNs, tools, games and more. Every app downloads directly, no login needed.</p>
 <div class="chips" id="chips"></div>
 <div class="grid" id="grid"></div>
+<div style="text-align:center;margin-top:22px"><button class="btn" id="loadmore" style="display:none" onclick="SHOWN+=48;render()">Load more apps</button></div>
 <div class="empty" id="empty">No app found with that name. Try a different search.</div>
 </div></section>
 
@@ -149,28 +150,30 @@ If Android asks for scan or unknown-apps permission during install, tap "More de
 <footer><div class="wrap">
 <img src="store/icon-192.png" alt="Retalio Store">
 <div><b style="color:#fff">Retalio Store</b> — Apps Without Boundaries<br>Muhammad Arslan, Kot Addu, Pakistan</div>
-<div style="margin-left:auto"><a href="privacy.html">Privacy Policy</a> · <a href="#apps">Apps</a> · <a href="#developer">Developers</a></div>
+<div><a href="categories/browsers/">Browsers</a> · <a href="categories/vpn-security/">VPN &amp; Security</a> · <a href="categories/communication/">Communication</a> · <a href="categories/games/">Games</a> · <a href="categories/tools/">Tools</a></div>
+<div style="margin-left:auto"><a href="store/privacy.html">Privacy Policy</a> · <a href="#apps">Apps</a> · <a href="#developer">Developers</a></div>
 </div></footer>
 
 <script>
-let APPS=[],CAT="All";
-const CATS=["All","Business","Communication","Social","Tools","Security","Productivity","Education"];
+let APPS=[],CAT="All",SHOWN=48;
+const CATS=["All","Business","Browsers","VPN & Security","Communication","Social","Tools","Productivity","Education","Music & Video","Finance","Lifestyle","Games","Photography"];
 const chips=document.getElementById('chips'),grid=document.getElementById('grid'),empty=document.getElementById('empty'),q=document.getElementById('q');
 CATS.forEach(c=>{const b=document.createElement('button');b.className='chip'+(c==="All"?' on':'');b.textContent=c;
- b.onclick=()=>{CAT=c;document.querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x===b));render()};chips.appendChild(b)});
+ b.onclick=()=>{CAT=c;SHOWN=48;document.querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x===b));render()};chips.appendChild(b)});
 function render(){
  const term=q.value.trim().toLowerCase();
  const list=APPS.filter(a=>(CAT==="All"||a.categories.includes(CAT))&&(!term||(a.name+" "+a.developer+" "+a.tagline+" "+a.categories.join(" ")).toLowerCase().includes(term)));
- grid.innerHTML=list.map(a=>{
+ grid.innerHTML=list.slice(0,SHOWN).map(a=>{
   const icon=a.icon?`<img class="ic" src="${a.icon.replace('https://retalio.top/store/','store/')}" alt="${a.name} icon" loading="lazy">`:`<div class="tile" style="background:${a.color||'#2563FF'}">${a.initial||a.name[0]}</div>`;
   const btn='Install';
-  return `<article class="card">${icon}<div><h3>${a.name}</h3><div class="tag">${a.tagline}</div>
+  return `<article class="card">${icon}<div><h3><a href="apps/${a.slug}/">${a.name}</a></h3><div class="tag">${a.tagline}</div>
   <div class="meta">${a.developer}${a.version&&a.version!=='Website'?' · v'+a.version:''}</div></div>
   <div class="act"><a class="btn" href="${a.downloadUrl}" ${a.source!=='own-apk'?'target="_blank" rel="noopener"':''}>${btn}</a>
   ${a.size&&a.size!=='—'?`<div class="sz">${a.size}</div>`:''}</div></article>`}).join('');
  empty.style.display=list.length?'none':'block';
+ const lm=document.getElementById('loadmore');lm.style.display=list.length>SHOWN?'block':'none';lm.textContent='Load more apps ('+(list.length-SHOWN)+' remaining)';
 }
-q.addEventListener('input',render);
+q.addEventListener('input',()=>{SHOWN=48;render()});
 fetch('store/apps.json').then(r=>r.json()).then(d=>{APPS=d.apps;render()})
  .catch(()=>{grid.innerHTML='<p class="sub">Apps could not be loaded — please refresh the page.</p>'});
 </script>
