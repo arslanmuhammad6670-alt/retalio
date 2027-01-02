@@ -79,6 +79,23 @@ footer .wrap{display:flex;gap:18px;flex-wrap:wrap;align-items:center}
 footer img{width:38px;height:38px;border-radius:10px}
 footer a{color:#DBEAFE;font-weight:650}
 @media(max-width:760px){.hero .grid{grid-template-columns:1fr}.hero h1{font-size:36px}.hbar nav{display:none}.detail{padding:24px 20px}.grid{grid-template-columns:1fr}}
+
+section{scroll-margin-top:76px}
+.hero{padding:20px 0 18px}
+.hero .grid{grid-template-columns:1fr;gap:0}
+.hero h1{font-size:26px;letter-spacing:-.4px}
+.hero p{margin-top:6px;font-size:14.5px;max-width:640px}
+.search{margin-top:14px;max-width:520px;padding:4px}
+.search input{font-size:15px;padding:8px 14px}
+.search button{padding:8px 18px;font-size:14px}
+.badges{margin-top:12px;gap:7px}
+.badges span{font-size:12px;padding:4px 11px}
+.hero .phone{display:none}
+section{padding:26px 0 4px}
+h2{font-size:23px}
+.card{padding:14px}
+.card .ic,.card .tile{width:56px;height:56px;border-radius:15px}
+@media(max-width:760px){.hero{padding:16px 0 14px}.hero h1{font-size:23px}.hbar{padding:9px 0}.hbar img{width:38px;height:38px}.hbar .brand{font-size:19px}section{padding:20px 0 2px}}
 </style>
 </head>
 <body>
@@ -90,24 +107,24 @@ footer a{color:#DBEAFE;font-weight:650}
 
 <div class="hero"><div class="wrap grid">
 <div>
-<h1>Explore Limitless Apps.<br><span>Apps Without Boundaries.</span></h1>
-<p>Every app downloads directly from here — <b>no login needed</b>, completely free. We never send you anywhere else.</p>
+<h1>Apps Without Boundaries</h1>
+<p>Every app downloads directly from here. No login, completely free.</p>
 <div class="search"><input id="q" type="search" placeholder="Search apps… for example Retalio, WhatsApp" list="suggest" aria-label="Search apps"><button onclick="document.getElementById('apps').scrollIntoView({behavior:'smooth'})">Search</button></div>
 <div class="badges"><span>No login needed</span><span>Original apps</span><span>Direct download</span></div>
 </div>
 <img class="phone" src="store/shots/02-home.jpg" alt="Retalio app home screen">
 </div></div><datalist id="suggest"></datalist>
 
-<section><div class="wrap"><h2>Browse Categories</h2><p class="sub">Games, music, entertainment, email, file managers, camera apps and much more.</p>
-<div class="chips"><a class="chip" href="categories/games/">Games</a><a class="chip" href="categories/music/">Music</a><a class="chip" href="categories/entertainment/">Entertainment</a><a class="chip" href="categories/social/">Social</a><a class="chip" href="categories/communication/">Communication</a><a class="chip" href="categories/browsers/">Browsers</a><a class="chip" href="categories/vpn-security/">VPN & Security</a><a class="chip" href="categories/email/">Email</a><a class="chip" href="categories/file-managers/">File Managers</a><a class="chip" href="categories/camera/">Camera</a><a class="chip" href="categories/photography/">Photography</a><a class="chip" href="categories/tools/">Tools</a><a class="chip" href="categories/productivity/">Productivity</a><a class="chip" href="categories/education/">Education</a><a class="chip" href="categories/finance/">Finance</a><a class="chip" href="categories/lifestyle/">Lifestyle</a></div></div></section>
 <section><div class="wrap"><h2>Featured Apps</h2><p class="sub">Hand-picked original apps, plus recently updated releases.</p>
 <div class="grid" id="featured"></div></div></section>
+<section><div class="wrap"><h2>Browse Categories</h2><p class="sub">Games, music, entertainment, email, file managers, camera apps and much more.</p>
+<div class="chips"><a class="chip" href="categories/ai/">AI</a><a class="chip" href="categories/business/">Business</a><a class="chip" href="categories/games/">Games</a><a class="chip" href="categories/music/">Music</a><a class="chip" href="categories/entertainment/">Entertainment</a><a class="chip" href="categories/social/">Social</a><a class="chip" href="categories/communication/">Communication</a><a class="chip" href="categories/browsers/">Browsers</a><a class="chip" href="categories/vpn-security/">VPN & Security</a><a class="chip" href="categories/email/">Email</a><a class="chip" href="categories/file-managers/">File Managers</a><a class="chip" href="categories/camera/">Camera</a><a class="chip" href="categories/photography/">Photography</a><a class="chip" href="categories/video-editing/">Video Editing</a><a class="chip" href="categories/video-streaming/">Video Streaming</a><a class="chip" href="categories/shopping/">Shopping</a><a class="chip" href="categories/travel/">Travel</a><a class="chip" href="categories/health-fitness/">Health & Fitness</a><a class="chip" href="categories/news/">News</a><a class="chip" href="categories/sports/">Sports</a><a class="chip" href="categories/tools/">Tools</a><a class="chip" href="categories/productivity/">Productivity</a><a class="chip" href="categories/education/">Education</a><a class="chip" href="categories/finance/">Finance</a><a class="chip" href="categories/lifestyle/">Lifestyle</a><a class="chip" href="categories/personalization/">Personalization</a></div></div></section>
 <section id="apps"><div class="wrap">
 <h2>Apps</h2>
-<p class="sub">1,000 free Android apps — games, music, entertainment, email, file managers, camera apps, browsers, VPNs and more. Every app downloads directly, no login needed.</p>
-<div class="chips" id="chips"></div><p class="sub">Sort: <select id="sort" onchange="render()"><option value="featured">Featured</option><option value="updated">Recently updated</option><option value="name">Name A–Z</option></select></p>
+<p class="sub">Thousands of free Android apps — games, music, entertainment, email, file managers, camera apps, browsers, VPNs and more. Every app downloads directly, no login needed.</p>
+<div class="chips" id="chips"></div><p class="sub" id="resultcount" aria-live="polite"></p><p class="sub">Sort: <select id="sort" onchange="render()"><option value="featured">Featured</option><option value="updated">Recently updated</option><option value="name">Name A–Z</option></select></p>
 <div class="grid" id="grid"></div>
-<div style="text-align:center;margin-top:22px"><button class="btn" id="loadmore" style="display:none" onclick="SHOWN+=48;render()">Load more apps</button></div>
+<div style="text-align:center;margin-top:22px"><button class="btn" id="loadmore" style="display:none" >Load more apps</button></div>
 <div class="empty" id="empty">No app found with that name. Try a different search.</div>
 </div></section>
 
@@ -168,32 +185,52 @@ If Android asks for scan or unknown-apps permission during install, tap "More de
 </div></footer>
 
 <script>
-let APPS=[],CAT="All",SHOWN=48;
-const CATS=["All","Business","Games","Music","Entertainment","Social","Communication","Browsers","VPN & Security","Email","File Managers","Camera","Photography","Tools","Productivity","Education","Finance","Lifestyle"];
-const chips=document.getElementById('chips'),grid=document.getElementById('grid'),empty=document.getElementById('empty'),q=document.getElementById('q');
-CATS.forEach(c=>{const b=document.createElement('button');b.className='chip'+(c==="All"?' on':'');b.textContent=c;
- b.onclick=()=>{CAT=c;SHOWN=48;document.querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x===b));render()};chips.appendChild(b)});
+let MAN=null,CAT="All",SHOWN=48,LIST=[],SEARCH=null,ALLCACHE=[],ALLLOADED=0;
+const chips=document.getElementById('chips'),grid=document.getElementById('grid'),empty=document.getElementById('empty'),q=document.getElementById('q'),rc=document.getElementById('resultcount');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function cardHtml(a){const icon=a.icon?`<img class="ic" src="${esc(a.icon.replace('https://retalio.top/store/','store/'))}" alt="${esc(a.name)} icon" loading="lazy" onerror="this.outerHTML='<div class=&quot;tile&quot; style=&quot;background:#2563FF&quot;>'+this.alt[0]+'</div>'">`:`<div class="tile" style="background:${esc(a.color||'#2563FF')}">${esc(a.initial||a.name[0])}</div>`;
+ return `<article class="card">${icon}<div><h3><a href="apps/${esc(a.slug)}/">${esc(a.name)}</a></h3><div class="tag">${esc(a.tagline)}</div><div class="meta">${esc(a.developer)}${a.version&&a.version!=='Website'?' · v'+esc(a.version):''}</div></div><div class="act">${a.downloadUrl?`<a class="btn" href="${esc(a.downloadUrl)}">Install</a>`:'<span class="sz" style="font-weight:700">APK currently unavailable</span>'}${a.size&&a.size!=='—'?`<div class="sz">${esc(a.size)}</div>`:''}</div></article>`}
 function render(){
  const term=q.value.trim().toLowerCase();
- let list=APPS.filter(a=>(CAT==="All"||a.categories.includes(CAT))&&(!term||(a.name+" "+a.developer+" "+a.tagline+" "+a.categories.join(" ")).toLowerCase().includes(term)));
- const sv=document.getElementById('sort').value; if(sv==='updated')list=[...list].sort((a,b)=>(b.updated||0)-(a.updated||0)); if(sv==='name')list=[...list].sort((a,b)=>a.name.localeCompare(b.name));
- grid.innerHTML=list.slice(0,SHOWN).map(a=>{
-  const icon=a.icon?`<img class="ic" src="${a.icon.replace('https://retalio.top/store/','store/')}" alt="${a.name} icon" loading="lazy">`:`<div class="tile" style="background:${a.color||'#2563FF'}">${a.initial||a.name[0]}</div>`;
-  const btn='Install';
-  return `<article class="card">${icon}<div><h3><a href="apps/${a.slug}/">${a.name}</a></h3><div class="tag">${a.tagline}</div>
-  <div class="meta">${a.developer}${a.version&&a.version!=='Website'?' · v'+a.version:''}</div></div>
-  <div class="act">${a.downloadUrl?`<a class="btn" href="${a.downloadUrl}">${btn}</a>`:'<span class="sz" style="font-weight:700">APK currently unavailable</span>'}
-  ${a.size&&a.size!=='—'?`<div class="sz">${a.size}</div>`:''}</div></article>`}).join('');
+ let list=LIST;
+ if(term&&SEARCH)list=SEARCH.filter(a=>(a.name+" "+a.developer+" "+a.tagline+" "+a.categories.join(" ")).toLowerCase().includes(term));
+ const sv=document.getElementById('sort').value;
+ if(sv==='updated')list=[...list].sort((a,b)=>(b.updated||0)-(a.updated||0));
+ if(sv==='name')list=[...list].sort((a,b)=>a.name.localeCompare(b.name));
+ grid.innerHTML=list.slice(0,SHOWN).map(cardHtml).join('');
  empty.style.display=list.length?'none':'block';
- const lm=document.getElementById('loadmore');lm.style.display=list.length>SHOWN?'block':'none';lm.textContent='Load more apps ('+(list.length-SHOWN)+' remaining)';
+ const lm=document.getElementById('loadmore');
+ const more=list.length>SHOWN||(!term&&CAT==="All"&&MAN&&ALLLOADED<MAN.allChunks.length);
+ lm.style.display=more?'block':'none';
+ if(more)lm.textContent='Load more apps'+(list.length>SHOWN?' ('+(list.length-SHOWN)+' more shown below)':'');
+ rc.textContent=term?list.length+' app'+(list.length===1?'':'s')+' found for "'+q.value.trim()+'"'
+   :(CAT==="All"?(MAN?MAN.total.toLocaleString():'')+' apps in the store':list.length+' apps in '+CAT);
 }
-q.addEventListener('input',()=>{SHOWN=48;render()});
-function cardHtml(a){const icon=a.icon?`<img class="ic" src="${a.icon.replace('https://retalio.top/store/','store/')}" alt="${a.name} icon" loading="lazy">`:`<div class="tile" style="background:${a.color||'#2563FF'}">${a.initial||a.name[0]}</div>`;
- return `<article class="card">${icon}<div><h3><a href="apps/${a.slug}/">${a.name}</a></h3><div class="tag">${a.tagline}</div><div class="meta">${a.developer}${a.version?' · v'+a.version:''}</div></div><div class="act">${a.downloadUrl?`<a class="btn" href="${a.downloadUrl}">Install</a>`:'<span class="sz" style="font-weight:700">APK currently unavailable</span>'}${a.size?`<div class="sz">${a.size}</div>`:''}</div></article>`}
-fetch('store/apps.json').then(r=>r.json()).then(d=>{APPS=d.apps;render();
- const feat=[...APPS.slice(0,10),...[...APPS].filter(a=>a.updated).sort((x,y)=>y.updated-x.updated).slice(0,2)];
- document.getElementById('featured').innerHTML=feat.map(cardHtml).join('');document.getElementById('suggest').innerHTML=APPS.slice(0,300).map(a=>`<option value="${a.name}">`).join('')})
- .catch(()=>{grid.innerHTML='<p class="sub">Apps could not be loaded — please refresh the page.</p>'});
+async function loadAllChunk(){if(ALLLOADED>=MAN.allChunks.length)return;
+ const d=await(await fetch('store/data/'+MAN.allChunks[ALLLOADED])).json();ALLCACHE=ALLCACHE.concat(d);ALLLOADED++;LIST=ALLCACHE}
+async function setCat(c,scroll=true){
+ CAT=c;SHOWN=48;q.value='';
+ document.querySelectorAll('#chips .chip').forEach(x=>{const on=x.dataset.cat===c;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on)});
+ if(c==="All"){if(!ALLCACHE.length)await loadAllChunk();LIST=ALLCACHE}
+ else{const m=MAN.categories.find(x=>x.name===c);LIST=m?await(await fetch('store/data/'+m.file)).json():[]}
+ render();if(scroll)document.getElementById('apps').scrollIntoView({behavior:'smooth',block:'start'});
+ history.replaceState(null,'','#cat='+encodeURIComponent(c));
+}
+document.getElementById('loadmore').onclick=async()=>{SHOWN+=48;
+ if(!q.value.trim()&&CAT==="All"&&SHOWN>LIST.length&&ALLLOADED<MAN.allChunks.length)await loadAllChunk();render()};
+q.addEventListener('input',async()=>{SHOWN=48;
+ if(q.value.trim()){if(CAT!=="All"){CAT="All";document.querySelectorAll('#chips .chip').forEach(x=>x.classList.toggle('on',x.dataset.cat==="All"))}
+  if(!SEARCH){SEARCH=await(await fetch('store/data/search.json')).json();
+   document.getElementById('suggest').innerHTML=SEARCH.slice(0,2000).map(a=>`<option value="${esc(a.name)}">`).join('')}}
+ render()});
+fetch('store/data/manifest.json').then(r=>r.json()).then(async d=>{MAN=d;
+ const all=document.createElement('button');all.className='chip on';all.dataset.cat='All';all.textContent='All ('+d.total.toLocaleString()+')';all.onclick=()=>setCat('All');chips.appendChild(all);
+ d.categories.forEach(c=>{const b=document.createElement('button');b.className='chip';b.dataset.cat=c.name;
+  b.textContent=c.name+' ('+c.count.toLocaleString()+')';b.onclick=()=>setCat(c.name);chips.appendChild(b)});
+ document.getElementById('featured').innerHTML=[...d.featured,...d.recent.slice(0,2)].map(cardHtml).join('');
+ const h=decodeURIComponent((location.hash.match(/cat=([^&]+)/)||[])[1]||'');
+ await setCat(d.categories.some(c=>c.name===h)?h:'All',false);
+}).catch(()=>{grid.innerHTML='<p class="sub">Apps could not be loaded — please refresh the page.</p>'});
 </script>
 </body>
 </html>

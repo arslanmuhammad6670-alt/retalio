@@ -1,0 +1,82 @@
+{
+ "date": "2027-01-02",
+ "sources": {
+  "fdroid": {
+   "packagesInIndex": 5302,
+   "imported": 4722,
+   "dropped": {
+    "unverified-metadata-or-icon": 391,
+    "anti-features:NonFreeAdd": 19,
+    "anti-features:Ads": 31,
+    "anti-features:Tracking": 70,
+    "apk-over-200mb": 19,
+    "anti-features:NoSourceSince": 44,
+    "duplicate-package": 4,
+    "anti-features:NonFreeAdd,Tracking": 1,
+    "no-compatible-apk": 1
+   }
+  },
+  "izzyondroid": {
+   "packagesInIndex": 1406,
+   "imported": 772,
+   "dropped": {
+    "duplicate-package": 465,
+    "anti-features:SourceArchived": 65,
+    "anti-features:Tracking": 13,
+    "anti-features:NonFreeAdd": 5,
+    "unverified-metadata-or-icon": 60,
+    "anti-features:SourceArchived,Tracking": 1,
+    "anti-features:NoSourceSince": 15,
+    "anti-features:NonFreeAdd,SourceArchived": 2,
+    "anti-features:Ads": 1,
+    "anti-features:ApplicationDebuggable": 2,
+    "anti-features:NonFreeAdd,Tracking": 2,
+    "anti-features:NoSourceSince,SourceArchived": 2,
+    "anti-features:UpstreamNonFree": 1
+   }
+  },
+  "curated": {
+   "imported": 69
+  }
+ },
+ "dropped": {},
+ "notes": [],
+ "totalApps": 5563,
+ "bySource": {
+  "own-apk": 1,
+  "official-direct-apk": 10,
+  "unavailable": 58,
+  "fdroid": 4722,
+  "izzyondroid": 772
+ },
+ "byCategory": {
+  "AI": 80,
+  "Business": 85,
+  "Games": 445,
+  "Music": 185,
+  "Entertainment": 680,
+  "Social": 94,
+  "Communication": 213,
+  "Browsers": 23,
+  "VPN & Security": 417,
+  "Email": 34,
+  "File Managers": 76,
+  "Camera": 50,
+  "Photography": 158,
+  "Video Editing": 8,
+  "Video Streaming": 5,
+  "Shopping": 71,
+  "Travel": 298,
+  "Health & Fitness": 470,
+  "News": 62,
+  "Sports": 34,
+  "Tools": 2273,
+  "Productivity": 546,
+  "Education": 646,
+  "Finance": 171,
+  "Lifestyle": 124,
+  "Personalization": 180
+ },
+ "downloadable": 5505,
+ "unavailable": 58
+}

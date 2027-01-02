@@ -22,7 +22,10 @@ input{width:100%;padding:12px 14px;border:1.5px solid #E3E9F6;border-radius:12px
 <div id="dash" style="display:none">
 <div class="card"><h2>Catalog</h2><p id="stats" class="mut">Loading…</p>
 <button class="btn" onclick="checkLinks()">Check sample download links</button>
-<p id="linkResult" class="mut"></p></div>
+<button class="btn" onclick="exportCatalog('json')">Export catalog JSON</button>
+<button class="btn" onclick="exportCatalog('csv')">Export catalog CSV</button>
+<p id="linkResult" class="mut"></p>
+<h3>Latest import report</h3><pre id="importReport" class="mut" style="white-space:pre-wrap;font-size:13px">Loading…</pre></div>
 <div class="card"><h2>Developer submissions (pending queue)</h2>
 <p class="mut">Submissions appear here after the Firestore admin-read rule is enabled (see README). Approve an app by adding it to the catalog pipeline and regenerating pages.</p>
 <div id="subs" class="mut">Loading…</div></div>
@@ -47,7 +50,7 @@ async function login(){
        body:JSON.stringify({email,password,returnSecureToken:true})});
     const d=await r.json();
     if(!r.ok) throw new Error(d.error&&d.error.message||'Sign-in failed');
-    TOKEN=d.idToken; sessionStorage.setItem('rs-admin-token',TOKEN); showDash();
+    TOKEN=d.idToken; sessionStorage.setItem('rs-admin-token',TOKEN); showDash(); loadImportReport();
   }catch(e){err.textContent='Sign-in failed: '+e.message+
     '. If the admin account does not exist yet, create it in Firebase Authentication first.'}
 }
@@ -87,6 +90,24 @@ async function checkLinks(){
   }
   el.textContent=`Checked ${sample.length} sample links: ${ok} reachable, ${fail} unreachable (browser cross-origin limits mean this is a reachability check, not a full status check).`;
 }
-if(TOKEN) showDash();
+function exportCatalog(kind){
+  const apps=window._apps||[];let blob,name;
+  if(kind==='json'){blob=new Blob([JSON.stringify({apps},null,1)],{type:'application/json'});name='retalio-store-catalog.json'}
+  else{const cols=['name','developer','package','categories','version','size','source','downloadUrl'];
+    const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+    blob=new Blob([[cols.join(',')].concat(apps.map(a=>cols.map(c=>q(c==='categories'?a.categories.join('; '):a[c])).join(','))).join('\n')],{type:'text/csv'});
+    name='retalio-store-catalog.csv'}
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();URL.revokeObjectURL(a.href);
+}
+async function loadImportReport(){
+  try{const r=await(await fetch('/store/import-report.json')).json();
+    document.getElementById('importReport').textContent=
+      'Date: '+r.date+'\nTotal apps: '+r.totalApps+' ('+r.downloadable+' downloadable, '+r.unavailable+' unavailable)\n'+
+      'By source: '+Object.entries(r.bySource).map(([k,v])=>k+' '+v).join(', ')+'\n'+
+      Object.entries(r.sources).map(([k,v])=>k+': '+(v.packagesInIndex?v.packagesInIndex+' in index, ':'')+v.imported+' imported'+
+        (v.dropped?', dropped '+Object.entries(v.dropped).map(([a,b])=>a+' '+b).join(', '):'')).join('\n');
+  }catch(e){document.getElementById('importReport').textContent='Import report not available.'}
+}
+if(TOKEN){showDash();loadImportReport()}
 </script>
 </body></html>
