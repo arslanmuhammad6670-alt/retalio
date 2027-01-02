@@ -1,10 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 <url><loc>https://retalio.top/categories/travel/</loc><lastmod>2027-01-02</lastmod></url>
-<url><loc>https://retalio.top/apps/booking-com/</loc><lastmod>2027-01-02</lastmod></url>
-<url><loc>https://retalio.top/apps/google-maps/</loc><lastmod>2027-01-02</lastmod></url>
-<url><loc>https://retalio.top/apps/airbnb/</loc><lastmod>2027-01-02</lastmod></url>
-<url><loc>https://retalio.top/apps/uber/</loc><lastmod>2027-01-02</lastmod></url>
 <url><loc>https://retalio.top/apps/comaps-hike-bike-drive-offline-with-privacy-fdroid/</loc><lastmod>2027-01-02</lastmod></url>
 <url><loc>https://retalio.top/apps/colota-gps-location-tracker-colota/</loc><lastmod>2027-01-02</lastmod></url>
 <url><loc>https://retalio.top/apps/miles-miles/</loc><lastmod>2027-01-02</lastmod></url>
@@ -255,4 +251,8 @@
 <url><loc>https://retalio.top/apps/unifiednlp-gapps-nlp/</loc><lastmod>2027-01-02</lastmod></url>
 <url><loc>https://retalio.top/apps/geokrety-logger-geokrety/</loc><lastmod>2027-01-02</lastmod></url>
 <url><loc>https://retalio.top/apps/timetable-timetable2/</loc><lastmod>2027-01-02</lastmod></url>
+<url><loc>https://retalio.top/apps/booking-com/</loc><lastmod>2027-01-02</lastmod></url>
+<url><loc>https://retalio.top/apps/google-maps/</loc><lastmod>2027-01-02</lastmod></url>
+<url><loc>https://retalio.top/apps/airbnb/</loc><lastmod>2027-01-02</lastmod></url>
+<url><loc>https://retalio.top/apps/uber/</loc><lastmod>2027-01-02</lastmod></url>
 </urlset>

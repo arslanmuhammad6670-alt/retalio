@@ -36,18 +36,18 @@
    }
   },
   "curated": {
-   "imported": 69
+   "imported": 72
   }
  },
  "dropped": {},
  "notes": [],
- "totalApps": 5563,
+ "totalApps": 5566,
  "bySource": {
   "own-apk": 1,
-  "official-direct-apk": 10,
-  "unavailable": 58,
+  "official-direct-apk": 17,
   "fdroid": 4722,
-  "izzyondroid": 772
+  "izzyondroid": 772,
+  "unavailable": 54
  },
  "byCategory": {
   "AI": 80,
@@ -57,10 +57,10 @@
   "Entertainment": 680,
   "Social": 94,
   "Communication": 213,
-  "Browsers": 23,
-  "VPN & Security": 417,
+  "Browsers": 25,
+  "VPN & Security": 418,
   "Email": 34,
-  "File Managers": 76,
+  "File Managers": 77,
   "Camera": 50,
   "Photography": 158,
   "Video Editing": 8,
@@ -70,13 +70,13 @@
   "Health & Fitness": 470,
   "News": 62,
   "Sports": 34,
-  "Tools": 2273,
+  "Tools": 2274,
   "Productivity": 546,
   "Education": 646,
   "Finance": 171,
   "Lifestyle": 124,
   "Personalization": 180
  },
- "downloadable": 5505,
- "unavailable": 58
+ "downloadable": 5512,
+ "unavailable": 54
 }

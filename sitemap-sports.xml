@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 <url><loc>https://retalio.top/categories/sports/</loc><lastmod>2027-01-02</lastmod></url>
-<url><loc>https://retalio.top/apps/espn/</loc><lastmod>2027-01-02</lastmod></url>
 <url><loc>https://retalio.top/apps/nexus-command-center-nexus/</loc><lastmod>2027-01-02</lastmod></url>
 <url><loc>https://retalio.top/apps/sportwetter-app/</loc><lastmod>2027-01-02</lastmod></url>
 <url><loc>https://retalio.top/apps/scorehub-game-score-tracker-scorehub/</loc><lastmod>2027-01-02</lastmod></url>
@@ -34,4 +33,5 @@
 <url><loc>https://retalio.top/apps/archerystats-archerystats/</loc><lastmod>2027-01-02</lastmod></url>
 <url><loc>https://retalio.top/apps/score-sheets-spieleblock/</loc><lastmod>2027-01-02</lastmod></url>
 <url><loc>https://retalio.top/apps/cards-score-keeper-cardsscorekeeper/</loc><lastmod>2027-01-02</lastmod></url>
+<url><loc>https://retalio.top/apps/espn/</loc><lastmod>2027-01-02</lastmod></url>
 </urlset>

@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 <url><loc>https://retalio.top/categories/finance/</loc><lastmod>2027-01-02</lastmod></url>
-<url><loc>https://retalio.top/apps/paypal/</loc><lastmod>2027-01-02</lastmod></url>
 <url><loc>https://retalio.top/apps/zodl-zcash-wallet-foss/</loc><lastmod>2027-01-02</lastmod></url>
 <url><loc>https://retalio.top/apps/balance-balance/</loc><lastmod>2027-01-02</lastmod></url>
 <url><loc>https://retalio.top/apps/wallet-offline-card-manager-wallet/</loc><lastmod>2027-01-02</lastmod></url>
@@ -144,4 +143,5 @@
 <url><loc>https://retalio.top/apps/android-xmrig-miner-androidxmrigminer/</loc><lastmod>2027-01-02</lastmod></url>
 <url><loc>https://retalio.top/apps/minedmonero-minedmonero/</loc><lastmod>2027-01-02</lastmod></url>
 <url><loc>https://retalio.top/apps/k4android-k4android/</loc><lastmod>2027-01-02</lastmod></url>
+<url><loc>https://retalio.top/apps/paypal/</loc><lastmod>2027-01-02</lastmod></url>
 </urlset>

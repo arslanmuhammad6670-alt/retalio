@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 <url><loc>https://retalio.top/categories/news/</loc><lastmod>2027-01-02</lastmod></url>
-<url><loc>https://retalio.top/apps/bbc-news/</loc><lastmod>2027-01-02</lastmod></url>
 <url><loc>https://retalio.top/apps/newsblur-news-reader-newsblur/</loc><lastmod>2027-01-02</lastmod></url>
 <url><loc>https://retalio.top/apps/drift-drift/</loc><lastmod>2027-01-02</lastmod></url>
 <url><loc>https://retalio.top/apps/elektron-elektron/</loc><lastmod>2027-01-02</lastmod></url>
@@ -28,4 +27,5 @@
 <url><loc>https://retalio.top/apps/equipe-rss-websiterss/</loc><lastmod>2027-01-02</lastmod></url>
 <url><loc>https://retalio.top/apps/flym-decsync-flym/</loc><lastmod>2027-01-02</lastmod></url>
 <url><loc>https://retalio.top/apps/readify-rss/</loc><lastmod>2027-01-02</lastmod></url>
+<url><loc>https://retalio.top/apps/bbc-news/</loc><lastmod>2027-01-02</lastmod></url>
 </urlset>
