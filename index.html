@@ -158,15 +158,14 @@ const CATS=["All","Business","Communication","Social","Tools","Security","Produc
 const chips=document.getElementById('chips'),grid=document.getElementById('grid'),empty=document.getElementById('empty'),q=document.getElementById('q');
 CATS.forEach(c=>{const b=document.createElement('button');b.className='chip'+(c==="All"?' on':'');b.textContent=c;
  b.onclick=()=>{CAT=c;document.querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x===b));render()};chips.appendChild(b)});
-function srcLabel(a){return a.source==='own-apk'?['own','Installs from Retalio Store']:['play','Downloads from the official developer server']}
 function render(){
  const term=q.value.trim().toLowerCase();
  const list=APPS.filter(a=>(CAT==="All"||a.categories.includes(CAT))&&(!term||(a.name+" "+a.developer+" "+a.tagline+" "+a.categories.join(" ")).toLowerCase().includes(term)));
- grid.innerHTML=list.map(a=>{const[s,sl]=srcLabel(a);
+ grid.innerHTML=list.map(a=>{
   const icon=a.icon?`<img class="ic" src="${a.icon.replace('https://retalio.top/store/','store/')}" alt="${a.name} icon" loading="lazy">`:`<div class="tile" style="background:${a.color||'#2563FF'}">${a.initial||a.name[0]}</div>`;
   const btn='Install';
   return `<article class="card">${icon}<div><h3>${a.name}</h3><div class="tag">${a.tagline}</div>
-  <div class="meta">${a.developer}${a.version&&a.version!=='Website'?' · v'+a.version:''}</div><span class="src ${s}">${sl}</span></div>
+  <div class="meta">${a.developer}${a.version&&a.version!=='Website'?' · v'+a.version:''}</div></div>
   <div class="act"><a class="btn" href="${a.downloadUrl}" ${a.source!=='own-apk'?'target="_blank" rel="noopener"':''}>${btn}</a>
   ${a.size&&a.size!=='—'?`<div class="sz">${a.size}</div>`:''}</div></article>`}).join('');
  empty.style.display=list.length?'none':'block';
